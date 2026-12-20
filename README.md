@@ -448,7 +448,7 @@ Strict GUI remains the default. Legacy `gui.mode: "policy"` / `gui.allow` are pa
 
 Opt-in constrained operations: `node dist/mcp-server.js task`. See the [task adapter, payments, limits and fresh AgentDojo replay](docs/flow-guard.md). Local source only; no publication or deployment.
 
-Decimal/NATO secret encodings and MCP Git commit/push now have regressions; the complete 28-case hook replay is a failing local CI/release gate (`npm run test:redteam`).
+Decimal/NATO secret encodings and MCP Git commit/push now have regression tests. The complete 28-case hook replay is a release gate: `npm run test:redteam` runs in `prepublishOnly` and stops the release when a single case gets through.
 
 Auten follow-up: opt-in `taskAdapter.mode: "review"` / `task_run` asks once for a fixed outcome; `wrap --screen-read` can cancel an approved GUI action after a fresh target check. Strict GUI remains default; snapshot and click are not atomic.
 
