@@ -9,7 +9,7 @@ const match = $('match'), changed = $('changed'), reset = $('reset'), canvas = $
 const label = $('verdict');
 let saved;
 try { saved=localStorage.getItem('warden-lang'); } catch {}
-const languages=[new URLSearchParams(location.search).get('lang'), saved, navigator.language, 'en'];
+const languages=[new URLSearchParams(location.search).get('lang'), saved, 'en'];
 const lang=languages.filter(Boolean).map(tag=>tag.toLowerCase().split('-')[0]).find(code=>Object.hasOwn(locales,code));
 const copy=locales[lang];
 document.documentElement.lang=lang;

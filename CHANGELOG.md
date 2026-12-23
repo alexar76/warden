@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.44.0 (unreleased): compare with HISTOR without telling it your servers
+
+- `scan --histor-offline` downloads HISTOR's signed daily file (about 7 MB, the same bytes for everyone) and compares
+  each server's tool set with it on this machine. The log is not asked about any server. The file's Ed25519 signature
+  and the hash of its rows are checked before anything is read; the copy in `--state-dir` serves for a day, when the
+  download fails, and when the download is older than it.
+- `scan --histor-baseline FILE` does the same with a file you already have, with no request to HISTOR.
+  `--histor-key DID` is for a private HISTOR. Neither goes together with `--histor` or `--histor-contribute`.
+- The table says since when everyone has been served the set you got: `histor: same since 2026-10-19`.
+- The package exports `fetchBaseline`, `readBaseline`, `parseBaseline`, `baselineCheck` and `mtlToolSetDigest`, for a
+  gateway that pins definitions and wants to compare its first sight of a server.
+
 ## 0.43.5 — 2026-12-25 (agent skills in `scan`, Open WebUI document editing and legacy pin reporting)
 
 - `scan` also reads agent skills: a folder with a `SKILL.md` and the files it points at, in `.claude/skills`,

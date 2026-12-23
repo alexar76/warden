@@ -52,6 +52,11 @@ export { hintContradictions, hintContradictionFindings } from "./hint-claims.js"
 export type { HintClaim, HintContradiction } from "./hint-claims.js";
 export type { DefinitionDiff, ToolChange, FieldChange, HintMove, WordOp } from "./review-diff.js";
 export { wildcardMatch } from "./glob.js";
+// HISTOR's signed daily file, for a gateway that pins definitions: is the first list it sees the public one?
+export { baselineCheck, fetchBaseline, parseBaseline, readBaseline, BASELINE_PATH, BASELINE_TYPE, HISTOR_LOG_DID } from "./histor-baseline.js";
+export type { BaselineRow, HistorBaseline } from "./histor-baseline.js";
+export { DEFAULT_HISTOR_URL } from "./histor.js";
+export { mtlToolSetDigest } from "./mtl.js";
 // mcp-tool-set-digest/1: the set digests and the per-tool digests of section 9, for comparing with someone else
 // (HISTOR's labels, an AMEP interpretation record) rather than with WARDEN's own pins.
 export { contractDigest, extrasDigest, extrasObject, perToolContract, perToolExtras, perToolDigests, toolDigests, digestBytes, sameDigest, ToolSetDigestError, TOOL_SET_DIGEST_SPEC } from "./tool-set-digest.js";

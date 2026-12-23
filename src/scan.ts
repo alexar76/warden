@@ -11,6 +11,7 @@ import { discoverServers, CLIENT_KINDS, type ClientKind, type ConfiguredServer, 
 import { fetchServer, McpClientError, type FetchedServer } from './mcp-client.js';
 import { mtlToolSetDigest, MtlError } from './mtl.js';
 import { historCheck, historUserAgent, DEFAULT_HISTOR_URL, type HistorCheck, type PackageBehaviour } from './histor.js';
+import { baselineCheck, fetchBaseline, readBaseline, type HistorBaseline } from './histor-baseline.js';
 import { boundCapabilities, toxicFlows, type ToxicFlow } from './toxic-flow.js';
 import { hintContradictionFindings } from './hint-claims.js';
 import { inspectTools, ClassifierError, type ClassifierOptions, type ClassifierInspection } from './classifier.js';
@@ -42,6 +43,11 @@ export interface ScanOptions {
   historUrl: string;
   /** --histor-contribute: also add (server, digest, day) to HISTOR's public count. Off unless asked. */
   historContribute?: boolean;
+  /** --histor-offline / --histor-baseline FILE: compare with HISTOR's signed file here; the log is asked about no server. */
+  historOffline?: boolean;
+  historBaseline?: string;
+  /** --histor-key: the did:key that signs the baseline, for a private HISTOR instance. */
+  historKey?: string;
   /** Opt-in meaning-based check; absent unless both --classifier-url and --classifier-model are given. */
   classifier?: ClassifierOptions & { blocks: boolean };
   format: 'table' | 'json';
@@ -72,6 +78,8 @@ export interface HistorSummary {
   page?: string;
   unchangedSince?: string;
   changes?: number;
+  /** --histor-offline / --histor-baseline: when the compared file was written. The log itself was not asked. */
+  baselineOf?: string;
   /** The publisher declares the set you got in its registry entry (HISTOR did not observe it). */
   declared?: { when?: string; registryVersion?: string; since?: string; source?: 'registry' | 'url'; url?: string };
   error?: string;
@@ -179,6 +187,10 @@ Verdicts
   --histor               ask the HISTOR log whether your servers serve you what they serve everyone
                          (remote: endpoint + digest; npm/PyPI stdio: package name + digest)
                          (sends the endpoint without query or credentials, and a digest; never tool text)
+  --histor-offline       the same comparison on this machine: downloads HISTOR's signed daily file (about 5 MB, kept
+                         for a day in --state-dir) and sends nothing about your servers
+  --histor-baseline FILE compare with a baseline file you already have; no request to HISTOR at all
+  --histor-key DID       the key that signs the baseline, for a private HISTOR (default: the public log's)
   --histor-url URL       default ${DEFAULT_HISTOR_URL}
   --histor-contribute    also add (server, digest, day) to HISTOR's public per-day count, so a server that shows
                          different clients different definitions shows up; nothing else is stored (implies --histor)
@@ -209,6 +221,7 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
   let approversFile: string | undefined, approverKey: string | undefined, approverName: string | undefined;
   let classifierUrl: string | undefined, classifierModel: string | undefined, classifierBlocks = false;
   let classifierReasoning: string | undefined;
+  let historUrlGiven = false;
   const clients: ClientKind[] = [];
   const value = (flag: string) => {
     const v = argv.shift();
@@ -255,8 +268,11 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
       case '--feed': opts.feed = value(arg); break;
       case '--feed-key': opts.feedKey = value(arg); break;
       case '--histor': opts.histor = true; break;
-      case '--histor-url': opts.historUrl = value(arg); opts.histor = true; break;
+      case '--histor-url': opts.historUrl = value(arg); historUrlGiven = true; break;
       case '--histor-contribute': opts.historContribute = true; opts.histor = true; break;
+      case '--histor-offline': opts.historOffline = true; break;
+      case '--histor-baseline': opts.historBaseline = resolve(value(arg)); break;
+      case '--histor-key': opts.historKey = value(arg); break;
       case '--classifier-url': classifierUrl = value(arg); break;
       case '--classifier-model': classifierModel = value(arg); break;
       case '--classifier-reasoning-effort': classifierReasoning = value(arg); break;
@@ -273,6 +289,13 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     }
   }
   if (clients.length) opts.clients = clients;
+  const local = opts.historOffline || !!opts.historBaseline;
+  // Someone who asked for the local comparison must not end up naming their servers to the log through another flag.
+  if (local && opts.histor) throw new Error('--histor and --histor-contribute ask the log about each server; --histor-offline and --histor-baseline do not. Choose one');
+  if (opts.historOffline && opts.historBaseline) throw new Error('--histor-offline and --histor-baseline FILE are alternatives');
+  if (opts.historKey && !local) throw new Error('--histor-key needs --histor-offline or --histor-baseline');
+  // On its own, --histor-url has always meant --histor.
+  if (historUrlGiven && !local) opts.histor = true;
   if (opts.updateLock && !opts.lock) throw new Error('--update-lock needs --lock FILE');
   if (opts.updateLock && !opts.launch) throw new Error('--update-lock needs the tool definitions, so it cannot be combined with --no-launch');
   if (opts.project && opts.configs.length) throw new Error('--project and explicit CONFIG files are alternatives');
@@ -463,7 +486,7 @@ export function behaviourFindings(behaviour: Record<string, unknown> | undefined
 
 /** The servers `--histor` would ask the log about, counted on this machine without asking. */
 function historAvailable(opts: ScanOptions, all: readonly ConfiguredServer[]): { historAvailable?: number } {
-  if (opts.histor) return {};
+  if (opts.histor || opts.historOffline || opts.historBaseline) return {};
   const n = all.filter((server) => {
     const target: { endpoint?: string; package?: string } = server.ref.url
       ? historEndpoint(server.ref.url)
@@ -527,6 +550,17 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
   const lockStore = opts.lock ? new LockStore(lockFile?.servers ?? {}) : undefined;
   const wrapPins = READ_ONLY(new FilePinStore(join(opts.stateDir, 'pins')));
   const now = (deps.now ?? (() => new Date()))().toISOString();
+
+  // One file for the whole scan. A file the user named must be usable; a failed download is reported per server, as
+  // an unreachable log is.
+  let baseline: HistorBaseline | undefined, baselineError: string | undefined;
+  if (opts.historBaseline) baseline = await readBaseline(opts.historBaseline, opts.historKey);
+  else if (opts.historOffline) {
+    try {
+      baseline = await fetchBaseline(opts.historUrl, join(opts.stateDir, 'histor-baseline.jsonl.gz'),
+        { did: opts.historKey, now: deps.now, fetchImpl: deps.historFetch, userAgent: historUserAgent(version) });
+    } catch (err) { baselineError = displaySafe(err instanceof Error ? err.message : String(err), 200); }
+  }
 
   const semanticReviews = new Map<ToolDef[], ClassifierInspection>();
   const all: ConfiguredServer[] = results.flatMap(r => r.servers);
@@ -596,15 +630,18 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
     catch (err) { mtlError = err instanceof MtlError ? err.code : String(err); }
 
     let histor: HistorSummary | undefined;
-    if (opts.histor) {
+    if (opts.histor || baseline || baselineError) {
       const target: { endpoint?: string; package?: string; reason?: string } = server.ref.url
         ? historEndpoint(server.ref.url)
         : historPackage(server.ref.command ?? '', server.ref.args ?? []);
       if (!target.endpoint && !target.package) histor = { notSent: target.reason };
+      else if (baselineError) histor = { error: baselineError };
       else {
         try {
           const query = target.endpoint ? { endpoint: target.endpoint } : { package: target.package };
-          const answer: HistorCheck = await historCheck(opts.historUrl, { ...query, ...(mtlDigest ? { toolSetDigest: mtlDigest, ...(opts.historContribute ? { contribute: true } : {}) } : {}) },
+          const answer: HistorCheck = baseline
+            ? baselineCheck(baseline, { ...query, ...(mtlDigest ? { toolSetDigest: mtlDigest } : {}) }, opts.historUrl)
+            : await historCheck(opts.historUrl, { ...query, ...(mtlDigest ? { toolSetDigest: mtlDigest, ...(opts.historContribute ? { contribute: true } : {}) } : {}) },
             { fetchImpl: deps.historFetch, userAgent: historUserAgent(version) });
           const seenVersion = typeof answer.target?.packageVersion === 'string' ? displaySafe(answer.target.packageVersion, 64) : undefined;
           const targetId = typeof answer.target?.id === 'string' && /^[0-9a-f]{16}$/.test(answer.target.id) ? answer.target.id : undefined;
@@ -618,7 +655,7 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
             ? `in the declaration file its registry entry points at (${declaredUrl})`
             : `in the registry entry${declaredVersion ? ` of version ${declaredVersion}` : ''}`;
           histor = { ...(target.package ? { package: target.package } : {}), ...(seenVersion ? { packageVersion: seenVersion } : {}), ...(targetId ? { targetId } : {}),
-            match: String(answer.match), note: typeof answer.note === 'string' ? displaySafe(answer.note, 400) : undefined,
+            match: String(answer.match), ...(baseline ? { baselineOf: baseline.createdAt } : {}), note: typeof answer.note === 'string' ? displaySafe(answer.note, 400) : undefined,
             ...(opts.historContribute && mtlDigest ? { contributed: answer.contributed === true } : {}),
             page: answer.target?.page, unchangedSince: answer.observed?.unchangedSince, changes: answer.observed?.changes,
             ...(declared ? { declared: { ...(declaredWhen ? { when: declaredWhen } : {}), ...(declaredVersion ? { registryVersion: declaredVersion } : {}), ...(declaredSince ? { since: declaredSince } : {}),
@@ -631,6 +668,10 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
           // A set the publisher declares is no longer unseen by everyone: it says what it is, at lower severity.
           if (declared && (answer.match === 'different' || answer.match === 'not-observed')) findings.push({ gate: 'histor', severity: answer.match === 'different' ? 'low' : 'info', code: 'HISTOR_DECLARED_TOOLSET', advisory: true,
             message: `HISTOR has not observed the tool set ${target.package ? 'this package gave you' : 'this server served you'} (${tally(fetched.tools.length)}, ${mtlDigest}), but its publisher declares it ${declaredWhere}${declaredSince ? ` (since ${declaredSince})` : ''}${declaredWhen ? `, for when "${declaredWhen}"` : ''}. That is the publisher's word, not an observation; WARDEN's own checks still read every tool.` });
+          else if (baseline && answer.match === 'different') findings.push({ gate: 'histor', severity: 'medium', code: 'HISTOR_UNSEEN_TOOLSET', advisory: true,
+            message: `HISTOR's baseline of ${displaySafe(baseline.createdAt.slice(0, 10), 10)} records another tool set for this ${target.package ? 'package' : 'server'} (${tally(answer.observed?.toolCount ?? 0)}, unchanged since ${displaySafe(String(answer.observed?.unchangedSince ?? 'its first reading').slice(0, 17), 17).replace(/T.*/, '')}) than the one it gave you (${tally(fetched.tools.length)}, ${mtlDigest}). ${target.package
+              ? 'Either you run another version, or the package lists tools according to what this machine has and HISTOR\'s sandbox has not, or it is not the package that was published.'
+              : 'Either it changed after that day, or its tools depend on your account, or it serves you something it does not serve the public crawler.'} Read the tools before approving them.` });
           else if (answer.match === 'different') findings.push({ gate: 'histor', severity: 'medium', code: 'HISTOR_UNSEEN_TOOLSET', advisory: true,
             message: target.package
               ? `HISTOR has never observed the tool set this package gave you (${tally(fetched.tools.length)}, ${mtlDigest}) in any version it ran${ran ? ` (${ran})` : ''}. Either the package lists tools according to what this machine has and the sandbox has not (a program it hands over to, a real key or setting), or you run a version HISTOR has not reached yet, or the package on this machine is not the one published. Read the tools before approving them.`

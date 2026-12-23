@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { displaySafe } from './sanitize.js';
 import { describeHintMoves } from './review-diff.js';
 import { malwareListLabel } from './malware-list.js';
-import type { ScanReport, ScanServerResult } from './scan.js';
+import type { HistorSummary, ScanReport, ScanServerResult } from './scan.js';
 import type { Severity, ToolDef, WardenFinding } from './types.js';
 
 const SEVERITY_ORDER: Severity[] = ['info', 'low', 'medium', 'high', 'critical'];
@@ -100,7 +100,7 @@ export function toTable(report: ScanReport, cwd: string, color: boolean): string
       const more = labels.length - shown.length;
       if (more > 0) parts.push(`+${more} more`);
       if (s.lock) parts.push(`lock: ${s.lock.state}`);
-      if (s.histor) parts.push(`histor: ${displaySafe(s.histor.match ?? (s.histor.notSent ? 'not sent' : 'unavailable'), 40)}`);
+      if (s.histor) parts.push(`histor: ${displaySafe(s.histor.match ?? (s.histor.notSent ? 'not sent' : 'unavailable'), 40)}${historDates(s.histor)}`);
       if (s.classifier) parts.push(s.classifier.error ? 'classifier: no answer' : `classifier: ${s.classifier.flagged} flagged`);
       detail = parts.join(' · ');
     }
@@ -390,8 +390,15 @@ export function toMarkdown(report: ScanReport, cwd: string): string {
   return out.join('\n') + '\n';
 }
 
+/** Since when the public has been served this very set, and the day of the file it was read from. */
+function historDates(h: HistorSummary): string {
+  const day = (t: string | undefined) => (typeof t === 'string' && /^\d{4}-\d\d-\d\d/.test(t) ? t.slice(0, 10) : undefined);
+  const since = h.match === 'same' ? day(h.unchangedSince) : undefined, of = day(h.baselineOf);
+  return (since ? ` since ${since}` : '') + (of ? ` (baseline of ${of})` : '');
+}
+
 /** Shown when the scan ran without --histor: what the log could answer, and that nothing was sent. */
 export function historHint(n: number): string {
   return `${n} of these servers ${n === 1 ? 'is' : 'are'} public (npm, PyPI or a public address). `
-    + 'Add --histor to ask the HISTOR log whether you were served the tools it records for everyone. Nothing was sent to it in this run.';
+    + 'Add --histor to ask the HISTOR log whether you were served the tools it records for everyone, or --histor-offline to compare with its signed daily file on this machine. Nothing was sent to it in this run.';
 }
