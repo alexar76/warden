@@ -61,10 +61,46 @@ describe('tools/list paging: a cursor that does not advance', () => {
     await expect(readToolList(pager([[search], [send]], () => '').requestPage)).rejects.toThrow('Invalid or repeated MCP next-page token');
   });
 
-  it('a pager that never ends is refused after 32 pages', async () => {
+  it('a pager that never ends runs into the tool budget, whatever its page size', async () => {
     const endless = (n: number) => `c${n + 1}`;
-    const pages = Array.from({ length: 40 }, (_, i) => [{ name: `t${i}`, inputSchema: { type: 'object' } }]);
-    await expect(readToolList(pager(pages, endless).requestPage)).rejects.toThrow('exceeds 32 pages');
+    const { requestPage, asked } = pager([], endless); // every page: one new tool and a fresh cursor
+    await expect(readToolList(requestPage)).rejects.toThrow('exceeds 256 tools');
+    expect(asked).toHaveLength(257);
+  });
+});
+
+// The page-limit row of the same matrix (python-sdk#3907, 25 Dec 2026): a number of pages can refuse a
+// correct server, so the bound is on pages that carry nothing. 25 non-empty pages pass; 21 empty pages
+// with fresh cursors do not.
+describe('tools/list paging: long lists and empty pages', () => {
+  const fresh = (last: number) => (n: number) => (n < last ? `c${n + 1}` : undefined);
+  const one = (i: number) => [{ name: `t${i}`, inputSchema: { type: 'object' } }];
+
+  it('25 non-empty pages are read to the end', async () => {
+    const pages = Array.from({ length: 25 }, (_, i) => one(i));
+    const { requestPage, asked } = pager(pages, fresh(24));
+    expect((await readToolList(requestPage)).tools).toHaveLength(25);
+    expect(asked).toHaveLength(25);
+  });
+
+  it('a correct server with more pages than the old limit of 32 is read to the end', async () => {
+    const pages = Array.from({ length: 60 }, (_, i) => one(i));
+    expect((await readToolList(pager(pages, fresh(59)).requestPage)).tools.map(t => t.name)).toEqual(pages.map(p => p[0].name));
+  });
+
+  it('21 empty pages with fresh cursors are refused', async () => {
+    const { requestPage, asked } = pager(Array.from({ length: 30 }, () => []), fresh(29));
+    await expect(readToolList(requestPage)).rejects.toThrow('more than 20 pages without tools');
+    expect(asked).toHaveLength(21);
+  });
+
+  it('20 empty pages among the full ones are tolerated, and the tools after them are pinned', async () => {
+    const pages = [one(0), ...Array.from({ length: 20 }, () => []), one(1)];
+    expect((await readToolList(pager(pages, fresh(21)).requestPage)).tools.map(t => t.name)).toEqual(['t0', 't1']);
+  });
+
+  it('a list that ends on an empty page is whole', async () => {
+    expect((await readToolList(pager([[search], []], twoPages).requestPage)).tools.map(t => t.name)).toEqual(['search']);
   });
 });
 

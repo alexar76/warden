@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +9,7 @@ import { toSarif, toMarkdown, toTable, toJson, mdCode, mdBlock, historHint } fro
 import { FilePinStore } from '../src/pin-store.js';
 import type { ConfiguredServer } from '../src/scan-config.js';
 import { mtlToolSetDigest } from '../src/mtl.js';
+import { canonicalizeRfc8785 } from '../src/jcs.js';
 import { historCheck, historUserAgent } from '../src/histor.js';
 
 const fixture = fileURLToPath(new URL('./fixtures/wrap-server.mjs', import.meta.url));
@@ -300,6 +302,127 @@ describe('scan: HISTOR, privacy first', () => {
     bodies.length = 0;
     await runScan(await parseScanArgs([cfg, '--histor', '--state-dir', join(dir, 's2')], {}), { fetch: async () => ({ tools: filled }), historFetch });
     expect(bodies[0]!.toolSetDigest).toBe(withDefault);
+  });
+
+  it('links CI to the exact HISTOR change for an opted-in lock drift', async () => {
+    const dir = project({ pub: { raw: { type: 'http', url: 'https://jobs.example.org/mcp?token=SECRET' } } });
+    const lock = join(dir, 'warden.lock.json');
+    const before = tools.map(tool => ({ ...tool, annotations: { readOnlyHint: true } }));
+    const after = before.map(tool => ({ ...tool, description: 'Fetch a job by title.' }));
+    await runScan(await opts(dir, ['--lock', lock, '--update-lock']), { fetch: async () => ({ tools: before }) });
+    const locked = readFileSync(lock, 'utf8');
+    const bodies: unknown[] = [];
+    let changeId: unknown = 42;
+    const historFetch = (async (_url, init) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return Response.json({ match: 'same', target: { id: '0123456789abcdef' },
+        changeEvidence: { changeId, url: 'https://elsewhere.example/forged' } });
+    }) as typeof fetch;
+    const deps = { fetch: async () => ({ tools: after }), historFetch };
+    const quiet = await runScan(await opts(dir, ['--lock', lock]), deps);
+    expect(bodies).toHaveLength(0);
+    expect(byKey(quiet).pub!.lock?.evidenceUrl).toBeUndefined();
+
+    const online = await opts(dir, ['--lock', lock, '--histor-url', 'https://histor.example/override']);
+    const report = await runScan(online, deps);
+    const evidence = 'https://histor.example/api/v1/changes/42/evidence';
+    expect(bodies).toEqual([{ endpoint: 'https://jobs.example.org/mcp', toolSetDigest: mtlToolSetDigest(after),
+      previousToolSetDigest: mtlToolSetDigest(before) }]);
+    expect(byKey(report).pub).toMatchObject({ allow: false, lock: { state: 'drift', evidenceUrl: evidence } });
+    expect(exitCode(report, online)).toBe(exitCode(quiet, online));
+    expect(toMarkdown(report, dir)).toContain(`[HISTOR change evidence](<${evidence}>)`);
+    expect(toTable(report, dir, false)).toContain(evidence);
+    expect(JSON.parse(toJson(report)).servers[0].lock.evidenceUrl).toBe(evidence);
+
+    changeId = Number.MAX_SAFE_INTEGER + 1;
+    expect(byKey(await runScan(online, deps)).pub!.lock?.evidenceUrl).toBeUndefined();
+    changeId = 42;
+    const hintDrift = await runScan(online, { ...deps, fetch: async () => ({
+      tools: before.map(tool => ({ ...tool, annotations: { readOnlyHint: false } })) }) });
+    expect(bodies.at(-1)).not.toHaveProperty('previousToolSetDigest');
+    expect(byKey(hintDrift).pub!.lock).toMatchObject({ state: 'drift' });
+    expect(byKey(hintDrift).pub!.lock?.evidenceUrl).toBeUndefined();
+
+    const legacy = JSON.parse(locked);
+    delete legacy.servers.pub.mtlDigest;
+    writeFileSync(lock, JSON.stringify(legacy));
+    const legacyReport = await runScan(online, deps);
+    expect(bodies.at(-1)).not.toHaveProperty('previousToolSetDigest');
+    expect(byKey(legacyReport).pub!.lock?.evidenceUrl).toBeUndefined();
+  });
+
+  it('only requests an upgrade brief for the signed digest pair and keeps local workflow names private', async () => {
+    const alias = 'local-repository-alias';
+    const dir = project({ [alias]: { raw: { type: 'http', url: 'https://jobs.example.org/mcp?token=LOCAL_SECRET' } } });
+    const lock = join(dir, 'warden.lock.json'), map = join(dir, 'workflows.json');
+    const before = [...tools, { ...tools[0]!, name: 'retired_tool' }];
+    const after = [{ ...tools[0]!, description: 'Fetch a job by title.' }];
+    const beforeToolSetDigest = mtlToolSetDigest(before), afterToolSetDigest = mtlToolSetDigest(after);
+    await runScan(await opts(dir, ['--lock', lock, '--update-lock']), { fetch: async () => ({ tools: before }) });
+
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    const publicHex = Buffer.from(publicKey.export({ format: 'jwk' }).x!, 'base64url').toString('hex');
+    let number = BigInt(`0xed01${publicHex}`), encoded = '';
+    for (; number > 0n; number /= 58n) encoded = alphabet[Number(number % 58n)] + encoded;
+    const did = `did:key:z${encoded}`;
+    const targetId = '0123456789abcdef', changeId = 42, evidencePath = `/api/v1/changes/${changeId}/evidence`;
+    const name = 'Private nightly payroll';
+    const select = (...names: string[]) => writeFileSync(map, JSON.stringify({ servers: { [alias]: [{ name, tools: names }] } }));
+    select('get_job', 'retired_tool');
+
+    const requests: { url: string; body: Record<string, unknown> }[] = [];
+    let alterCheck = false, alterBrief = false;
+    const historFetch: typeof fetch = async (input, init) => {
+      const url = String(input), body = JSON.parse(String(init?.body));
+      requests.push({ url, body });
+      expect(init?.redirect).toBe('error');
+      if (new URL(url).pathname === '/api/v1/check') {
+        const answer = { type: 'histor.check/v1', issuer: did, match: 'same', target: { id: targetId }, query: body,
+          changeEvidence: { changeId } };
+        const value = sign(null, Buffer.from(canonicalizeRfc8785(answer)), privateKey).toString('base64url');
+        return Response.json({ ...answer, ...(alterCheck ? { changeEvidence: { changeId: changeId + 1 } } : {}), signature: { value } });
+      }
+      return Response.json({ format: 'histor.upgrade-brief/v1',
+        source: { changeId, targetId, beforeToolSetDigest, afterToolSetDigest: alterBrief ? beforeToolSetDigest : afterToolSetDigest, evidenceUrl: evidencePath },
+        dependencies: [{ id: targetId, workflows: [{ ...body.workflows[0], status: 'retest', affectedTools: ['get_job', 'retired_tool'],
+          retest: [{ tool: 'get_job', check: 'Review the description.' }] }] }] });
+    };
+    const cli = ['--lock', lock, '--histor-url', 'https://histor.example', '--histor-upgrade-brief', map, '--histor-key', did];
+    const configured = await opts(dir, cli);
+    const deps = { fetch: async () => ({ tools: after }), historFetch };
+    const report = await runScan(configured, deps);
+    expect(requests).toEqual([
+      { url: 'https://histor.example/api/v1/check', body: { endpoint: 'https://jobs.example.org/mcp', toolSetDigest: afterToolSetDigest, previousToolSetDigest: beforeToolSetDigest } },
+      { url: `https://histor.example/api/v1/changes/${changeId}/upgrade-brief`, body: { workflows: [{ id: 'workflow-1', tools: ['get_job', 'retired_tool'] }] } },
+    ]);
+    const brief = { status: 'ready', workflows: [{ name, status: 'retest', tools: ['get_job', 'retired_tool'], affectedTools: ['get_job', 'retired_tool'],
+      retest: [{ tool: 'get_job', check: 'Review the description.' }] }] };
+    expect(byKey(report)[alias]?.lock?.upgradeBrief).toEqual(brief);
+    expect(JSON.parse(toJson(report)).servers[0].lock.upgradeBrief).toEqual(brief);
+    expect(toMarkdown(report, dir)).toContain('Review the description.');
+    expect(toTable(report, dir, false)).toContain(`Retest: ${name}`);
+
+    requests.length = 0;
+    alterCheck = true;
+    const unverified = await runScan(configured, deps);
+    expect(requests).toHaveLength(1);
+    expect(byKey(unverified)[alias]?.lock?.upgradeBrief).toMatchObject({ status: 'unavailable', message: expect.stringContaining('signed check') });
+    expect(exitCode(unverified, configured)).toBe(exitCode(report, configured));
+
+    alterCheck = false;
+    alterBrief = true;
+    const mismatch = await runScan(configured, deps);
+    expect(byKey(mismatch)[alias]?.lock?.upgradeBrief).toMatchObject({ status: 'unavailable', message: expect.stringContaining('verified public change') });
+    expect(exitCode(mismatch, configured)).toBe(exitCode(report, configured));
+
+    requests.length = 0;
+    select('private_local_tool');
+    expect(byKey(await runScan(configured, deps))[alias]?.lock?.upgradeBrief).toMatchObject({ status: 'unavailable', message: expect.stringContaining('absent') });
+    expect(requests).toHaveLength(1);
+    expect(JSON.stringify(requests)).not.toContain('private_local_tool');
+    await expect(opts(dir, ['--histor-upgrade-brief', map, '--lock', lock, '--histor-offline'])).rejects.toThrow(/needs online --histor/);
+    await expect(opts(dir, [...cli, '--update-lock'])).rejects.toThrow(/without --update-lock/);
   });
 
   it('--histor-contribute adds contribute:true next to the digest, and reports whether HISTOR counted it', async () => {

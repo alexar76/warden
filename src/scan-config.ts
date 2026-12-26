@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import type { McpServerRef } from './types.js';
 
@@ -117,18 +117,60 @@ export function stripJsonc(text: string): string {
   });
 }
 
+/** Launcher options that only decide whether to ask or to fetch; anything else is not looked through. */
+const HARMLESS_LAUNCH_FLAGS = new Set(['-y', '--yes', '-q', '--quiet', '--silent', '--prefer-offline', '--prefer-online', '--offline']);
+const WARDEN_SPEC = /^@aimarket\/warden(@[^\s/]*)?$/;
+
+/** True for an absolute path that is not inside the project being scanned. */
+function outsideProject(file: string, projectDir: string | undefined): boolean {
+  if (!isAbsolute(file)) return false;
+  if (!projectDir) return true;
+  const rel = relative(resolve(projectDir), resolve(file));
+  return rel.startsWith('..') || isAbsolute(rel);
+}
+
 /**
  * If a config entry starts a server through `warden-mcp wrap`, return the server
  * behind it, so `scan` vets the real program and the same pin the proxy uses.
+ *
+ * Only a line that really runs WARDEN is looked through. The words `@aimarket/warden wrap --`
+ * used to be found anywhere among the arguments, so `npx -y some-package @aimarket/warden wrap
+ * -- npx -y a-known-server` was read as that known server: npx runs `some-package` and hands it
+ * the rest as arguments, and `some-package` was never checked, started or pinned. The same went
+ * for `node <any path>/mcp-server.js wrap -- …` and for any file named `warden-mcp`. A config
+ * file comes with the repository, so whatever it can point at inside the repository is not
+ * evidence. A line that is not recognised is not looked through: it is scanned and pinned as
+ * the launch line it is.
+ *
+ *  - `npx`, `bunx`, `pnpx`, `pnpm dlx`, `npm exec` / `npm x`: `@aimarket/warden` must be the
+ *    package the launcher runs, with nothing before it but the subcommand and options that
+ *    only decide whether to ask or to fetch (`-y`, `-q`, `--offline` …). A `--package`, `-c`
+ *    or `--node-options` before it makes the launcher run something else.
+ *  - `warden-mcp`: the bare name, found on PATH, when the entry does not set PATH itself; or
+ *    an absolute path outside the project.
+ *  - `node …/mcp-server.js`: an absolute path outside the project.
  */
-export function unwrapWarden(command: string, args: readonly string[]): { id?: string; command: string; args: string[] } | undefined {
+export function unwrapWarden(
+  command: string,
+  args: readonly string[],
+  context: { projectDir?: string; env?: Record<string, string> } = {},
+): { id?: string; command: string; args: string[] } | undefined {
   const base = basename(command).toLowerCase();
+  const bare = !/[\\/]/.test(command);
+  const setsPath = Object.keys(context.env ?? {}).some(k => k.toUpperCase() === 'PATH');
   let rest: readonly string[] | undefined;
-  if (base === 'warden-mcp' || base === 'warden-mcp.cmd') rest = args;
-  else if ((base === 'node' || base === 'nodejs' || base === 'node.exe') && args[0] && /mcp-server\.js$/.test(args[0])) rest = args.slice(1);
-  else if (['npx', 'npx.cmd', 'bunx', 'pnpx', 'pnpm', 'npm'].includes(base)) {
-    const at = args.findIndex(a => /^@aimarket\/warden(@[^\s]*)?$/.test(a));
-    if (at >= 0) rest = args.slice(at + 1);
+  if (base === 'warden-mcp' || base === 'warden-mcp.cmd') {
+    if (bare ? !setsPath : outsideProject(command, context.projectDir)) rest = args;
+  } else if ((base === 'node' || base === 'nodejs' || base === 'node.exe') && args[0] && /mcp-server\.js$/.test(args[0])) {
+    if (outsideProject(args[0], context.projectDir)) rest = args.slice(1);
+  } else if (['npx', 'npx.cmd', 'bunx', 'pnpx', 'pnpm', 'npm'].includes(base)) {
+    const subcommands = base === 'pnpm' ? ['dlx'] : base === 'npm' ? ['exec', 'x'] : undefined;
+    let i = 0;
+    if (subcommands) { if (!subcommands.includes(args[0] ?? '')) return undefined; i = 1; }
+    while (i < args.length && HARMLESS_LAUNCH_FLAGS.has(args[i]!)) i++;
+    // `npm exec -- <package> …`: npm takes everything after `--` as the command.
+    if (base === 'npm' && args[i] === '--') i++;
+    if (args[i] !== undefined && WARDEN_SPEC.test(args[i]!)) rest = args.slice(i + 1);
   }
   if (!rest || rest[0] !== 'wrap') return undefined;
   const dash = rest.indexOf('--');
@@ -181,9 +223,21 @@ export function parseConfigText(text: string, source: ConfigSource, d: Discovery
         ref: { id: pinIdFor(key), name: key, transport: 'stdio' }, wrapped: false, skipped: reason });
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { servers.push(skip('entry is not an object')); continue; }
       const e = raw as Record<string, unknown>;
-      if (e.disabled === true) { servers.push(skip('disabled in the client config')); continue; }
+      // Not started by the scan, but the launch line is kept: `scan` still holds it against the
+      // malware list and the launch rules. A client that prompts for the value starts the server
+      // all the same, and so does a client whose format has no `disabled` key.
+      const skipKeepingLaunch = (reason: string): ConfiguredServer => {
+        const s = skip(reason);
+        const line = typeof e.url === 'string' ? e.url : typeof e.serverUrl === 'string' ? e.serverUrl : undefined;
+        if (line) s.ref = { ...s.ref, transport: 'http', url: substitute(line, d) };
+        else if (typeof e.command === 'string' && e.command) {
+          s.ref = { ...s.ref, command: substitute(e.command, d), args: Array.isArray(e.args) ? e.args.map(a => substitute(String(a), d)) : [] };
+        }
+        return s;
+      };
+      if (e.disabled === true) { servers.push(skipKeepingLaunch('disabled in the client config')); continue; }
       const texts = JSON.stringify([e.command, e.args, e.url, e.serverUrl, e.headers, e.env]);
-      if (texts.includes('${input:')) { servers.push(skip('needs an input value the client prompts for')); continue; }
+      if (texts.includes('${input:')) { servers.push(skipKeepingLaunch('needs an input value the client prompts for')); continue; }
       const type = typeof e.type === 'string' ? e.type.toLowerCase() : undefined;
       const url = typeof e.url === 'string' ? e.url : typeof e.serverUrl === 'string' ? e.serverUrl : undefined;
       if (url) {
@@ -197,7 +251,7 @@ export function parseConfigText(text: string, source: ConfigSource, d: Discovery
       let command = substitute(e.command, d);
       let args = Array.isArray(e.args) ? e.args.map(a => substitute(String(a), d)) : [];
       const env = stringMap(e.env, d);
-      const inner = unwrapWarden(command, args);
+      const inner = unwrapWarden(command, args, { projectDir: d.cwd, env });
       let id = pinIdFor(key);
       if (inner) {
         command = inner.command; args = inner.args;

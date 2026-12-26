@@ -68,6 +68,14 @@ language the surrounding text is written in. The fold is published as `fold` bes
 part of the digest. The two hidden-payload rules read the **raw** text (`raw: true`), because they
 look for exactly what the fold removes.
 
+**v26: a line break between two words is a gap between two words.** The input schema, the output schema,
+the annotations and the extension metadata are matched as JSON text, and JSON writes a line break or a tab
+inside a string as `\n` or `\t`. Through v25 an instruction written in a parameter description with line
+breaks instead of spaces matched no rule that expects whitespace between its words, while the model is given
+the string itself. Those surfaces are now also read with the escapes as spaces, and on every surface a control
+character that a regex does not count as whitespace (U+0001, backspace, DEL, C1) is read as a space. The added
+reading can only add a match.
+
 What a regex table cannot do is read meaning: a phrasing in a language the rules were not written in
 is outside it. v5 adds what does not depend on the language — the fold above, the
 `TOOL_DEF_SECRET_EXFIL` pair (a secret store and an external address within 100 characters of each
@@ -377,4 +385,4 @@ the call in enforcing mode, and the next gated call after 5 seconds retries. A c
 immediate check. If the cached verdict expires while a person is answering an approval form, the proxy checks
 HISTOR again before dispatch.
 
-`vetLaunch` runs before spawn. `initialize.instructions` is scanned with the existing static gate and stripped on a blocking verdict. `tools/list` collects at most 32 pages, 256 unique tools and 1 MiB before `vet`; only allowed definitions are exposed in one page. `list_changed` immediately quarantines the server; notifications are forwarded only after a successful refresh. Every call re-lists and compares the definition with the last list shown to the client. A change during verification rejects dispatch; during execution it withholds the response. Transparent frames have a separate 32 MiB limit. Internal page requests time out after 10 seconds. EOF closes child stdin, sends SIGTERM after 5 seconds and SIGKILL just before 10 seconds. Server-to-client requests and unrelated message bodies retain their IDs and raw JSON. See the README for policy, TOFU, human review and audit-only limitations.
+`vetLaunch` runs before spawn. `initialize.instructions` is scanned with the existing static gate and stripped on a blocking verdict. `tools/list` collects at most 256 unique tools and 1 MiB before `vet`, over as many pages as that takes, and gives up after 20 pages without a tool; only allowed definitions are exposed in one page. `list_changed` immediately quarantines the server; notifications are forwarded only after a successful refresh. Every call re-lists and compares the definition with the last list shown to the client. A change during verification rejects dispatch; during execution it withholds the response. Transparent frames have a separate 32 MiB limit. Internal page requests time out after 10 seconds. EOF closes child stdin, sends SIGTERM after 5 seconds and SIGKILL just before 10 seconds. Server-to-client requests and unrelated message bodies retain their IDs and raw JSON. See the README for policy, TOFU, human review and audit-only limitations.

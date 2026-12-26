@@ -66,6 +66,15 @@ en inglés ya no se elude con letras de ancho completo, un espacio de ancho cero
 cirílica, sea cual sea el idioma del texto. La normalización se publica como `fold` y forma parte del
 digest. Las dos reglas de cargas ocultas leen el texto **en bruto** (`raw: true`).
 
+**v26: un salto de línea entre dos palabras es un espacio entre dos palabras.** El esquema de entrada, el de
+salida, las anotaciones y los metadatos de extensión se comparan como texto JSON, y JSON escribe un salto de
+línea o una tabulación dentro de una cadena como `\n` o `\t`. Hasta v25, una instrucción escrita en la
+descripción de un parámetro con saltos de línea en lugar de espacios no coincidía con ninguna regla que espera
+espacios entre sus palabras, mientras que el modelo recibe la cadena tal cual. Ahora esas superficies se leen
+además con esos escapes como espacios, y en cualquier superficie un carácter de control que una expresión
+regular no cuenta como espacio (U+0001, retroceso, DEL, C1) se lee como espacio. La lectura añadida solo puede
+añadir una coincidencia.
+
 Una tabla de regex no lee significado: una frase en un idioma para el que las reglas no están escritas queda
 fuera. v5 añade lo que no depende del idioma: la normalización, el par `TOOL_DEF_SECRET_EXFIL` (un almacén de
 secretos y una dirección externa a menos de 100 caracteres; solo de aviso, porque su única coincidencia en
@@ -373,4 +382,4 @@ la actualización falla, en modo de aplicación se rechaza la llamada, y la sigu
 5 segundos lo reintenta. Un digest distinto provoca una comprobación inmediata. Si la respuesta caduca mientras una
 persona contesta un formulario de aprobación, el proxy vuelve a consultar a HISTOR antes de enviar la llamada.
 
-`vetLaunch` precede al arranque. `initialize.instructions` pasa por static-scan y se elimina al bloquearse. `tools/list` reúne como máximo 32 páginas, 256 herramientas únicas y 1 MiB antes de `vet`; solo se exponen definiciones permitidas en una página. `list_changed` activa cuarentena inmediatamente y se reenvía solo tras verificar. Cada llamada vuelve a listar y compara con la definición mostrada al cliente. Un cambio durante la comprobación impide enviar; durante la ejecución retiene el resultado. Los mensajes transparentes tienen límite de 32 MiB. Las peticiones internas caducan a los 10 segundos. EOF cierra stdin del hijo, SIGTERM llega tras 5 segundos y SIGKILL antes de 10. Las peticiones del servidor y demás mensajes conservan ID y JSON original. Consulte README para política, TOFU, revisión humana y audit-only.
+`vetLaunch` precede al arranque. `initialize.instructions` pasa por static-scan y se elimina al bloquearse. `tools/list` reúne como máximo 256 herramientas únicas y 1 MiB antes de `vet`, en tantas páginas como haga falta, y abandona tras 20 páginas sin herramientas; solo se exponen definiciones permitidas en una página. `list_changed` activa cuarentena inmediatamente y se reenvía solo tras verificar. Cada llamada vuelve a listar y compara con la definición mostrada al cliente. Un cambio durante la comprobación impide enviar; durante la ejecución retiene el resultado. Los mensajes transparentes tienen límite de 32 MiB. Las peticiones internas caducan a los 10 segundos. EOF cierra stdin del hijo, SIGTERM llega tras 5 segundos y SIGKILL antes de 10. Las peticiones del servidor y demás mensajes conservan ID y JSON original. Consulte README para política, TOFU, revisión humana y audit-only.

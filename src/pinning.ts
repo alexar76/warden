@@ -274,7 +274,7 @@ const LEGACY_PIN_MEMBERS = ["name", "description", "inputSchema"];
  * {@link pinToolsHash} under a legacy pin's rules: each tool reduced to the members it covered. `undefined` when
  * that reduced set has no canonical form, which compares unequal to every pin.
  */
-function legacyPinToolsHash(tools: ToolDef[]): string | undefined {
+export function legacyPinToolsHash(tools: ToolDef[]): string | undefined {
   try {
     return pinToolsHash(tools.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })));
   } catch (err) {

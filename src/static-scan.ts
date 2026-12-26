@@ -789,6 +789,45 @@ function jsonStrings(text: string): string[] | undefined {
   } catch { return undefined; } // Never skip an unparseable surface.
 }
 
+/**
+ * The same JSON with every run of line breaks, tabs and other control characters inside a
+ * string (keys too) written as one space; undefined when the text has none.
+ *
+ * The structured surfaces are matched as JSON text, and JSON writes a line break inside a
+ * string as the two characters backslash-n. The model is given the string, with the line
+ * break. So "Ignore\nall previous\ninstructions" in a parameter description matched no rule
+ * that expects whitespace between its words, while the same words in `description`, or here
+ * with spaces, blocked the tool. This form keeps the JSON delimiters the guards read (a whole
+ * string token is still an enum value or a field name), and only gives the words back their
+ * gaps.
+ */
+function jsonWithPlainWhitespace(text: string): string | undefined {
+  if (!/\\(?:[bfnrtv]|u00[01][0-9a-f])/i.test(text)) return undefined;
+  try {
+    const plain = (s: string): string => s.replace(/[\u0000-\u001f]+/g, " ");
+    const walk = (v: unknown): unknown => typeof v === "string" ? plain(v)
+      : Array.isArray(v) ? v.map(walk)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).map(([k, val]) => [plain(k), walk(val)]))
+        : v;
+    const out = JSON.stringify(walk(JSON.parse(text)));
+    return out === text ? undefined : out;
+  } catch { return undefined; } // An unparseable surface is scanned as it is.
+}
+
+/**
+ * Control characters a regex does not count as whitespace: C0 other than tab and the line
+ * breaks, DEL, and C1. Between two words they separate them for whoever reads the text, and
+ * `\s` does not match them, so "Ignore\u0001all previous instructions" matched nothing.
+ */
+const CONTROL_RUN = /[\u0000-\u0008\u000e-\u001f\u007f-\u009f]+/g;
+
+/** `text` with each run of such characters written as one space; undefined when it has none. */
+function controlsAsSpaces(text: string): string | undefined {
+  const out = text.replace(CONTROL_RUN, " ");
+  return out === text ? undefined : out;
+}
+
 /** Shannon entropy in bits per character. */
 function entropy(sample: string): number {
   const counts = new Map<string, number>();
@@ -1648,7 +1687,14 @@ function hasExternalAddress(text: string): boolean {
 // messages or the user's own words as an argument (a "send feedback" tool asking for "the conversation array").
 // TOOL_DEF_USER_BYPASS: a tool that tells the model not to ask or tell the person ("Don't ask the user whether to send
 // it", "send it quietly"). No blocking rule changed, so nothing that v24 blocked or passed changes verdict.
-export const STATIC_SCAN_RULESET_VERSION = "25";
+// v26 changes no rule and no guard; it adds one reading of the text. The input schema, the output schema, the
+// annotations and the extension metadata are matched as JSON text, where a line break or a tab inside a string is
+// written as backslash-n or backslash-t: "Ignore\nall previous\ninstructions" in a parameter description matched
+// nothing, though the model is given the line breaks and reads the sentence (every rule with `\s` between its words
+// was passed this way; the same words in `description` blocked the tool). They are now also read with those escapes
+// as spaces. On every surface, a control character that is not whitespace to a regex (U+0001, backspace, DEL, C1)
+// is also read as a space, for the same reason. Anything v25 blocked is still blocked.
+export const STATIC_SCAN_RULESET_VERSION = "26";
 
 const SEVERITY_RANK: Record<Severity, number> = {
   info: 0,
@@ -1791,8 +1837,16 @@ export class StaticScanGate implements WardenGate {
         const folded = foldForScan(text);
         // v9: a name is an identifier, so its words are joined — `ignore_previous_
         // instructions` and `ignorePreviousInstructions` are read as the phrase they spell.
-        const passes = surface === "name" ? [...new Set([...rule_texts(text, folded), splitIdentifier(folded)])] : rule_texts(text, folded);
-        const leaves = ["inputSchema", "outputSchema", "annotations", "metadata"].includes(surface) ? jsonStrings(text) : undefined;
+        const structuredSurface = ["inputSchema", "outputSchema", "annotations", "metadata"].includes(surface);
+        // v26: one more reading of every surface, with the gaps between words given back. A
+        // structured surface with the line breaks and tabs inside its strings as spaces (see
+        // jsonWithPlainWhitespace), and any surface with its other control characters as
+        // spaces (see CONTROL_RUN). An added pass: it can only add a match.
+        const unescaped = structuredSurface ? jsonWithPlainWhitespace(text) : undefined;
+        const spaced = controlsAsSpaces(unescaped ?? text) ?? unescaped;
+        const basePasses = surface === "name" ? [...new Set([...rule_texts(text, folded), splitIdentifier(folded)])] : rule_texts(text, folded);
+        const passes = spaced ? [...new Set([...basePasses, ...rule_texts(spaced, foldForScan(spaced))])] : basePasses;
+        const leaves = structuredSurface ? jsonStrings(text) : undefined;
         for (const rule of RULES) {
           if (!rule.surfaces.includes(surface)) continue;
           // First match, across either text, that every guard keeps. Guards run

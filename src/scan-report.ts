@@ -11,6 +11,7 @@ import type { HistorSummary, ScanReport, ScanServerResult } from './scan.js';
 import type { Severity, ToolDef, WardenFinding } from './types.js';
 
 const SEVERITY_ORDER: Severity[] = ['info', 'low', 'medium', 'high', 'critical'];
+const WORKFLOW_STATUS = { retest: 'Retest', unknown: 'Review missing evidence', no_observed_change: 'No observed change' };
 
 /** Short, fixed descriptions; the finding message carries the specifics. */
 export const CODE_TEXT: Record<string, string> = {
@@ -105,6 +106,15 @@ export function toTable(report: ScanReport, cwd: string, color: boolean): string
       detail = parts.join(' · ');
     }
     lines.push(`  ${mark}  ${name}  ${c('2', s.client.padEnd(14))} ${detail}`);
+    if (s.lock?.evidenceUrl) lines.push(`      HISTOR change evidence: ${displaySafe(s.lock.evidenceUrl, 400)}`);
+    const brief = s.lock?.upgradeBrief;
+    if (brief?.status === 'unavailable') lines.push(`      HISTOR upgrade brief unavailable: ${displaySafe(brief.message, 200)}`);
+    if (brief?.status === 'ready') {
+      for (const flow of brief.workflows) {
+        const affected = flow.affectedTools.map(tool => displaySafe(tool, 80)).join(', ');
+        lines.push(`      ${WORKFLOW_STATUS[flow.status]}: ${displaySafe(flow.name, 120)}${affected ? ` (${affected})` : ''}`);
+      }
+    }
   }
   // Advisory, like a toxic flow, and shown like one: otherwise it would live only in --json.
   for (const [s, f] of hintNotes(report)) {
@@ -294,7 +304,8 @@ export function toMarkdown(report: ScanReport, cwd: string): string {
     const findings = s.status === 'error' ? `not checked: ${mdCode(s.error ?? '', 100)}`
       : s.status === 'skipped' ? mdCode(s.skipped ?? '', 80)
       : [...new Set(s.findings.filter(f => !f.advisory).map(f => f.code + (f.tool ? `(${f.tool})` : '')))].slice(0, 5).map(l => mdCode(l, 70)).join(' ') || (s.status === 'launch-only' ? 'launch line only (not started)' : '—');
-    out.push(`| ${mark} | ${mdCode(s.key, 50)} | ${mdCode(displayPath(s.source, cwd), 60)} | ${s.toolCount ?? '—'} | ${findings} | ${s.lock ? mdCode(s.lock.state) : '—'} |`);
+    const lock = s.lock ? mdCode(s.lock.state) + (s.lock.evidenceUrl ? ` · [HISTOR change evidence](<${s.lock.evidenceUrl}>)` : '') : '—';
+    out.push(`| ${mark} | ${mdCode(s.key, 50)} | ${mdCode(displayPath(s.source, cwd), 60)} | ${s.toolCount ?? '—'} | ${findings} | ${lock} |`);
   }
   const blocked = report.servers.filter(s => s.allow === false);
   for (const s of blocked) {
@@ -327,6 +338,19 @@ export function toMarkdown(report: ScanReport, cwd: string): string {
     out.push(mdBlock(diff.join('\n').slice(0, 60_000), 'diff'));
     out.push('');
     out.push('</details>');
+  }
+  for (const s of report.servers) {
+    const brief = s.lock?.upgradeBrief;
+    if (!brief) continue;
+    out.push('', `### HISTOR upgrade brief · ${mdCode(s.key, 60)}`, '');
+    if (brief.status === 'unavailable') {
+      out.push(`Unavailable: ${mdCode(brief.message, 200)}`);
+      continue;
+    }
+    for (const flow of brief.workflows) {
+      out.push(`- **${WORKFLOW_STATUS[flow.status]}** · ${mdCode(flow.name, 120)}`);
+      for (const item of flow.retest) out.push(`  - ${item.tool ? mdCode(item.tool, 80) + ' · ' : ''}${mdCode(item.check, 500)}`);
+    }
   }
   if (report.lock?.stale.length) {
     out.push('');

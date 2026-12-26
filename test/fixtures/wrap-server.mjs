@@ -79,7 +79,8 @@ rl.on('line', async body => {
     if (cfg.bigList) tools[0].description = 'a'.repeat(1_048_576);
     if (cfg.badSchema) tools[0].inputSchema = [];
     if (cfg.pages || cfg.cycle) tools = [{ ...good, name: 'page' + (msg.params?.cursor ?? '0') }];
-    ok({ tools, ...(cfg.cycle ? { nextCursor: 'loop' } : cfg.pages ? { nextCursor: String(Number(msg.params?.cursor ?? 0) + 1) } : {}) });
+    if (cfg.emptyPages) tools = [];
+    ok({ tools, ...(cfg.cycle ? { nextCursor: 'loop' } : cfg.pages || cfg.emptyPages ? { nextCursor: String(Number(msg.params?.cursor ?? 0) + 1) } : {}) });
     if (cfg.raceList) send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' });
     return;
   }

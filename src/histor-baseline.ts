@@ -7,7 +7,7 @@
  * the log's key (Ed25519 over RFC 8785) that carries the size and SHA-256 of every byte after it; then one line per
  * server or package. Nothing is read from it before both the signature and the hash hold.
  */
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash, createPublicKey, verify, type KeyObject } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -50,9 +50,26 @@ function ed25519FromDid(did: string): Buffer {
   return bytes.subarray(2);
 }
 
+function historPublicKey(did: string): KeyObject {
+  return createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: ed25519FromDid(did).toString('base64url') } });
+}
+
+function verifyEnvelope(document: Record<string, unknown>, key: KeyObject): boolean {
+  const { signature, ...body } = document;
+  try {
+    return verify(null, Buffer.from(canonicalizeRfc8785(body), 'utf8'), key,
+      Buffer.from(String((signature as { value?: unknown })?.value), 'base64url'));
+  } catch { return false; }
+}
+
+/** Verify HISTOR's RFC 8785 envelope using the caller's pinned issuer key. */
+export function verifyHistorDocument(document: Record<string, unknown>, did: string): boolean {
+  return verifyEnvelope(document, historPublicKey(did));
+}
+
 /** Verify the file and index it by endpoint; throws {@link HistorError} on anything the log did not sign. */
 export function parseBaseline(file: Uint8Array, did: string = HISTOR_LOG_DID): HistorBaseline {
-  const key = createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: ed25519FromDid(did).toString('base64url') } });
+  const key = historPublicKey(did);
   let data: Buffer;
   try { data = gunzipSync(file, { maxOutputLength: MAX_UNPACKED_BYTES }); }
   catch { throw new HistorError('the baseline is not a readable gzip file'); }
@@ -60,15 +77,10 @@ export function parseBaseline(file: Uint8Array, did: string = HISTOR_LOG_DID): H
   let header: Record<string, unknown>;
   try { header = JSON.parse(data.subarray(0, nl < 0 ? 0 : nl).toString('utf8')) as Record<string, unknown>; }
   catch { throw new HistorError('the baseline has no header'); }
-  const { signature, ...body } = header ?? {};
-  let signed = false;
-  try {
-    signed = body.type === BASELINE_TYPE && body.log === did
-      && verify(null, Buffer.from(canonicalizeRfc8785(body), 'utf8'), key, Buffer.from(String((signature as { value?: unknown })?.value), 'base64url'));
-  } catch { /* a header that cannot be canonicalized or a value that is no signature: not signed */ }
-  if (!signed) throw new HistorError(`the baseline is not signed by ${did}`);
+  if (header?.type !== BASELINE_TYPE || header.log !== did || !verifyEnvelope(header, key))
+    throw new HistorError(`the baseline is not signed by ${did}`);
   const rest = data.subarray(nl + 1);
-  if (rest.length !== body.rowsBytes || createHash('sha256').update(rest).digest('hex') !== body.rowsSha256)
+  if (rest.length !== header.rowsBytes || createHash('sha256').update(rest).digest('hex') !== header.rowsSha256)
     throw new HistorError('the baseline rows are not the ones its header signs');
   const rows = new Map<string, BaselineRow>();
   for (const line of rest.toString('utf8').split('\n')) {
@@ -76,7 +88,7 @@ export function parseBaseline(file: Uint8Array, did: string = HISTOR_LOG_DID): H
     const row = JSON.parse(line) as BaselineRow;
     rows.set(row.endpoint, row);
   }
-  return { createdAt: String(body.createdAt), rows };
+  return { createdAt: String(header.createdAt), rows };
 }
 
 /** The comparison, in the shape and words of `/api/v1/check`, plus `not-in-baseline` for a server the file lacks. */

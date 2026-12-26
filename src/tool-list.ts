@@ -4,8 +4,14 @@ import type { ToolDef } from './types.js';
 export const LIST_BYTES = 1_048_576;
 /** Most tools one server may advertise before the list is refused as abusive. */
 export const MAX_TOOLS = 256;
-/** Most `tools/list` pages followed before a server is refused as looping. */
-export const MAX_PAGES = 32;
+/**
+ * Most `tools/list` pages without a single tool that are followed before a server is refused as looping.
+ * Pages are not counted as such: a count refuses a correct server whose list is long and paged small
+ * (modelcontextprotocol/python-sdk#3907, 25 Dec 2026). A page that carries tools is already bounded,
+ * because names are unique and the list has a tool budget and a byte budget; only the pages that add
+ * nothing need a budget of their own.
+ */
+export const MAX_EMPTY_PAGES = 20;
 
 export interface ToolPage { result: unknown; bytes: number }
 
@@ -37,12 +43,13 @@ export async function listAllTools(requestPage: (cursor?: string) => Promise<Too
 export async function readToolList(requestPage: (cursor?: string) => Promise<ToolPage>, limits: ListLimits = WRAP_LIST_LIMITS) {
   const tools: ToolDef[] = [], names = new Set<string>(), cursors = new Set<string>();
   const observed: Record<string, unknown>[] = [];
-  let cursor: string | undefined, bytes = 0;
-  for (let page = 0; page < MAX_PAGES; page++) {
+  let cursor: string | undefined, bytes = 0, empty = 0;
+  for (;;) {
     const response = await requestPage(cursor), listed = response.result as { tools?: unknown; nextCursor?: unknown } | null;
     bytes += response.bytes;
     if (bytes > limits.maxBytes) throw new Error(`MCP tools/list exceeds ${limits.maxBytes === LIST_BYTES ? '1 MiB' : `${limits.maxBytes} bytes`}`);
     if (!listed || typeof listed !== 'object' || !Array.isArray(listed.tools)) throw new Error('Invalid MCP tools/list');
+    if (!listed.tools.length && ++empty > MAX_EMPTY_PAGES) throw new Error(`MCP tools/list has more than ${MAX_EMPTY_PAGES} pages without tools`);
     if (tools.length + listed.tools.length > limits.maxTools) throw new Error(`MCP tools/list exceeds ${limits.maxTools} tools`);
     for (const raw of listed.tools) {
       const t = raw as Record<string, unknown> | null;
@@ -60,5 +67,4 @@ export async function readToolList(requestPage: (cursor?: string) => Promise<Too
     if (typeof cursor !== 'string' || !cursor || cursors.has(cursor)) throw new Error('Invalid or repeated MCP next-page token');
     cursors.add(cursor);
   }
-  throw new Error(`MCP tools/list exceeds ${MAX_PAGES} pages`);
 }

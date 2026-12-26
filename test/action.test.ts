@@ -50,6 +50,25 @@ describe('GitHub Action step', () => {
     expect(r.summary).toContain('**0 blocked**');
   });
 
+  // A missing lock was skipped without a word: a pull request that deleted warden.lock.json was
+  // compared with nothing and the job stayed green.
+  it('a deleted lock fails the step when require-lock is on, and is said aloud when it is off', () => {
+    const dir = project({ notes: { command: process.execPath, args: [fixture] } });
+    const strict = runAction(dir, { WARDEN_REQUIRE_LOCK: 'true' });
+    expect(strict.code).toBe(2);
+    expect(strict.stdout).toContain('::error title=WARDEN::the lock file is missing and require-lock is on');
+    const lenient = runAction(dir, {});
+    expect(lenient.code).toBe(0);
+    expect(lenient.stdout).toContain('::notice title=WARDEN::No lock file found');
+    // With the lock there, require-lock changes nothing.
+    execFileSync(process.execPath, [join(root, 'dist/mcp-server.js'), 'scan', '--project', '--lock', 'warden.lock.json', '--update-lock', '--state-dir', join(dir, 's')], { cwd: dir });
+    const locked = runAction(dir, { WARDEN_REQUIRE_LOCK: 'true', WARDEN_LAUNCH_STDIO: 'true' });
+    expect(locked.code).toBe(0);
+    expect(locked.stdout).not.toContain('No lock file found');
+    expect(runAction(dir, { WARDEN_REQUIRE_LOCK: 'yes' }).code).toBe(2);
+    expect(runAction(dir, { WARDEN_REQUIRE_LOCK: 'true', WARDEN_LOCK: '' }).code).toBe(2);
+  });
+
   it('a changed agent skill fails the step and is named in the error line', () => {
     const dir = project({});
     const skill = join(dir, '.claude', 'skills', 'notes');

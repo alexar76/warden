@@ -396,7 +396,7 @@ describe('wrap proxy', () => {
   });
   it.each([
     [{ count: 300 }, '256 tools'], [{ cycle: true }, 'next-page token'], [{ duplicate: true }, 'duplicate'],
-    [{ bigList: true }, '1 MiB'], [{ badSchema: true }, 'inputSchema'], [{ pages: true }, '32 pages'],
+    [{ bigList: true }, '1 MiB'], [{ badSchema: true }, 'inputSchema'], [{ pages: true }, '256 tools'], [{ emptyPages: true }, 'pages without tools'],
   ])('enforces tool list bounds %j', async (config, error) => {
     const h = harness({ config }); expect((await ready(h)).error.message).toContain(error); await h.stop();
   });

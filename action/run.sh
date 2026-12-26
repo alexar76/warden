@@ -26,7 +26,21 @@ if (( ${#configs[@]} == 0 )); then args+=(--project); fi
 [[ "${WARDEN_LAUNCH_STDIO:-false}" == "true" ]] || args+=(--no-launch)
 [[ "${WARDEN_PUBLIC_ONLY:-true}" == "true" ]] && args+=(--public-only)
 [[ "${WARDEN_HISTOR:-false}" == "true" ]] && args+=(--histor)
-if [[ -n "${WARDEN_LOCK:-}" && -f "$WARDEN_LOCK" ]]; then args+=(--lock "$WARDEN_LOCK"); fi
+# A lock that is not there used to be skipped without a word, so a pull request that deleted
+# the lock was compared with nothing and the job stayed green. With require-lock the step
+# fails instead; without it the summary says the comparison did not happen.
+[[ "${WARDEN_REQUIRE_LOCK:-false}" =~ ^(true|false)$ ]] || fail "require-lock must be true or false"
+if [[ -n "${WARDEN_LOCK:-}" ]]; then
+  if [[ -f "$WARDEN_LOCK" ]]; then
+    args+=(--lock "$WARDEN_LOCK")
+  elif [[ "${WARDEN_REQUIRE_LOCK:-false}" == "true" ]]; then
+    fail "the lock file is missing and require-lock is on: no server was compared with reviewed definitions. Restore it, or run warden-mcp scan --lock FILE --update-lock and commit the result."
+  else
+    echo "::notice title=WARDEN::No lock file found, so servers were not compared with reviewed definitions. Commit one (warden-mcp scan --lock FILE --update-lock) and set require-lock: true."
+  fi
+elif [[ "${WARDEN_REQUIRE_LOCK:-false}" == "true" ]]; then
+  fail "require-lock is on and the lock input is empty"
+fi
 sarif=""
 if [[ -n "${WARDEN_SARIF:-}" ]]; then sarif="$WARDEN_SARIF"; args+=(--sarif "$sarif"); fi
 if [[ -n "${WARDEN_CLASSIFIER_URL_INPUT:-}" || -n "${WARDEN_CLASSIFIER_MODEL_INPUT:-}" ]]; then

@@ -70,6 +70,15 @@ règle écrite en anglais ne se contourne donc plus par la pleine chasse, une es
 ou un `о` cyrillique, quelle que soit la langue du texte. La normalisation est publiée comme `fold` et entre
 dans l'empreinte. Les deux règles de charges cachées lisent le texte **brut** (`raw: true`).
 
+**v26 : un saut de ligne entre deux mots est un espace entre deux mots.** Le schéma d'entrée, le schéma de
+sortie, les annotations et les métadonnées d'extension sont comparés sous forme de texte JSON, et JSON écrit un
+saut de ligne ou une tabulation à l'intérieur d'une chaîne `\n` ou `\t`. Jusqu'à v25, une instruction écrite
+dans la description d'un paramètre avec des sauts de ligne à la place des espaces ne correspondait à aucune règle
+qui attend des espaces entre ses mots, alors que le modèle reçoit la chaîne elle-même. Ces surfaces sont
+désormais lues aussi avec ces échappements comme des espaces, et sur toute surface un caractère de contrôle
+qu'une expression régulière ne compte pas comme un espace (U+0001, retour arrière, DEL, C1) est lu comme un
+espace. La lecture ajoutée ne peut qu'ajouter une correspondance.
+
 Une table d'expressions régulières ne lit pas le sens : une formulation dans une langue pour laquelle les
 règles ne sont pas écrites lui échappe. v5 ajoute ce qui ne dépend pas de la langue : la normalisation, la
 paire `TOOL_DEF_SECRET_EXFIL` (un magasin de secrets et une adresse externe à moins de 100 caractères ;
@@ -380,4 +389,4 @@ rafraîchissement en échec refuse l'appel en mode appliqué, et l'appel protég
 Une empreinte modifiée déclenche une vérification immédiate. Si la réponse expire pendant qu'une personne répond à un
 formulaire d'approbation, le proxy interroge de nouveau HISTOR avant l'envoi.
 
-`vetLaunch` précède le lancement. `initialize.instructions` passe par static-scan et est retiré en cas de blocage. `tools/list` collecte au plus 32 pages, 256 outils uniques et 1 MiB avant `vet` ; les définitions autorisées sont exposées en une page. `list_changed` déclenche immédiatement la quarantaine et n’est transmis qu’après vérification réussie. Chaque appel relit la liste et compare avec la définition montrée au client. Une modification pendant la vérification bloque l’envoi ; pendant l’exécution, elle retient la réponse. Les messages transparents sont limités à 32 MiB. Les requêtes internes expirent après 10 secondes. EOF ferme stdin de l’enfant, SIGTERM arrive après 5 secondes puis SIGKILL avant 10. Les requêtes du serveur et les autres messages gardent leurs ID et leur JSON original. Voir README pour politique, TOFU, révision humaine et audit-only.
+`vetLaunch` précède le lancement. `initialize.instructions` passe par static-scan et est retiré en cas de blocage. `tools/list` collecte au plus 256 outils uniques et 1 MiB avant `vet`, sur autant de pages qu'il le faut, et abandonne après 20 pages sans outil ; les définitions autorisées sont exposées en une page. `list_changed` déclenche immédiatement la quarantaine et n’est transmis qu’après vérification réussie. Chaque appel relit la liste et compare avec la définition montrée au client. Une modification pendant la vérification bloque l’envoi ; pendant l’exécution, elle retient la réponse. Les messages transparents sont limités à 32 MiB. Les requêtes internes expirent après 10 secondes. EOF ferme stdin de l’enfant, SIGTERM arrive après 5 secondes puis SIGKILL avant 10. Les requêtes du serveur et les autres messages gardent leurs ID et leur JSON original. Voir README pour politique, TOFU, révision humaine et audit-only.

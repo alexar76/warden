@@ -29,6 +29,8 @@ export interface HistorQuery {
   name?: string;
   /** `sha256-<base64>` from {@link mtlToolSetDigest}. */
   toolSetDigest?: string;
+  /** The reviewed digest in the lock, to look up this exact change. */
+  previousToolSetDigest?: string;
   /** Opt-in (`warden scan --histor-contribute`): add (server, digest, day) to HISTOR's public per-day count, the only
    *  way a server that shows different clients different definitions becomes visible. Sent only with a digest. */
   contribute?: boolean;
@@ -41,6 +43,8 @@ export interface HistorCheck {
   note?: string;
   checkedAt?: string;
   issuer?: string;
+  query?: HistorQuery;
+  changeEvidence?: { changeId: number };
   target?: { id?: string; name?: string; endpoint?: string; page?: string; badge?: string; lastStatus?: string; listed?: boolean; packageVersion?: string;
     /** What the registry says about the version HISTOR observed, and what changed since the one before. */
     packageSignals?: { version?: string; previousVersion?: string; provenance?: boolean; publisher?: string | null; previousPublisher?: string; installScripts?: string[]; newDependencies?: string[]; flags?: string[];
@@ -125,9 +129,18 @@ export async function historCheck(base: string, query: HistorQuery, opts: Histor
   if (query.endpoint) body.endpoint = query.endpoint;
   else if (query.package) body.package = query.package;
   if (query.name) body.name = query.name;
-  if (query.toolSetDigest) body.toolSetDigest = query.toolSetDigest;
+  if (query.toolSetDigest) {
+    body.toolSetDigest = query.toolSetDigest;
+    if (query.previousToolSetDigest) body.previousToolSetDigest = query.previousToolSetDigest;
+  }
   if (query.contribute === true && query.toolSetDigest) body.contribute = true;
-  const url = new URL('/api/v1/check', root);
+  const parsed = await postHistorJson(new URL('/api/v1/check', root), body, opts);
+  if (!parsed || typeof parsed !== 'object' || typeof (parsed as HistorCheck).match !== 'string') throw new HistorError('HISTOR answer has no match field');
+  return parsed as HistorCheck;
+}
+
+/** Bounded JSON POST to an explicitly selected HISTOR endpoint, without following a redirect. */
+export async function postHistorJson(url: URL, body: unknown, opts: HistorOptions): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 10_000);
   try {
@@ -138,10 +151,7 @@ export async function historCheck(base: string, query: HistorQuery, opts: Histor
     });
     const text = await readBounded(res, HISTOR_RESPONSE_BYTES);
     if (!res.ok) throw new HistorError(`HISTOR answered HTTP ${res.status}`);
-    let parsed: unknown;
-    try { parsed = JSON.parse(text); } catch { throw new HistorError('HISTOR answered non-JSON'); }
-    if (!parsed || typeof parsed !== 'object' || typeof (parsed as HistorCheck).match !== 'string') throw new HistorError('HISTOR answer has no match field');
-    return parsed as HistorCheck;
+    try { return JSON.parse(text); } catch { throw new HistorError('HISTOR answered non-JSON'); }
   } catch (err) {
     if (err instanceof HistorError) throw err;
     throw new HistorError(controller.signal.aborted ? 'HISTOR timed out' : `HISTOR did not answer (${err instanceof Error ? err.message : String(err)})`);

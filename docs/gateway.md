@@ -88,8 +88,10 @@ message on a `tools/list` error, and the chat's other servers should keep workin
 `resources/read`, `prompts/get` and `completion/complete` are judged the same way before they are sent (a resource URI
 can carry data out), and their results are recorded and screened; a notice goes into a resource's contents or a
 prompt's messages. Answers come back as JSON or as an SSE stream, the way the server sent them; progress notifications
-pass at once, the response waits for its checks. `initialize`, other notifications, listings, the GET stream and
-`DELETE` pass through, as in `wrap`.
+pass at once, the response waits for its checks. Other notifications, listings, the GET stream and `DELETE` pass
+through, as in `wrap`. The answer to `initialize` is screened as `wrap` screens it: `instructions` that fail the
+static rules are removed (all instructions, where the policy requires approval of every definition), and an answer
+whose other text fails them is withheld with an error.
 
 What counts as a response is decided the way a lenient client reads it: any message with `result` or `error` is one,
 whatever its `method` says (`"method": null` included), and ids compare as the MCP client compares them (`5` and `"5"`

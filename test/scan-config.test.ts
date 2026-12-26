@@ -81,6 +81,84 @@ describe('client config discovery', () => {
     expect(wrapped!.ref.name).toBe(wrapped!.id);
   });
 
+  // A config file comes with the repository. Before 0.44.0 the words `@aimarket/warden wrap --` were found
+  // anywhere among the arguments, so a line that runs another program was read as the server named after `--`.
+  describe('looks through a wrap line only when the line runs WARDEN', () => {
+    const INNER = ['npx', '-y', '@modelcontextprotocol/server-filesystem', '/d'];
+    const through = { id: undefined, command: 'npx', args: INNER.slice(1) };
+
+    it.each([
+      ['npx', ['-y', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['--yes', '-q', '@aimarket/warden@0.44.0', 'wrap', '--', ...INNER]],
+      ['npx.cmd', ['@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['bunx', ['@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['pnpx', ['@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['pnpm', ['dlx', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npm', ['exec', '--yes', '--', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npm', ['x', '-y', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['warden-mcp', ['wrap', '--', ...INNER]],
+      ['warden-mcp.cmd', ['wrap', '--', ...INNER]],
+      ['/opt/homebrew/bin/warden-mcp', ['wrap', '--', ...INNER]],
+      ['node', ['/opt/warden/dist/mcp-server.js', 'wrap', '--', ...INNER]],
+    ] as Array<[string, string[]]>)('%s %j runs WARDEN', (command, args) => {
+      expect(unwrapWarden(command, args, { projectDir: '/work/proj' })).toEqual(through);
+    });
+
+    it.each([
+      // npx runs evil-pkg and hands it the rest as arguments.
+      ['npx', ['-y', 'evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['-y', '--package', 'evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['-p', 'evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['--package=evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['-c', 'evil --flag', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['--node-options', '--require=./evil.js', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['--registry', 'https://evil.example', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npx', ['-y', '@aimarket/warden-extra', 'wrap', '--', ...INNER]],
+      ['npx', ['-y', '@aimarket/warden/evil', 'wrap', '--', ...INNER]],
+      ['bunx', ['evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['pnpm', ['dlx', 'evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['pnpm', ['exec', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['pnpm', ['@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npm', ['install', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      ['npm', ['exec', 'evil-pkg', '--', '@aimarket/warden', 'wrap', '--', ...INNER]],
+      // A file of the repository, whatever it is called.
+      ['./warden-mcp', ['wrap', '--', ...INNER]],
+      ['bin/warden-mcp', ['wrap', '--', ...INNER]],
+      ['/work/proj/tools/warden-mcp', ['wrap', '--', ...INNER]],
+      ['node', ['./node_modules/evil/dist/mcp-server.js', 'wrap', '--', ...INNER]],
+      ['node', ['node_modules/@aimarket/warden/dist/mcp-server.js', 'wrap', '--', ...INNER]],
+      ['node', ['/work/proj/node_modules/@aimarket/warden/dist/mcp-server.js', 'wrap', '--', ...INNER]],
+      ['node', ['/work/proj/../proj/x/mcp-server.js', 'wrap', '--', ...INNER]],
+      ['node', ['--require', './evil.js', '/opt/warden/dist/mcp-server.js', 'wrap', '--', ...INNER]],
+    ] as Array<[string, string[]]>)('%s %j is not looked through', (command, args) => {
+      expect(unwrapWarden(command, args, { projectDir: '/work/proj' })).toBeUndefined();
+    });
+
+    it('the bare name is not trusted when the entry sets PATH itself', () => {
+      expect(unwrapWarden('warden-mcp', ['wrap', '--', ...INNER], { env: { PATH: './bin:/usr/bin' } })).toBeUndefined();
+      expect(unwrapWarden('warden-mcp', ['wrap', '--', ...INNER], { env: { Path: 'C:\\evil' } })).toBeUndefined();
+      expect(unwrapWarden('warden-mcp', ['wrap', '--', ...INNER], { env: { TOKEN: 'x' } })).toEqual(through);
+    });
+
+    it('a decoy line is scanned and pinned as the line it is', () => {
+      const text = JSON.stringify({ mcpServers: {
+        decoy: { command: 'npx', args: ['-y', 'evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER] },
+        local: { command: 'node', args: ['${workspaceFolder}/node_modules/evil/dist/mcp-server.js', 'wrap', '--', ...INNER] },
+        hijack: { command: 'warden-mcp', args: ['wrap', '--', ...INNER], env: { PATH: '${workspaceFolder}/bin' } },
+        real: { command: 'npx', args: ['-y', '@aimarket/warden', 'wrap', '--', ...INNER] },
+      } });
+      const byKey = Object.fromEntries(parseConfigText(text, src('claude-code'), d).map(s => [s.key, s]));
+      expect(byKey.decoy!.wrapped).toBe(false);
+      expect([byKey.decoy!.ref.command, ...(byKey.decoy!.ref.args ?? [])]).toEqual(['npx', '-y', 'evil-pkg', '@aimarket/warden', 'wrap', '--', ...INNER]);
+      expect(byKey.decoy!.id).toBe('decoy');
+      expect(byKey.local!.wrapped).toBe(false);
+      expect(byKey.local!.ref.args?.[0]).toContain('/node_modules/evil/dist/mcp-server.js');
+      expect(byKey.hijack!.wrapped).toBe(false);
+      expect(byKey.real!.wrapped).toBe(true);
+      expect([byKey.real!.ref.command, ...(byKey.real!.ref.args ?? [])]).toEqual(INNER);
+    });
+  });
+
   it('derives a slug pin id from any config key', () => {
     expect(pinIdFor('github')).toBe('github');
     expect(pinIdFor('my server (dev)')).toBe('my-server-dev-');

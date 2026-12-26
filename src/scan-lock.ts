@@ -2,11 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { pinToolsHash, serverIdentityHash } from './pinning.js';
+import { legacyPinToolsHash, pinToolsHash, serverIdentityHash } from './pinning.js';
 import { hintMoves, hintsMovedAlone, type HintMove } from './review-diff.js';
 import { displaySafe } from './sanitize.js';
 import { signPin, validApprovalShape, type ApproverSigner } from './approver.js';
-import { validSkillEntry, type SkillLockEntry } from './scan-skills.js';
+import { skillDigest, validSkillEntry, type SkillLockEntry } from './scan-skills.js';
 import type { McpServerRef, PinStore, PinnedServer, RulesetRef, ToolDef } from './types.js';
 
 /**
@@ -58,6 +58,31 @@ function validEntry(id: string, e: unknown): e is LockEntry {
     (p.tools === undefined || Array.isArray(p.tools)) && validApprovalShape(p.approval);
 }
 
+/**
+ * Why an entry's hash is not the hash of the text beside it, or undefined when it is.
+ *
+ * The header of this file says what a lock is for: reviewers read the `tools` text. Nothing
+ * tied that text to `toolsHash`, and only the hash is compared with what a server serves. A
+ * change to the hash lines alone left the reviewed descriptions as they were and made `scan
+ * --lock` pass, and the interceptor answer "unchanged", for a different tool set. A hand
+ * edit or a bad merge does the same by accident. An entry without `tools` has no text to
+ * check and is left alone.
+ */
+function entryMismatch(entry: LockEntry): string | undefined {
+  if (entry.tools === undefined) return undefined;
+  const tools = entry.tools as ToolDef[];
+  if (tools.some(t => !t || typeof t !== 'object' || Array.isArray(t) || typeof t.name !== 'string')) return '"tools" holds something that is not a tool';
+  const names = tools.map(t => t.name).sort(), listed = [...entry.toolNames].sort();
+  if (names.length !== listed.length || names.some((n, i) => n !== listed[i])) return '"toolNames" is not the list of names in "tools"';
+  let hash: string | undefined;
+  try { hash = entry.toolsHashVersion === 2 ? pinToolsHash(tools) : legacyPinToolsHash(tools); }
+  catch { hash = undefined; }
+  if (hash === undefined) return entry.toolsHashVersion === 2 ? '"tools" cannot be hashed' : undefined;
+  return hash === entry.toolsHash ? undefined : '"toolsHash" is not the hash of "tools"';
+}
+
+const EDITED = 'the lock was edited by hand or merged badly; run `scan --update-lock` and review the diff';
+
 /** Read a lock. A missing file is an empty lock; a malformed one is an error, never "empty". */
 export async function readLock(path: string): Promise<LockFile | undefined> {
   if (!existsSync(path)) return undefined;
@@ -70,11 +95,14 @@ export async function readLock(path: string): Promise<LockFile | undefined> {
   }
   for (const [id, entry] of Object.entries(lock.servers)) {
     if (!validEntry(id, entry)) throw new Error(`${path}: entry ${displaySafe(JSON.stringify(id), 140)} is malformed; refusing to read the lock as partly empty`);
+    const mismatch = entryMismatch(entry);
+    if (mismatch) throw new Error(`${path}: entry ${displaySafe(JSON.stringify(id), 140)}: ${mismatch}; ${EDITED}`);
   }
   if (lock.skills !== undefined) {
     if (!lock.skills || typeof lock.skills !== 'object' || Array.isArray(lock.skills)) throw new Error(`${path}: "skills" is not an object; refusing to read the lock as partly empty`);
     for (const [id, entry] of Object.entries(lock.skills)) {
       if (!validSkillEntry(id, entry)) throw new Error(`${path}: skill entry ${displaySafe(JSON.stringify(id), 140)} is malformed; refusing to read the lock as partly empty`);
+      if (skillDigest(entry.files) !== entry.digest) throw new Error(`${path}: skill entry ${displaySafe(JSON.stringify(id), 140)}: "digest" is not the digest of "files"; ${EDITED}`);
     }
   }
   return lock;

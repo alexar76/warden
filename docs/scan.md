@@ -36,7 +36,7 @@ Without arguments, every file below that exists. Pass files to scan only those, 
 | VS Code | `.vscode/mcp.json` (JSONC) | `mcp.json` in the user settings directory |
 | Windsurf | — | `~/.codeium/windsurf/mcp_config.json` |
 
-A server the config starts through `warden-mcp wrap` is scanned as the server behind the wrapper, under the pin id `wrap` uses, so drift against the approved snapshot is reported. Entries that are disabled, need an `${input:…}` value the client prompts for, or have neither `command` nor `url` are listed as skipped, never dropped silently.
+A server the config starts through `warden-mcp wrap` is scanned as the server behind the wrapper, under the pin id `wrap` uses, so drift against the approved snapshot is reported. Only a line that runs WARDEN itself is looked through: `npx`, `bunx`, `pnpx`, `pnpm dlx` or `npm exec` with `@aimarket/warden` as the package they run (nothing before it but `-y`, `-q` and the like), the bare command `warden-mcp` when the entry does not set `PATH`, or an absolute path to `warden-mcp` or to `mcp-server.js` outside the project. Any other line that merely contains `@aimarket/warden wrap --` (another package before it, a `--package` or `-c` option, a file of the repository named `warden-mcp` or `mcp-server.js`) is scanned and pinned as the launch line it is. Entries that are disabled, need an `${input:…}` value the client prompts for, or have neither `command` nor `url` are listed as skipped, never dropped silently. A skipped entry is not started and its tools are not read, so the lock does not cover it; its launch line is still held against the malware list and the launch rules, and a line that fails is reported as blocked at launch.
 
 ## Starting servers
 
@@ -139,7 +139,7 @@ jobs:
           histor: 'true'          # ask HISTOR about each remote server: endpoint and digest, never tool text
 ```
 
-By default it reads the project files, does not start stdio servers (a pull request chooses that program), refuses non-public addresses, uses `warden.lock.json` when it exists, writes the job summary, and fails on a blocked server. Inputs: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Outputs: `blocked`, `servers`, `sarif`. Pin the action by commit SHA in production workflows.
+By default it reads the project files, does not start stdio servers (a pull request chooses that program), refuses non-public addresses, uses `warden.lock.json` when it exists, writes the job summary, and fails on a blocked server. Inputs: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Outputs: `blocked`, `servers`, `sarif`. Pin the action by commit SHA in production workflows. The lock is used when the file is there. Once it is committed, set `require-lock: true`: without it, a pull request that deletes the lock is compared with nothing (the step then prints a notice saying so); with it, a missing lock fails the step.
 
 To be told when a server you use changes, run the same job on a schedule as well (`on: { schedule: [{ cron: '17 6 * * *' }] }`): with a committed `warden.lock.json`, a server whose tool definitions changed fails the run with `TOOL_DEF_DRIFT` and the summary shows the diff.
 
@@ -198,6 +198,32 @@ warden-mcp scan --json | jq -r '.servers[].findings[] | select(.code == "TOOL_HI
 What is sent: the endpoint with scheme, host and path only (no query, no user name or password), and the [MTL/1](https://github.com/alexar76/awr) digest of the tool set, computed from the list as the server sent it (a default WARDEN fills in for its own checks, such as a missing `inputSchema`, is not part of it). No tool description, no header of yours. The User-Agent is `warden-scan/<version>`, followed by `(ci)` when the scan runs in CI (`(ci; github-actions)`, `(ci; gitlab)`) so that HISTOR can count checks that recur with every build; it never names the repository or the runner. Endpoints on private hosts or addresses, and paths that look like they carry a key, are not sent at all; the report says why.
 
 A stdio server started from the public npm or PyPI registry (`npx`, `bunx`, `npm exec`, `pnpm dlx`, `uvx`, `uv tool run`, `pipx run`) is named by its package — `npm:<name>` or `pypi:<name>`, without the version — and the same digest. HISTOR installs each published version of such a package in a gVisor sandbox (decoy credentials, no route out; each tool called once with canary arguments, against nothing real) and records its tools and what it did, so `previously-observed` here means you run an older version, and `different` a version HISTOR has not reached yet, a package whose tools depend on what your machine has and the sandbox has not (a launcher that hands over to a locally installed program, a real key or setting), or a package that is not the published one. The finding gives the tool count on both sides. A local path, a git or tarball URL, a private registry (`--registry`, `--index-url`) or a plain `node`/`python` launch is never sent. For a package HISTOR also says, as advisory findings, whether its name imitates a popular one (`HISTOR_PACKAGE_LOOKALIKE`: one character away, the same name under another scope, or other separators, from a package downloaded at least 100 times more) and whether the version it observed carries the marks of a stolen publishing token: `HISTOR_PACKAGE_PROVENANCE_LOST` (no attested CI build where the previous version had one), `HISTOR_PACKAGE_INSTALL_SCRIPTS` (new install scripts), `HISTOR_PACKAGE_PUBLISHER_CHANGED`, `HISTOR_PACKAGE_NEW_DEPENDENCIES`. And what the package did in the sandbox: `HISTOR_PACKAGE_READS_SECRETS` (it opened decoy credentials — SSH keys, cloud or registry tokens, a wallet — at install, at startup or when a tool was called), `HISTOR_PACKAGE_PERSISTENCE` (it wrote where it would outlive the session, such as `.bashrc` or `authorized_keys`), `HISTOR_PACKAGE_STARTUP_NETWORK` (it reached out before any tool was called), `HISTOR_PACKAGE_STARTS_PROGRAMS`, `HISTOR_PACKAGE_INSTALL_BEHAVIOUR` (what its install scripts do). Loading `.env` from the working directory and calling its own API during a tool call are not findings. Why a package did not start, from what it printed: `HISTOR_PACKAGE_SDK_INCOMPATIBLE` (medium — written for MCP SDK 1.x, so a fresh install with `mcp` 2.x crashes on import; when HISTOR also ran it with `mcp<2`, how many tools it listed then), `HISTOR_PACKAGE_NEEDS_CONFIG` (info — the key or setting it asked for, or that its tools were read with placeholders for them) and `HISTOR_PACKAGE_KEY_SENT_TO` (low — where it sent the placeholder key HISTOR set; check it is the service's own API). Every sandbox finding comes from the same conditions: Linux under gVisor, no internet, decoy secrets ([test conditions](https://histor.modelmarket.dev/#conditions)). With `--histor`, the report also gives a link to a HISTOR feed of changes to the scanned servers HISTOR knows (`historWatch` in `--json`): subscribe in any feed reader.
+
+When `--histor` and `--lock` report drift in the tool contract, WARDEN also sends the digest saved by the lock. If HISTOR has signed evidence for the exact change, the report links to it (`lock.evidenceUrl` in JSON). In CI, `histor: 'true'` puts that link in the job summary. Review is still required even when a link is available.
+
+### See which workflows to retest
+
+Save `mcp-workflows.json` with the MCP server names from your client config. List the tools each workflow depends on.
+
+```json
+{
+  "servers": {
+    "formguide": [{"name": "Daily model shortlist", "tools": ["get_frontier"]}]
+  }
+}
+```
+
+Run the CLI from a WARDEN build that includes upgrade briefs, with your reviewed lock file. The same command works as a shell step in CI.
+
+```bash
+warden-mcp scan --project --lock warden.lock.json --histor \
+  --histor-upgrade-brief mcp-workflows.json --markdown warden-report.md
+```
+
+When HISTOR has evidence for the exact change, WARDEN asks which selected tools to retest and shows the
+checklist in its reports. The request sends public tool names and temporary workflow IDs. Workflow names,
+local configuration and raw tool definitions stay on your machine. The brief is advisory. WARDEN still
+applies the existing lock policy. The JSON report records the result or unavailability in `servers[].lock.upgradeBrief`.
 
 `--histor-contribute` (implies `--histor`, off by default) also asks HISTOR to count what you were served: it adds (server, tool-set digest, day) to a public per-day count, and nothing else — no address, no account, no tool text. A crawler sees one view of a server; only many clients' digests side by side show a server that serves different clients different definitions. The flag is never sent without a digest, and the report says per server whether HISTOR counted it (`contributed`; an unlisted server is not counted).
 

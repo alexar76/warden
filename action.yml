@@ -18,6 +18,10 @@ inputs:
     description: Lock file with reviewed tool definitions (warden-mcp scan --lock FILE --update-lock). Used when it exists; then a server missing from it, or advertising different tools, fails the check.
     required: false
     default: warden.lock.json
+  require-lock:
+    description: Fail when the lock file is missing instead of scanning without it. Turn it on once the lock is committed; otherwise a pull request that deletes the lock is compared with nothing.
+    required: false
+    default: 'false'
   launch-stdio:
     description: Start stdio servers to read their tools. Off by default, because on a pull request that runs a program the pull request chose. Off, stdio servers get their launch line vetted and compared with the lock.
     required: false
@@ -31,7 +35,7 @@ inputs:
     required: false
     default: high
   histor:
-    description: Ask the public HISTOR log whether each remote server serves this runner the tool set it serves everyone. Sends the endpoint and a digest, never tool text.
+    description: Ask HISTOR to compare tools and link to recorded changes. Sends a public endpoint or registry package and the digests of the current and changed lock entries.
     required: false
     default: 'false'
   classifier-url:
@@ -80,6 +84,7 @@ runs:
         WARDEN_VERSION: ${{ inputs.version }}
         WARDEN_CONFIG: ${{ inputs.config }}
         WARDEN_LOCK: ${{ inputs.lock }}
+        WARDEN_REQUIRE_LOCK: ${{ inputs.require-lock }}
         WARDEN_LAUNCH_STDIO: ${{ inputs.launch-stdio }}
         WARDEN_PUBLIC_ONLY: ${{ inputs.public-only }}
         WARDEN_FAIL_ON: ${{ inputs.fail-on }}

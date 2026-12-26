@@ -10,8 +10,10 @@ import { malwareListRef, type MalwareListRef } from './malware-list.js';
 import { discoverServers, CLIENT_KINDS, type ClientKind, type ConfiguredServer, type DiscoveryEnv, type SourceResult } from './scan-config.js';
 import { fetchServer, McpClientError, type FetchedServer } from './mcp-client.js';
 import { mtlToolSetDigest, MtlError } from './mtl.js';
+import { digestBytes } from './tool-set-digest.js';
 import { historCheck, historUserAgent, DEFAULT_HISTOR_URL, type HistorCheck, type PackageBehaviour } from './histor.js';
 import { baselineCheck, fetchBaseline, readBaseline, type HistorBaseline } from './histor-baseline.js';
+import { readUpgradeWorkflows, requestUpgradeBrief, signedBriefChange, type HistorUpgradeBrief } from './histor-upgrade-brief.js';
 import { boundCapabilities, toxicFlows, type ToxicFlow } from './toxic-flow.js';
 import { hintContradictionFindings } from './hint-claims.js';
 import { inspectTools, ClassifierError, type ClassifierOptions, type ClassifierInspection } from './classifier.js';
@@ -43,10 +45,12 @@ export interface ScanOptions {
   historUrl: string;
   /** --histor-contribute: also add (server, digest, day) to HISTOR's public count. Off unless asked. */
   historContribute?: boolean;
+  /** --histor-upgrade-brief FILE: map local workflow names to public tool names for an exact HISTOR change. */
+  historUpgradeBrief?: string;
   /** --histor-offline / --histor-baseline FILE: compare with HISTOR's signed file here; the log is asked about no server. */
   historOffline?: boolean;
   historBaseline?: string;
-  /** --histor-key: the did:key that signs the baseline, for a private HISTOR instance. */
+  /** --histor-key: the did:key that signs the baseline or upgrade brief's /check, for a private HISTOR instance. */
   historKey?: string;
   /** Opt-in meaning-based check; absent unless both --classifier-url and --classifier-model are given. */
   classifier?: ClassifierOptions & { blocks: boolean };
@@ -111,7 +115,8 @@ export interface ScanServerResult {
   mtlError?: string;
   histor?: HistorSummary;
   classifier?: { model: string; flagged: number; error?: string; incompleteTools?: string[]; retried?: number };
-  lock?: { state: 'match' | 'drift' | 'missing' | 'updated' | 'unchanged' | 'refused'; changes?: ToolChange[] };
+  lock?: { state: 'match' | 'drift' | 'missing' | 'updated' | 'unchanged' | 'refused'; changes?: ToolChange[]; evidenceUrl?: string;
+    upgradeBrief?: HistorUpgradeBrief };
   /** The fetched definitions; kept for the Markdown diff and --update-lock, not printed in JSON. */
   tools?: ToolDef[];
 }
@@ -186,11 +191,14 @@ Verdicts
   --feed URL --feed-key HEX   signed threat feed, as for wrap
   --histor               ask the HISTOR log whether your servers serve you what they serve everyone
                          (remote: endpoint + digest; npm/PyPI stdio: package name + digest)
-                         (sends the endpoint without query or credentials, and a digest; never tool text)
+                         (strips URL query and credentials; sends the reviewed digest on lock drift)
+                         (never sends tool text)
+  --histor-upgrade-brief FILE  report which workflows to retest on verified, publicly observed tool-definition drift
+                         (requires --histor and --lock; sends selected public tool names, with local workflow names omitted)
   --histor-offline       the same comparison on this machine: downloads HISTOR's signed daily file (about 5 MB, kept
                          for a day in --state-dir) and sends nothing about your servers
   --histor-baseline FILE compare with a baseline file you already have; no request to HISTOR at all
-  --histor-key DID       the key that signs the baseline, for a private HISTOR (default: the public log's)
+  --histor-key DID       the key that signs the baseline or the check for an upgrade brief (default: the public log's)
   --histor-url URL       default ${DEFAULT_HISTOR_URL}
   --histor-contribute    also add (server, digest, day) to HISTOR's public per-day count, so a server that shows
                          different clients different definitions shows up; nothing else is stored (implies --histor)
@@ -270,6 +278,7 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
       case '--histor': opts.histor = true; break;
       case '--histor-url': opts.historUrl = value(arg); historUrlGiven = true; break;
       case '--histor-contribute': opts.historContribute = true; opts.histor = true; break;
+      case '--histor-upgrade-brief': opts.historUpgradeBrief = resolve(value(arg)); break;
       case '--histor-offline': opts.historOffline = true; break;
       case '--histor-baseline': opts.historBaseline = resolve(value(arg)); break;
       case '--histor-key': opts.historKey = value(arg); break;
@@ -293,9 +302,11 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
   // Someone who asked for the local comparison must not end up naming their servers to the log through another flag.
   if (local && opts.histor) throw new Error('--histor and --histor-contribute ask the log about each server; --histor-offline and --histor-baseline do not. Choose one');
   if (opts.historOffline && opts.historBaseline) throw new Error('--histor-offline and --histor-baseline FILE are alternatives');
-  if (opts.historKey && !local) throw new Error('--histor-key needs --histor-offline or --histor-baseline');
+  if (opts.historKey && !local && !opts.historUpgradeBrief) throw new Error('--histor-key needs --histor-offline, --histor-baseline or --histor-upgrade-brief');
   // On its own, --histor-url has always meant --histor.
   if (historUrlGiven && !local) opts.histor = true;
+  if (opts.historUpgradeBrief && (!opts.histor || !opts.lock || opts.updateLock))
+    throw new Error('--histor-upgrade-brief needs online --histor and --lock FILE without --update-lock');
   if (opts.updateLock && !opts.lock) throw new Error('--update-lock needs --lock FILE');
   if (opts.updateLock && !opts.launch) throw new Error('--update-lock needs the tool definitions, so it cannot be combined with --no-launch');
   if (opts.project && opts.configs.length) throw new Error('--project and explicit CONFIG files are alternatives');
@@ -529,6 +540,8 @@ export interface ScanDeps {
 
 export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<ScanReport> {
   const version = packageVersion();
+  const historOpts = { fetchImpl: deps.historFetch, userAgent: historUserAgent(version) };
+  const workflowMap = opts.historUpgradeBrief ? await readUpgradeWorkflows(opts.historUpgradeBrief) : undefined;
   const d: DiscoveryEnv = { home: homedir(), cwd: opts.cwd, platform: process.platform, env: process.env, ...deps.discovery };
   let results: SourceResult[];
   if (opts.project) {
@@ -564,6 +577,8 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
 
   const semanticReviews = new Map<ToolDef[], ClassifierInspection>();
   const all: ConfiguredServer[] = results.flatMap(r => r.servers);
+  const aliasCounts = new Map<string, number>();
+  if (workflowMap) for (const { key } of all) aliasCounts.set(key, (aliasCounts.get(key) ?? 0) + 1);
   // The same server listed by two clients is checked once per entry: they are separate launches.
   const servers = await pool(all, opts.concurrency, async (server): Promise<ScanServerResult> => {
     const base: ScanServerResult = {
@@ -571,7 +586,19 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
       transport: server.ref.transport, wrapped: server.wrapped, launch: redactLaunch(server),
       status: 'skipped', allow: null, findings: [], allowedTools: [], blockedTools: [],
     };
-    if (server.skipped) return { ...base, skipped: server.skipped };
+    if (server.skipped) {
+      // A skipped entry was returned before any check. Its launch line is still a line some
+      // client may run (VS Code prompts for the `${input:}` value and starts the server), so it
+      // is held against the malware list and the launch rules without being started.
+      if (server.ref.command || server.ref.url) {
+        const launch = await Warden.create({ policy: opts.policy, threatFeed: feed, store: NO_PINS }).vetLaunch(server.ref);
+        if (!launch.allow) {
+          return { ...base, skipped: server.skipped, status: 'blocked-at-launch', allow: false, score: launch.score,
+            decidedBy: launch.decidedBy, findings: launch.findings };
+        }
+      }
+      return { ...base, skipped: server.skipped };
+    }
     const store = lockStore ?? (server.wrapped ? wrapPins : NO_PINS);
     const warden = Warden.create({ policy: opts.policy, threatFeed: feed, store });
     const launchVerdict = await warden.vetLaunch(server.ref);
@@ -630,6 +657,16 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
     catch (err) { mtlError = err instanceof MtlError ? err.code : String(err); }
 
     let histor: HistorSummary | undefined;
+    let evidenceUrl: string | undefined;
+    const definitionDrift = findings.some(f => f.code === 'TOOL_DEF_DRIFT');
+    const workflows = definitionDrift ? workflowMap?.get(server.key) : undefined;
+    const aliasAmbiguous = (aliasCounts.get(server.key) ?? 0) > 1;
+    let upgradeBrief: HistorUpgradeBrief | undefined = workflows ? { status: 'unavailable',
+      message: aliasAmbiguous ? 'The workflow file’s server alias is shared by more than one scanned configuration'
+        : 'No verified HISTOR change is available for this exact pair of definitions' } : undefined;
+    const pinned = opts.histor && mtlDigest && definitionDrift ? digestBytes(lockEntry?.mtlDigest) : undefined;
+    const pinnedDigest = pinned ? `sha256-${pinned.toString('base64')}` : undefined;
+    const previousToolSetDigest = pinnedDigest !== mtlDigest ? pinnedDigest : undefined;
     if (opts.histor || baseline || baselineError) {
       const target: { endpoint?: string; package?: string; reason?: string } = server.ref.url
         ? historEndpoint(server.ref.url)
@@ -641,10 +678,23 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
           const query = target.endpoint ? { endpoint: target.endpoint } : { package: target.package };
           const answer: HistorCheck = baseline
             ? baselineCheck(baseline, { ...query, ...(mtlDigest ? { toolSetDigest: mtlDigest } : {}) }, opts.historUrl)
-            : await historCheck(opts.historUrl, { ...query, ...(mtlDigest ? { toolSetDigest: mtlDigest, ...(opts.historContribute ? { contribute: true } : {}) } : {}) },
-            { fetchImpl: deps.historFetch, userAgent: historUserAgent(version) });
+            : await historCheck(opts.historUrl, { ...query, toolSetDigest: mtlDigest, previousToolSetDigest,
+              ...(opts.historContribute && mtlDigest ? { contribute: true } : {}) },
+            historOpts);
           const seenVersion = typeof answer.target?.packageVersion === 'string' ? displaySafe(answer.target.packageVersion, 64) : undefined;
           const targetId = typeof answer.target?.id === 'string' && /^[0-9a-f]{16}$/.test(answer.target.id) ? answer.target.id : undefined;
+          const changeId = answer.changeEvidence?.changeId;
+          if (previousToolSetDigest && targetId && typeof changeId === 'number' && Number.isSafeInteger(changeId) && changeId > 0) {
+            evidenceUrl = new URL(`/api/v1/changes/${changeId}/evidence`, new URL(opts.historUrl).origin).href;
+          }
+          if (workflows && !aliasAmbiguous && previousToolSetDigest && mtlDigest) {
+            try {
+              const change = signedBriefChange(answer, { ...query, previousToolSetDigest, toolSetDigest: mtlDigest }, opts.historKey);
+              upgradeBrief = await requestUpgradeBrief(opts.historUrl, change, workflows, lockEntry?.tools, fetched.observed ?? fetched.tools, historOpts);
+            } catch (err) {
+              upgradeBrief = { status: 'unavailable', message: displaySafe(err instanceof Error ? err.message : String(err), 200) };
+            }
+          }
           // Only a declaration of this very set counts: the digest is compared here, not taken on HISTOR's word.
           const declared = mtlDigest && answer.declared?.toolSetDigest === mtlDigest ? answer.declared : undefined;
           const declaredWhen = typeof declared?.when === 'string' && declared.when ? displaySafe(declared.when, 200) : undefined;
@@ -746,7 +796,8 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
     if (lockStore) {
       const changes = diffTools(lockEntry?.tools, fetched.tools);
       const drift = findings.some(f => f.code === 'TOOL_DEF_DRIFT' || f.code === 'SERVER_IDENTITY_DRIFT' || f.code === 'PIN_FORMAT_UPGRADE_REQUIRED' || (f.code === 'TOOL_DEF_UNCANONICAL' && !!lockEntry));
-      lock = { state: !lockEntry ? 'missing' : drift ? 'drift' : 'match', ...(changes.length && lockEntry ? { changes } : !lockEntry ? { changes } : {}) };
+      lock = { state: !lockEntry ? 'missing' : drift ? 'drift' : 'match',
+        ...(changes.length || !lockEntry ? { changes } : {}), ...(evidenceUrl ? { evidenceUrl } : {}), ...(upgradeBrief ? { upgradeBrief } : {}) };
     }
 
     const classifierBlocked = new Set(opts.classifier?.blocks

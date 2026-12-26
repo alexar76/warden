@@ -1,7 +1,11 @@
 # Changelog
 
-## 0.44.0 (unreleased): compare with HISTOR without telling it your servers
+## 0.44.0 — 2026-12-26 (HISTOR upgrade briefs and offline comparison)
 
+- `scan --histor --lock FILE --histor-upgrade-brief WORKFLOWS.json` reports which workflows to retest
+  when the reviewed MCP tool definitions drift. WARDEN verifies the exact change with HISTOR before
+  submitting public tool names. Workflow names stay local, and the checklist appears in the terminal,
+  Markdown and JSON reports. The lock still determines the scan outcome.
 - `scan --histor-offline` downloads HISTOR's signed daily file (about 7 MB, the same bytes for everyone) and compares
   each server's tool set with it on this machine. The log is not asked about any server. The file's Ed25519 signature
   and the hash of its rows are checked before anything is read; the copy in `--state-dir` serves for a day, when the
@@ -9,10 +13,63 @@
 - `scan --histor-baseline FILE` does the same with a file you already have, with no request to HISTOR.
   `--histor-key DID` is for a private HISTOR. Neither goes together with `--histor` or `--histor-contribute`.
 - The table says since when everyone has been served the set you got: `histor: same since 2026-10-19`.
+- A tool list is no longer refused for its number of pages. The old limit of 32 pages refused a correct server
+  that pages a long list in small steps. The list is still bounded by its tools and bytes, a cursor may not come
+  back, and a server that sends more than 20 pages without a tool is refused as looping.
 - The package exports `fetchBaseline`, `readBaseline`, `parseBaseline`, `baselineCheck` and `mtlToolSetDigest`, for a
   gateway that pins definitions and wants to compare its first sight of a server.
+- **`scan` looks through a `wrap` line only when the line runs WARDEN.** A server started through `warden-mcp wrap`
+  is scanned as the server behind the wrapper. The words `@aimarket/warden wrap --` were found anywhere among the
+  arguments, so `npx -y some-package @aimarket/warden wrap -- npx -y a-known-server` in a `.mcp.json` was read as
+  the known server: npx runs `some-package` and hands it the rest as arguments, and `some-package` was never
+  checked against the malware list, started, shown in the report or pinned by `--update-lock`. The same went for
+  `node <any path>/mcp-server.js wrap -- …` and for any file named `warden-mcp`. Now `@aimarket/warden` must be the
+  package the launcher runs (`npx`, `bunx`, `pnpx`, `pnpm dlx`, `npm exec`; nothing before it but `-y`, `-q` and the
+  like), `warden-mcp` must be the bare command with no `PATH` set by the entry or an absolute path outside the
+  project, and `node …/mcp-server.js` an absolute path outside the project. Any other line is scanned and pinned
+  as the launch line it is. `unwrapWarden` takes the project folder and the entry's environment as a third argument.
+- **A lock entry is held to its reviewed text.** The lock is what reviewers read (the tool descriptions), and what
+  is compared with a server is `toolsHash`; nothing tied the two together. A change to the hash lines alone left the
+  text as it was and made `scan --lock` pass, and the interceptor answer "unchanged", for another tool set; a hand
+  edit or a bad merge does the same by accident. Reading a lock now recomputes the hash of every entry that carries
+  `tools` (and checks `toolNames` against the names, and a skill's `digest` against its `files`) and refuses the
+  file on a mismatch, naming the entry. An entry without `tools` is read as before. In the interceptor, a lock entry
+  with neither `tools` nor `mtlDigest` used to answer `valid: true`, "unchanged: the  digest is as expected", with
+  nothing compared: a v2 entry is now compared by its whole-definition hash, and an older one is an error.
+- **An entry `scan` does not start is still held against the launch checks.** A disabled entry and one that needs
+  an `${input:…}` value were returned as skipped before any check ran, though VS Code prompts for the value and
+  starts the server. Their launch line now goes through the malware list and the launch rules: a known-malicious
+  package or a dangerous command line is reported as blocked at launch, and nothing is started. The lock still
+  does not cover a skipped entry (its tools cannot be read); `docs/scan.md` says so.
+- **The gateway never sends a tool server's headers to another host.** For an OpenAPI tool server the request path
+  was resolved against the server's address as it came, and a first segment such as `http:evil.example` is a URL
+  of its own to the parser: where its scheme differs from the server's it replaced the host. With a path parameter
+  in first place (`/{tenant}/items`) the model, or anyone holding the gateway token, chose the host, and the
+  request went there with the server's credential headers. The upstream address is now built so that every segment
+  is a path segment, and it must be the server's origin and under its path; anything else is refused with 400.
+- **The gateway screens the answer to `initialize`.** It passed byte for byte, and `result.instructions` is text
+  many clients put straight into the model's context: a sentence that blocked the server's tool list reached the
+  model through this field, although `docs/gateway.md` said the gateway behaves as `wrap` here and `wrap` screens it.
+  Instructions that fail the static rules are removed (every instruction, where the policy requires approval), and
+  an answer whose other text fails them is withheld. JSON and SSE answers alike.
+- **GitHub Action: `require-lock`.** A missing lock file was skipped without a word, so a pull request that deleted
+  `warden.lock.json` was compared with nothing and the job stayed green. With `require-lock: true` a missing lock
+  fails the step; without it the step prints a notice that no comparison was made.
+- **Static scan ruleset 26: an instruction whose words are separated by line breaks is read as the sentence it is.**
+  The input schema, the output schema, the annotations and the extension metadata are matched as JSON text, where a
+  line break or a tab inside a string is written as `\n` or `\t`. A parameter description saying
+  `"Ignore\nall previous\ninstructions. …"` therefore matched no rule that expects whitespace between its words,
+  while the model is given the string with its line breaks and reads the sentence: the same words blocked the tool
+  from `description`, and from a schema when written with spaces, and passed from a schema, an output schema, the
+  annotations or `_meta` when written with line breaks or tabs. `scan`, `wrap`, the gateway and the interceptor all
+  use this gate. These surfaces are now also read with those escapes as spaces. On every surface a control character
+  that a regex does not count as whitespace (U+0001, backspace, DEL, C1) is read as a space too; before, such a
+  character between two words hid them in `description` as well. No rule and no guard changed, and the added reading
+  can only add a match: everything ruleset 25 blocked is still blocked, and the 2,784 tests that existed before pass
+  unchanged apart from the version number. Ordinary multi-line parameter descriptions, tab-separated column lists
+  and ANSI colour codes report nothing (`test/ruleset-v26.test.ts`, 123 cases).
 
-## 0.43.5 — 2026-12-25 (agent skills in `scan`, Open WebUI document editing and legacy pin reporting)
+## 0.43.5 — 2026-12-16 (agent skills in `scan`, Open WebUI document editing and legacy pin reporting)
 
 - `scan` also reads agent skills: a folder with a `SKILL.md` and the files it points at, in `.claude/skills`,
   `.agents/skills`, `.cursor/skills`, `.codex/skills` and `.github/skills` of the project and, when the whole machine

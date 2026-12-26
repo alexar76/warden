@@ -80,6 +80,27 @@ export function operationsOf(spec: unknown): Operation[] {
   return ops;
 }
 
+/**
+ * The upstream address of a request path: always under the configured tool server, or a refusal.
+ *
+ * The path was resolved against the server's address as it came. A first segment such as
+ * `http:evil.example` is a URL with its own scheme to the parser, and where that scheme differs
+ * from the server's it replaces the host: with a path parameter in first place (`/{tenant}/items`)
+ * the model, or anyone holding the gateway token, chose the host, and the request went there with
+ * the server's own credential headers. `./` in front makes every segment a path segment, and the
+ * result must still be the server's origin and under its path.
+ */
+export function upstreamUrl(base: string, path: string): URL {
+  const root = new URL(base);
+  let url: URL;
+  try { url = new URL('./' + path.replace(/^[\\/]+/, ''), root); }
+  catch { throw new GatewayError(400, 'the request path is not an address on the tool server'); }
+  if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) {
+    throw new GatewayError(400, 'the request path leaves the tool server');
+  }
+  return url;
+}
+
 export class OpenApiProxy {
   private readonly ref: McpServerRef;
   private readonly store: FilePinStore;
@@ -95,8 +116,9 @@ export class OpenApiProxy {
   private base(): string { return this.server.url.endsWith('/') ? this.server.url : this.server.url + '/'; }
 
   private async fetchUp(path: string, init: RequestInit): Promise<Response> {
+    const url = upstreamUrl(this.base(), path);
     try {
-      return await fetch(new URL(path.replace(/^\/+/, ''), this.base()), { ...init, headers: { ...(init.headers as Record<string, string> ?? {}), ...this.server.headers }, redirect: 'manual', signal: AbortSignal.timeout(this.config.upstreamTimeoutMs) });
+      return await fetch(url, { ...init, headers: { ...(init.headers as Record<string, string> ?? {}), ...this.server.headers }, redirect: 'manual', signal: AbortSignal.timeout(this.config.upstreamTimeoutMs) });
     } catch (e) {
       throw new GatewayError(502, `tool server ${this.server.name} did not answer (${e instanceof Error ? e.name : 'error'})`);
     }

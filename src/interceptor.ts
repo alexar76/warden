@@ -223,6 +223,13 @@ function expectedFrom(config: Record<string, unknown>, lock: LockFile | undefine
     const matches = tools && !coverageProblem(tools) && pinHashOrCode(tools).digest === entry.toolsHash;
     return { from: 'lock', tools: matches ? tools : undefined, toolsHashV2: entry.toolsHash };
   }
+  if (!tools && !entry.mtlDigest) {
+    // Neither the text nor the contract digest: the answer used to be valid:true, "unchanged:
+    // the  digest is as expected", with nothing compared. A v2 pin still has its hash of the
+    // whole definitions; an older entry has nothing this interceptor can compare.
+    if (entry.toolsHashVersion === 2) return { from: 'lock', toolsHashV2: entry.toolsHash };
+    fail('the lock entry for config.server names nothing to compare with: run `scan --update-lock`');
+  }
   return {
     from: 'lock',
     tools,

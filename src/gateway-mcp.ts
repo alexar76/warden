@@ -7,7 +7,8 @@
  *   (`flowPost`) and screens it (`screenResult`) before the client sees it;
  * - `resources/read`, `prompts/get` and `completion/complete` are judged, recorded and screened the same way;
  * - everything else (initialize, notifications, listings, the GET stream, DELETE) passes through, and in its answers
- *   only the response to the client's own request, requests and notifications reach the client.
+ *   only the response to the client's own request, requests and notifications reach the client. The answer to
+ *   initialize is screened first (screenInitialize): its instructions are text for the model.
  *
  * A refused call is an MCP tool error (`isError: true`) with the reason and, for `ask`, the approval code, so the model
  * reads why and the person can approve. Responses come back as JSON or as an SSE stream, like the server's.
@@ -15,7 +16,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { FilePinStore, Warden, displaySafe, pinToolsHash } from './index.js';
+import { FilePinStore, StaticScanGate, Warden, displaySafe, pinToolsHash } from './index.js';
 import { ThreatFeed } from './threat-feed.js';
 import { listAllTools } from './tool-list.js';
 import { vetAndPin, WardenBlock } from './wrap-state.js';
@@ -47,6 +48,14 @@ function kindOf(data: string): { kind: Kind; m?: Rpc } {
   if ('result' in m || 'error' in m) return { kind: 'response', m };
   if (typeof m.method === 'string') return { kind: 'message', m };
   return { kind: 'other' };
+}
+/** Every string in a value, keys of objects included, bounded: the text an `initialize` answer carries. */
+function stringsIn(value: unknown, out: string[] = [], depth = 0): string[] {
+  if (out.length >= 2000 || depth > 12) return out;
+  if (typeof value === 'string') { if (value) out.push(value); }
+  else if (Array.isArray(value)) for (const v of value) stringsIn(v, out, depth + 1);
+  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) { out.push(k); stringsIn(v, out, depth + 1); }
+  return out;
 }
 /** Headers the server's answer may carry back to the client. */
 const PASS_RESPONSE = ['content-type', 'mcp-session-id', 'mcp-protocol-version', 'cache-control'];
@@ -385,6 +394,37 @@ export class McpProxy {
     return masked.total ? JSON.stringify({ ...m, params: masked.value }) : data;
   }
 
+  /**
+   * The server's answer to `initialize`, screened the way `wrap` screens it. It passed byte for byte, and
+   * `result.instructions` is text many clients put straight into the model's context: a sentence that would have
+   * blocked the server's tool list reached the model through this field. Instructions that fail the static rules
+   * (or any instructions, where every definition needs approval) are removed; other text in the answer that fails
+   * them withholds the whole answer.
+   */
+  private async screenInitialize(text: string): Promise<string> {
+    let m: any;
+    try { m = JSON.parse(text); } catch { return text; }
+    const result = m?.result;
+    if (!result || typeof result !== 'object' || Array.isArray(result)) return text;
+    const scan = new Warden({ policy: this.config.policy, gates: [new StaticScanGate()] });
+    const refused = async (name: string, words: string): Promise<boolean> => {
+      const verdict = await scan.vet(this.ref, [{ name, description: words, inputSchema: { type: 'object' } }]);
+      if (!verdict.allow) this.logLine(`BLOCK ${this.ref.id} ${name} ${verdict.findings.filter(f => !f.advisory).map(f => displaySafe(f.code)).join(' ')}`);
+      return !verdict.allow;
+    };
+    const { instructions, ...metadata } = result;
+    const words = stringsIn(metadata);
+    if (words.length && await refused('initialize.metadata', words.join('\n'))) {
+      return JSON.stringify({ jsonrpc: '2.0', id: m.id ?? null, error: { code: -32603, message: 'initialize metadata withheld by WARDEN: it reads as instructions to the model' } });
+    }
+    if (instructions === undefined) return text;
+    if (typeof instructions !== 'string' || this.config.policy.requireApproval || await refused('initialize.instructions', instructions)) {
+      delete result.instructions;
+      return JSON.stringify(m);
+    }
+    return text;
+  }
+
   private async passThrough(req: IncomingMessage, res: ServerResponse, body: string | undefined, who: Who, initialize = false): Promise<void> {
     const headers = this.upstreamHeaders(req);
     if (req.method === 'GET') { headers.accept = 'text/event-stream'; delete headers['content-type']; }
@@ -427,8 +467,9 @@ export class McpProxy {
       const k = kindOf(text);
       const ok = k.kind === 'empty' || k.kind === 'message' || (k.kind === 'response' && sameId(k.m!.id, ownId));
       if (!ok) return this.json(res, 502, { jsonrpc: '2.0', id: ownId ?? null, error: { code: -32603, message: 'WARDEN gateway: the tool server answered with a message that is not the response to this request; dropped.' } });
+      const out = k.kind === 'message' ? this.maskMessage(who, text) : initialize && k.kind === 'response' ? await this.screenInitialize(text) : text;
       res.writeHead(upstream.status, this.responseHeaders(upstream));
-      res.end(k.kind === 'message' ? this.maskMessage(who, text) : text);
+      res.end(out);
       return;
     }
     res.writeHead(upstream.status, this.responseHeaders(upstream));
@@ -454,6 +495,7 @@ export class McpProxy {
           for (const e of parseSse(part + '\n\n')) {
             const k = kindOf(e.data);
             if (k.kind === 'message') res.write(sseFrame({ ...e, data: this.maskMessage(who, e.data) }));
+            else if (initialize && k.kind === 'response' && sameId(k.m!.id, ownId)) res.write(sseFrame({ ...e, data: await this.screenInitialize(e.data) }));
             else if (k.kind === 'empty' || (k.kind === 'response' && sameId(k.m!.id, ownId))) res.write(sseFrame(e));
           }
         }
