@@ -11,8 +11,14 @@ describe('release rhythm', () => {
     ]);
   });
 
-  it('lets a release out a day after the previous one', () => {
-    expect(rhythmProblems(log('## 0.43.0 — 2026-12-02 (batch)', '## 0.42.0 — 2026-12-01'), '0.43.0')).toEqual([]);
+  it('lets a release out three days after the previous one', () => {
+    expect(rhythmProblems(log('## 0.43.0 — 2026-12-04 (batch)', '## 0.42.0 — 2026-12-01'), '0.43.0')).toEqual([]);
+  });
+
+  it('refuses a release two days after the previous one', () => {
+    const [problem] = rhythmProblems(log('## 0.43.0 — 2026-12-03 (batch)', '## 0.42.0 — 2026-12-01'), '0.43.0');
+    expect(problem).toContain('2 day(s) after 0.42.0');
+    expect(problem).toContain('at most once in 3 days');
   });
 
   it('refuses a second dated heading on the same calendar day', () => {
