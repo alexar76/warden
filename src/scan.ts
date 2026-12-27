@@ -5,8 +5,11 @@ import { Warden, StaticScanGate, ThreatFeed, staticScanRulesetRef, displaySafe, 
 import { asPolicy } from './mcp-tools.js';
 import { defaultStateDir } from './state.js';
 import { packageVersion } from './mcp-rpc.js';
-import { launchPackage } from './launch-package.js';
+import { launchLine, launchPackage } from './launch-package.js';
 import { malwareListRef, type MalwareListRef } from './malware-list.js';
+import { currentMalwareList, type MalwareListInUse } from './malware-feed.js';
+import { checkLaunch, RELEASE_GATE, startsPackage } from './launch-check.js';
+import { DEFAULT_MIN_AGE_MS, HOUR_MS, parseAge, type PackageReleases, type ReleaseCheck } from './release-age.js';
 import { discoverServers, CLIENT_KINDS, type ClientKind, type ConfiguredServer, type DiscoveryEnv, type SourceResult } from './scan-config.js';
 import { fetchServer, McpClientError, type FetchedServer } from './mcp-client.js';
 import { mtlToolSetDigest, MtlError } from './mtl.js';
@@ -64,6 +67,13 @@ export interface ScanOptions {
   skills?: boolean;
   /** `--skills DIR`: more folders that hold skills. */
   skillDirs?: string[];
+  /** `--min-release-age`: a stdio server is not started from a release younger than this. 0: not checked. Absent (a
+   *  library caller): not checked either, because it asks npm and PyPI. */
+  minReleaseAgeMs?: number;
+  /** `--min-release-age-exclude`: packages started at any age. */
+  minReleaseAgeExclude?: string[];
+  /** Check launches against today's signed malware list instead of the one in this build. The CLI turns it on. */
+  malwareUpdate?: boolean;
 }
 
 export type ServerStatus = 'scanned' | 'launch-only' | 'blocked-at-launch' | 'error' | 'skipped';
@@ -114,6 +124,8 @@ export interface ScanServerResult {
   mtlDigest?: string;
   mtlError?: string;
   histor?: HistorSummary;
+  /** stdio servers from npm or PyPI: the release each package of the launch line gets, and its age. */
+  release?: ReleaseCheck[];
   classifier?: { model: string; flagged: number; error?: string; incompleteTools?: string[]; retried?: number };
   lock?: { state: 'match' | 'drift' | 'missing' | 'updated' | 'unchanged' | 'refused'; changes?: ToolChange[]; evidenceUrl?: string;
     upgradeBrief?: HistorUpgradeBrief };
@@ -130,6 +142,8 @@ export interface ScanReport {
   malwareList?: MalwareListRef;
   policy: WardenPolicy;
   launch: boolean;
+  /** The age below which a release was not started, in hours; absent when ages were not checked. */
+  minReleaseAgeHours?: number;
   sources: Array<{ path: string; client: ClientKind; scope: 'user' | 'project'; servers: number; error?: string }>;
   servers: ScanServerResult[];
   lock?: { path: string; stale: string[]; written: boolean; staleSkills?: string[]; skillsNotInLock?: number };
@@ -173,6 +187,13 @@ Where to look (default: every known client file that exists)
 How to connect
   --no-launch            do not start stdio servers; vet their launch line only
   --public-only          refuse remote servers that resolve to private/loopback/link-local addresses
+  --min-release-age AGE  do not start a server from an npm or PyPI release younger than AGE: days (3) or hours (12h).
+                         Default 3 days; 0 turns the check off. Asks the public registry, before anything starts,
+                         which release the launch line gets and when it was published
+  --min-release-age-exclude NAME   start this package at any age (repeatable; @scope/* for a scope)
+  --no-malware-update    check launches against the malware list in this package only. By default today's signed list
+                         is downloaded from HISTOR (about 2.5 MB, the same file for everyone, kept for six hours)
+                         WARDEN_OFFLINE=1 in the environment turns off both this and the age check
   --timeout MS           per server (default 30000)
   --concurrency N        servers checked at once (default 4)
 
@@ -223,6 +244,7 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     configs: [], project: false, cwd: process.cwd(), launch: true, publicOnly: false, timeoutMs: 30_000, concurrency: 4,
     policy: asPolicy(undefined), updateLock: false, stateDir: defaultStateDir(), histor: false, historUrl: DEFAULT_HISTOR_URL,
     format: 'table', failOnError: false, color: !!process.stdout.isTTY && !env.NO_COLOR, skills: true, skillDirs: [],
+    minReleaseAgeMs: DEFAULT_MIN_AGE_MS, minReleaseAgeExclude: [], malwareUpdate: true,
   };
   let failOn: Severity | undefined, policyFile: string | undefined;
   let requireApproval = false;
@@ -251,6 +273,9 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
       case '--skills': opts.skillDirs!.push(value(arg)); break;
       case '--no-skills': opts.skills = false; break;
       case '--public-only': opts.publicOnly = true; break;
+      case '--min-release-age': opts.minReleaseAgeMs = parseAge(value(arg)); break;
+      case '--min-release-age-exclude': opts.minReleaseAgeExclude!.push(value(arg)); break;
+      case '--no-malware-update': opts.malwareUpdate = false; break;
       case '--timeout': {
         const n = Number(value(arg));
         if (!Number.isInteger(n) || n < 100 || n > 600_000) throw new Error('--timeout must be 100–600000 ms');
@@ -408,7 +433,8 @@ export function historEndpoint(raw: string): { endpoint?: string; reason?: strin
  */
 export function historPackage(command: string, args: readonly string[]): { package?: string; reason?: string } {
   const pkg = launchPackage(command, args);
-  return pkg.ecosystem && pkg.name ? { package: `${pkg.ecosystem}:${pkg.name}` } : { reason: pkg.reason ?? 'not a registry package' };
+  if (!pkg.ecosystem || !pkg.name) return { reason: pkg.reason ?? 'not a registry package' };
+  return pkg.name === pkg.name.toLowerCase() ? { package: `${pkg.ecosystem}:${pkg.name}` } : { reason: 'the log takes no name with capital letters' };
 }
 
 /**
@@ -534,6 +560,8 @@ function blocking(f: WardenFinding, policy: WardenPolicy): boolean {
 export interface ScanDeps {
   fetch?: (server: ConfiguredServer, opts: ScanOptions) => Promise<FetchedServer>;
   historFetch?: typeof fetch;
+  /** npm, PyPI and the malware list. Given, it is used even with WARDEN_OFFLINE=1. */
+  lookupFetch?: typeof fetch;
   now?: () => Date;
   discovery?: Partial<DiscoveryEnv>;
 }
@@ -577,6 +605,17 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
 
   const semanticReviews = new Map<ToolDef[], ClassifierInspection>();
   const all: ConfiguredServer[] = results.flatMap(r => r.servers);
+  // Both lookups concern servers a package manager starts; a scan without one asks nobody anything.
+  const online = !!deps.lookupFetch || process.env.WARDEN_OFFLINE !== '1';
+  const fromRegistry = online && all.some(s => s.ref.command && startsPackage(launchLine(s.ref.command, s.ref.args ?? [])));
+  const malware: MalwareListInUse | undefined = fromRegistry && opts.malwareUpdate
+    ? await currentMalwareList(opts.stateDir, { fetchImpl: deps.lookupFetch, userAgent: historUserAgent(version), now: deps.now }) : undefined;
+  const malwareList = malware?.list;
+  const minAgeMs = online ? opts.minReleaseAgeMs ?? 0 : 0;
+  const releaseAnswers = new Map<string, Promise<PackageReleases>>();
+  const checkReleases = (server: ConfiguredServer) => checkLaunch(server.ref, { minAgeMs, exclude: opts.minReleaseAgeExclude, malwareList, startsNothing: !opts.launch,
+    cache: releaseAnswers, fetchImpl: deps.lookupFetch, now: deps.now, userAgent: `warden-scan/${version}`,
+    registry: { cwd: opts.cwd, ...(deps.discovery?.home ? { home: deps.discovery.home } : {}) } });
   const aliasCounts = new Map<string, number>();
   if (workflowMap) for (const { key } of all) aliasCounts.set(key, (aliasCounts.get(key) ?? 0) + 1);
   // The same server listed by two clients is checked once per entry: they are separate launches.
@@ -591,16 +630,22 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
       // client may run (VS Code prompts for the `${input:}` value and starts the server), so it
       // is held against the malware list and the launch rules without being started.
       if (server.ref.command || server.ref.url) {
-        const launch = await Warden.create({ policy: opts.policy, threatFeed: feed, store: NO_PINS }).vetLaunch(server.ref);
+        const launch = await Warden.create({ policy: opts.policy, threatFeed: feed, store: NO_PINS, malwareList }).vetLaunch(server.ref);
         if (!launch.allow) {
           return { ...base, skipped: server.skipped, status: 'blocked-at-launch', allow: false, score: launch.score,
             decidedBy: launch.decidedBy, findings: launch.findings };
+        }
+        // A disabled entry starts nowhere; one that waits for an input value starts as soon as it has it.
+        const releases = server.disabled ? undefined : await checkReleases(server);
+        if (releases?.findings.some(f => blocking(f, opts.policy))) {
+          return { ...base, skipped: server.skipped, status: 'blocked-at-launch', allow: false, score: 0, decidedBy: RELEASE_GATE,
+            findings: [...launch.findings, ...releases.findings], release: releases.checked.map(c => c.check) };
         }
       }
       return { ...base, skipped: server.skipped };
     }
     const store = lockStore ?? (server.wrapped ? wrapPins : NO_PINS);
-    const warden = Warden.create({ policy: opts.policy, threatFeed: feed, store });
+    const warden = Warden.create({ policy: opts.policy, threatFeed: feed, store, malwareList });
     const launchVerdict = await warden.vetLaunch(server.ref);
     const lockEntry = lockStore ? lockStore.entries.get(server.id) : undefined;
     const lockMissing: WardenFinding | undefined = lockStore && !lockEntry ? {
@@ -611,8 +656,16 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
       return { ...base, status: 'blocked-at-launch', allow: false, score: launchVerdict.score, decidedBy: launchVerdict.decidedBy,
         findings: [...launchVerdict.findings, ...(lockMissing ? [lockMissing] : [])], lock: lockStore ? { state: lockEntry ? 'drift' : 'missing' } : undefined };
     }
+    // Before the first byte of the package is fetched by its launcher: installing it is already running it.
+    const releases = await checkReleases(server);
+    if (releases) base.release = releases.checked.map(c => c.check);
+    if (releases?.findings.some(f => blocking(f, opts.policy))) {
+      return { ...base, status: 'blocked-at-launch', allow: false, score: 0, decidedBy: RELEASE_GATE,
+        findings: [...launchVerdict.findings, ...releases.findings, ...(lockMissing ? [lockMissing] : [])], lock: lockStore ? { state: lockEntry ? 'drift' : 'missing' } : undefined };
+    }
+    const releaseNotes = releases?.findings ?? [];
     if (server.ref.transport === 'stdio' && !opts.launch) {
-      const findings = [...launchVerdict.findings, ...(lockMissing ? [lockMissing] : [])];
+      const findings = [...launchVerdict.findings, ...releaseNotes, ...(lockMissing ? [lockMissing] : [])];
       if (opts.policy.requireApproval) findings.push({ gate: 'pinning', severity: 'high', code: 'TOOL_DEF_INSPECTION_REQUIRED',
         message: 'Strict admission cannot verify the approved definitions without tools/list; launch-only inspection is incomplete.' });
       return { ...base, status: 'launch-only', allow: !lockMissing && !opts.policy.requireApproval, score: launchVerdict.score, findings,
@@ -624,8 +677,11 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
       fetched = deps.fetch ? await deps.fetch(server, opts)
         : await fetchServer(server.ref, { timeoutMs: opts.timeoutMs, clientVersion: version, publicOnly: opts.publicOnly, headers: server.headers, cwd: opts.cwd });
     } catch (err) {
-      const msg = err instanceof McpClientError ? err.message : err instanceof Error ? err.message : String(err);
-      return { ...base, status: 'error', error: displaySafe(msg, 400), findings: lockMissing ? [lockMissing] : [], allow: lockMissing ? false : null, ...(lockMissing ? { decidedBy: 'lock' } : {}) };
+      // The launcher installs the package first, and that counts towards the time limit; the next start finds it in the cache.
+      const slow = err instanceof McpClientError && err.kind === 'timeout' && !!releases;
+      const msg = (slow ? `the package was not installed and answering within ${opts.timeoutMs / 1000} s. A first install can take longer: run the scan again, or give it --timeout ${Math.max(120_000, opts.timeoutMs * 3)}. ` : '')
+        + (err instanceof Error ? err.message : String(err));
+      return { ...base, status: 'error', error: displaySafe(msg, 400), findings: [...releaseNotes, ...(lockMissing ? [lockMissing] : [])], allow: lockMissing ? false : null, ...(lockMissing ? { decidedBy: 'lock' } : {}) };
     }
 
     let inspection: ClassifierInspection | undefined, inspectionError: unknown;
@@ -635,11 +691,11 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
         if (opts.classifier.blocks) semanticReviews.set(fetched.tools, inspection);
       } catch (err) { inspectionError = err; }
     }
-    const reviewedWarden = Warden.create({ policy: opts.policy, threatFeed: feed, store,
+    const reviewedWarden = Warden.create({ policy: opts.policy, threatFeed: feed, store, malwareList,
       semanticReview: semanticReviews.get(fetched.tools) });
     const verdict: WardenVerdict = await reviewedWarden.vet(server.ref, fetched.tools);
     // A hint its own description contradicts: advisory, so it never changes allow, score or the tool lists.
-    const findings = [...verdict.findings, ...hintContradictionFindings(fetched.tools)];
+    const findings = [...verdict.findings, ...releaseNotes, ...hintContradictionFindings(fetched.tools)];
     let allow = verdict.allow, decidedBy = verdict.decidedBy, score = verdict.score;
     if (fetched.instructions) {
       // The same check wrap applies before passing initialize.instructions to the client.
@@ -864,7 +920,8 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
     launchOnly: servers.filter(s => s.status === 'launch-only').length,
   };
   return {
-    tool: 'warden-scan', version, scannedAt: now, ruleset: staticScanRulesetRef(), malwareList: malwareListRef(), policy: opts.policy, launch: opts.launch,
+    tool: 'warden-scan', version, scannedAt: now, ruleset: staticScanRulesetRef(), malwareList: malwareListRef(malware), policy: opts.policy, launch: opts.launch,
+    ...(minAgeMs > 0 && fromRegistry ? { minReleaseAgeHours: minAgeMs / HOUR_MS } : {}),
     sources: results.map(r => ({ path: r.source.path, client: r.source.client, scope: r.source.scope, servers: r.servers.length, ...(r.error ? { error: displaySafe(r.error, 300) } : {}) })),
     servers, lock: lockSummary,
     flows: toxicFlows(servers.filter(s => s.status === 'scanned' && s.allow === true).map(s => ({ client: s.client, key: s.key, tools: s.tools?.filter(t => s.allowedTools.includes(t.name)), capabilities: s.tools ? boundCapabilities(serverRef(s, all), s.tools, opts.policy.capabilityBindings) : undefined }))),

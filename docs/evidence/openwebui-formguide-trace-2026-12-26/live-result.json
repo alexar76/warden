@@ -1,0 +1,15 @@
+{
+  "openWebUIVersion": "0.11.4",
+  "liveMcpEndpoint": "https://formguide.dev/mcp",
+  "tool": "get_frontier",
+  "forwardedCalls": 1,
+  "resultVisibleInChat": true,
+  "resultRefreshedAt": "2026-12-26T16:31:01.025Z",
+  "speedRows": 6,
+  "histor": {
+    "status": "contract_match",
+    "side": "after",
+    "changeId": 1049608,
+    "evidenceUrl": "https://histor.modelmarket.dev/api/v1/changes/1049608/evidence"
+  }
+}

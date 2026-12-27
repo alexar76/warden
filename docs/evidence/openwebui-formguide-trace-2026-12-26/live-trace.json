@@ -1,0 +1,125 @@
+{
+  "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+  "events": [
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+      "at": "2026-12-26T17:21:48.959Z",
+      "stage": "requested",
+      "server": "formguide",
+      "tool": "get_frontier",
+      "endpointDigest": "f7c703bcf15fdbd8c6c0f63c87c9f110556ff7cc88f82d9ceb2874826f23070d"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+      "at": "2026-12-26T17:21:48.959Z",
+      "stage": "definition",
+      "definition": {
+        "profile": "mcp-tool-set-digest/1",
+        "toolSetDigest": "sha256-yHm6glfKR/gkONT2BLuv3flyIqnlJVEsPuxaCcQRuPY=",
+        "contract": {
+          "hex": "dbb60cff062595effba428602a3ef4ad0323369281b107eea452d754a2450cee"
+        },
+        "extras": {
+          "hex": "595f7c538bf7f05633a9668f18da935725f0f303336a54641b760c8ef0700ab9"
+        }
+      },
+      "staticRuleset": {
+        "version": "26",
+        "digest": "sha256-OSniQThRrpBtfA81smk6/16fCG0eqQY0UK7nSgjFgpw="
+      }
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+      "at": "2026-12-26T17:21:48.963Z",
+      "stage": "decision",
+      "decision": "allow",
+      "mode": "ask",
+      "reason": "unnamed_destination",
+      "resolution": "approved",
+      "policyRevision": "fa803dc7d4a0bae62047e7866b40f466997be3316d07557161d2df6220b89e29",
+      "approvalRequestId": "c6961079-545b-4d8f-8c68-53ac23fe00a2"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+      "at": "2026-12-26T17:21:48.963Z",
+      "stage": "forwarding"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+      "at": "2026-12-26T17:21:49.205Z",
+      "stage": "upstream_response",
+      "outcome": "result"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "0c777f17-461b-440e-a9a0-ae9b5fe3f1cf",
+      "at": "2026-12-26T17:21:49.220Z",
+      "stage": "response_written",
+      "outcome": "result"
+    }
+  ],
+  "approvalRequest": {
+    "callId": "c6961079-545b-4d8f-8c68-53ac23fe00a2",
+    "definitionMatch": "same",
+    "events": [
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "c6961079-545b-4d8f-8c68-53ac23fe00a2",
+        "at": "2026-12-26T17:21:48.187Z",
+        "stage": "requested",
+        "server": "formguide",
+        "tool": "get_frontier",
+        "endpointDigest": "f7c703bcf15fdbd8c6c0f63c87c9f110556ff7cc88f82d9ceb2874826f23070d"
+      },
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "c6961079-545b-4d8f-8c68-53ac23fe00a2",
+        "at": "2026-12-26T17:21:48.188Z",
+        "stage": "definition",
+        "definition": {
+          "profile": "mcp-tool-set-digest/1",
+          "toolSetDigest": "sha256-yHm6glfKR/gkONT2BLuv3flyIqnlJVEsPuxaCcQRuPY=",
+          "contract": {
+            "hex": "dbb60cff062595effba428602a3ef4ad0323369281b107eea452d754a2450cee"
+          },
+          "extras": {
+            "hex": "595f7c538bf7f05633a9668f18da935725f0f303336a54641b760c8ef0700ab9"
+          }
+        },
+        "staticRuleset": {
+          "version": "26",
+          "digest": "sha256-OSniQThRrpBtfA81smk6/16fCG0eqQY0UK7nSgjFgpw="
+        }
+      },
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "c6961079-545b-4d8f-8c68-53ac23fe00a2",
+        "at": "2026-12-26T17:21:48.194Z",
+        "stage": "decision",
+        "decision": "ask",
+        "mode": "ask",
+        "reason": "unnamed_destination",
+        "policyRevision": "fa803dc7d4a0bae62047e7866b40f466997be3316d07557161d2df6220b89e29"
+      },
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "c6961079-545b-4d8f-8c68-53ac23fe00a2",
+        "at": "2026-12-26T17:21:48.237Z",
+        "stage": "approval",
+        "outcome": "granted",
+        "source": "platform_adapter"
+      }
+    ]
+  },
+  "histor": {
+    "status": "contract_match",
+    "side": "after",
+    "changeId": 1049608,
+    "evidenceUrl": "https://histor.modelmarket.dev/api/v1/changes/1049608/evidence"
+  }
+}

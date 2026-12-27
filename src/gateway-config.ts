@@ -57,6 +57,8 @@ export interface GatewayConfig {
   upstreamTimeoutMs: number;
   /** A chat the platform adapter never reported a message for counts as having read outside text (default true). */
   requireAdapter: boolean;
+  /** Keep metadata-only timelines for proxied MCP tools/call requests. */
+  traceMcpCalls?: boolean;
   /** Masking (mask.ts): credentials on, personal data off unless set; without the field, the WARDEN_MASK* environment. */
   mask: MaskConfig;
 }
@@ -64,7 +66,7 @@ export interface GatewayConfig {
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 const HEADER = /^[A-Za-z0-9-]{1,100}$/;
 const KEYS = new Set(['listen', 'tokenEnv', 'approveTokenEnv', 'chatHeader', 'userHeader', 'servers', 'stateDir', 'flowPolicy',
-  'policy', 'results', 'approvePhrase', 'approvalTtlSeconds', 'retentionDays', 'maxBodyBytes', 'upstreamTimeoutMs', 'requireAdapter', 'mask']);
+  'policy', 'results', 'approvePhrase', 'approvalTtlSeconds', 'retentionDays', 'maxBodyBytes', 'upstreamTimeoutMs', 'requireAdapter', 'traceMcpCalls', 'mask']);
 const SERVER_KEYS = new Set(['name', 'type', 'url', 'headers', 'specPath', 'openwebuiUserEmailTokenEnv']);
 export const OPENWEBUI_EMAIL_INPUT = 'X-WARDEN-OpenWebUI-User-Email';
 
@@ -166,6 +168,7 @@ export function parseGatewayConfig(raw: unknown, env: NodeJS.ProcessEnv = proces
   if (!(RESULT_POLICIES as readonly unknown[]).includes(results)) throw new Error(`results must be one of ${RESULT_POLICIES.join(', ')}`);
   const approvePhrase = r.approvePhrase === undefined ? 'подтверждаю' : String(r.approvePhrase);
   if (!/^[\p{L}]{2,30}$/u.test(approvePhrase)) throw new Error('approvePhrase must be one word');
+  if (r.traceMcpCalls !== undefined && typeof r.traceMcpCalls !== 'boolean') throw new Error('traceMcpCalls must be true or false');
   return {
     host, port, token, ...(approveToken ? { approveToken } : {}),
     chatHeader: header(r.chatHeader, 'chatHeader', 'X-OpenWebUI-Chat-Id'),
@@ -180,6 +183,7 @@ export function parseGatewayConfig(raw: unknown, env: NodeJS.ProcessEnv = proces
     maxBodyBytes: int(r.maxBodyBytes, 'maxBodyBytes', 1024, 64 * 1_048_576, 4 * 1_048_576),
     upstreamTimeoutMs: int(r.upstreamTimeoutMs, 'upstreamTimeoutMs', 1000, 600_000, 120_000),
     requireAdapter: r.requireAdapter === undefined ? true : (() => { if (typeof r.requireAdapter !== 'boolean') throw new Error('requireAdapter must be true or false'); return r.requireAdapter; })(),
+    ...(r.traceMcpCalls !== undefined ? { traceMcpCalls: r.traceMcpCalls } : {}),
     mask: r.mask === undefined ? loadMaskConfig({}, env) : parseMaskConfig(r.mask, baseDir),
   };
 }

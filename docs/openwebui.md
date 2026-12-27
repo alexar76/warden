@@ -15,6 +15,10 @@ Start here: [how the protection works](#how-the-protection-works), [setup in one
 an OpenWebUI that already runs, the [manual setup](#manual-setup) it automates, and the [checks](#live-check). The
 gateway's reference (config fields, routes, logs) is [gateway.md](gateway.md).
 
+Add `--trace-mcp-calls` to `warden-mcp openwebui setup` to enable local call timelines for MCP connections
+repointed through the gateway. Operators can inspect a call's tool definition, approval and gateway outcome
+with [`warden-mcp gateway trace`](gateway.md#inspect-one-mcp-call).
+
 **Status (2026-11-18): the gateway, the Filter and the guard are in WARDEN 0.30.0; the one-command setup
 (`warden-mcp openwebui`) is in 0.31.0.** Checked live against OpenWebUI v0.11.4 (the deployed chat's
 release), in the browser and in the desktop app, with a scripted model and with Qwen and MiniMax; the reports are kept
@@ -177,7 +181,7 @@ You need an OpenWebUI admin account and Node.js 22 on the machine that runs Open
 With rootless Docker, setup uses the daemon owner's UID mapping for the gateway's private bind mounts.
 
 ```bash
-npx -y @aimarket/warden@0.44.0 openwebui setup --url http://localhost:3000 --email admin@example.com
+npx -y @aimarket/warden@0.45.0 openwebui setup --url http://localhost:3000 --email admin@example.com
 ```
 
 It asks for the password (or reads `OPENWEBUI_PASSWORD`); an admin API key or JWT in `OPENWEBUI_TOKEN` works instead.
@@ -255,13 +259,13 @@ brought in a page that asks to send the chat out, one where the person asks for 
 
 Afterwards:
 
-- `npx -y @aimarket/warden@0.44.0 openwebui check` checks the Filter, including `guard_builtin_tools`. To verify the
+- `npx -y @aimarket/warden@0.45.0 openwebui check` checks the Filter, including `guard_builtin_tools`. To verify the
   terminal wrapper after an OpenWebUI upgrade, make a terminal call from a chat and check the gateway log;
-- labels: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.44.0 warden-mcp gateway labels --config
+- labels: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.0 warden-mcp gateway labels --config
   /etc/warden/gateway.json` lists the tools chats used without a label; add them to
   `warden-openwebui/state/flow-policy.json` (`outbound`, `destructive`, `private`, `untrusted`), read on every call;
 - after the pilot, `"mode": "deny"` in the same file;
-- `npx -y @aimarket/warden@0.44.0 openwebui undo` puts the original connections back, switches the Filter off and stops
+- `npx -y @aimarket/warden@0.45.0 openwebui undo` puts the original connections back, switches the Filter off and stops
   the gateway. The files stay. Restart OpenWebUI to unload WARDEN's in-memory wrappers for its built-in and integrated
   terminal tools.
 
@@ -307,7 +311,7 @@ networks: { tools: {}, front: {} }
 services:
   warden-gateway:
     image: node:22-bookworm-slim
-    command: ["npx", "-y", "@aimarket/warden@0.44.0", "gateway", "--config", "/etc/warden/gateway.json"]
+    command: ["npx", "-y", "@aimarket/warden@0.45.0", "gateway", "--config", "/etc/warden/gateway.json"]
     environment:
       WARDEN_GATEWAY_TOKEN: ${WARDEN_GATEWAY_TOKEN}
       WARDEN_APPROVE_TOKEN: ${WARDEN_APPROVE_TOKEN}

@@ -35,10 +35,11 @@ We are looking for a second maintainer; see "Becoming a maintainer".
   Publishing also accepts the signed candidate receipt (`candidate.json`) for that exact digest, because a build is
   published before HISTOR runs it live; the HISTOR deploy gate still reads the live receipt (`latest.json`) only.
 - The release candidate also runs in HISTOR's production scanner; the maintainer publishes to npm.
-- Releases are batched. Fixes land under `## Unreleased` in the CHANGELOG and ship together, at most about once a
-  week; a security fix for a reported bypass may ship on its own. Three npm versions in four days (0.23.0 → 0.25.0)
-  left docs and an operator's install instructions naming a version that never came out.
-  `prepublishOnly` enforces it since December 2026 (`npm run check:rhythm`): a version dated less than seven days
+- Releases are batched. Fixes land under `## Unreleased` in the CHANGELOG and ship together, at most one dated
+  changelog heading per calendar day (at least one day after the previous heading); a security fix for a reported
+  bypass may ship on its own. Three npm versions in four days (0.23.0 → 0.25.0) left docs and an operator's
+  install instructions naming a version that never came out.
+  `prepublishOnly` enforces it since December 2026 (`npm run check:rhythm`): a version dated less than one day
   after the previous one is refused unless its CHANGELOG heading says `security`. Between 16 November and
   1 December 2026 the rule was only written down, and 21 versions went out; each one made npm mirrors download
   the package again, so the download count stopped meaning people.

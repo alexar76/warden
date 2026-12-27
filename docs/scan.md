@@ -7,22 +7,24 @@ Discovery calls can incur costs; see [measurement limits and version evidence](s
 `warden-mcp scan` reads the MCP configuration you already have, connects to every server it starts, and vets the tool definitions before a model sees them. It is the same gate chain as [`wrap`](../README.md#protect-claude-desktop-or-cursor-with-one-wrapper) and the [library](integration.md), run once over your configs instead of in front of one server.
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 ```text
-WARDEN scan 0.29.0 · ruleset 23 sha256-J12lNmUUNTNk… · malware list 2026-11-17 · block at high
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 · block at high
   read .mcp.json (claude-code, 3 servers)
 
   ✓ allow   notes       claude-code    1 tool · score 0.90
   ✗ BLOCK   evil-notes  claude-code    1 tool · score 0.00 · TOOL_DEF_EXFIL(save_note) TOOL_DEF_SECRET_REQUEST(save_note) THREAT_SSH_KEY_READ(save_note) THREAT_SEED_PHRASE(save_note)
   ! error   broken      claude-code    could not start: spawn /nonexistent/bin/server ENOENT
 
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of notes.save_note are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
 3 servers: 1 allowed, 1 blocked, 1 not checked, 0 skipped.
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-No account, no API key, no model. The only network traffic is to the servers in your config, and to the HISTOR log if you pass `--histor`. Without the flag the scan ends with one line saying how many of your servers are public (an npm or PyPI package, or a public address) and so could be compared with the log; that count is made on your machine and nothing is sent.
+No account, no API key, no model. Network traffic goes to the servers in your config, to npm and PyPI (when was the release published that a line would get?), to HISTOR for one signed file with today's list of malicious packages, and to the HISTOR log if you pass `--histor`. `WARDEN_OFFLINE=1` turns off the second and the third. Without the flag the scan ends with one line saying how many of your servers are public (an npm or PyPI package, or a public address) and so could be compared with the log; that count is made on your machine and nothing is sent.
 
 ## Where it looks
 
@@ -42,7 +44,7 @@ A server the config starts through `warden-mcp wrap` is scanned as the server be
 
 To read a stdio server's tools, `scan` starts it with the command, arguments and environment from the config, exactly as your client would, and stops it after `tools/list`. It never calls a tool. That still runs the program. Where you do not want that, such as CI on a pull request, `--no-launch` vets the launch line only: the threat feed's command records, and the lock's launch identity.
 
-Before it starts a server that a package manager fetches from npm or PyPI (`npx`, `uvx` and the like), `scan` looks the package up in the list of known-malicious packages that ships with WARDEN ([malware-list](gates.md#malware-list)). A package that OpenSSF lists as malware, in every version or in the version the launch pins, is blocked and never started; `--no-launch` checks it too. The report header gives the date of the list.
+Before it starts a server that a package manager fetches from npm or PyPI (`npx`, `uvx` and the like), `scan` looks at the package: which release the line would get, when it was published, whether the registry has taken it down or quarantined it, and whether it is on today's list of malicious packages ([malware-list](gates.md#malware-list)). A release younger than three days, a removed one and one that OpenSSF lists as malware are blocked and never started. `--min-release-age` changes the limit. `--no-launch` checks too, but gives a line without an exact version a note instead of a block when its newest release is too new, because nothing is started from it. The report header gives the date of the list. All of it, and the command that writes checked releases into your configs: [check the package before the server starts](protect.md).
 
 Remote servers (`url`, streamable HTTP or the older HTTP+SSE) are asked over the network with the headers from the config. `--public-only` refuses any that resolve to loopback, private, link-local or cloud-metadata addresses, checked on the address actually dialled. Redirects are not followed.
 
@@ -139,7 +141,7 @@ jobs:
           histor: 'true'          # ask HISTOR about each remote server: endpoint and digest, never tool text
 ```
 
-By default it reads the project files, does not start stdio servers (a pull request chooses that program), refuses non-public addresses, uses `warden.lock.json` when it exists, writes the job summary, and fails on a blocked server. Inputs: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Outputs: `blocked`, `servers`, `sarif`. Pin the action by commit SHA in production workflows. The lock is used when the file is there. Once it is committed, set `require-lock: true`: without it, a pull request that deletes the lock is compared with nothing (the step then prints a notice saying so); with it, a missing lock fails the step.
+By default it reads the project files, does not start stdio servers (a pull request chooses that program), refuses non-public addresses, uses `warden.lock.json` when it exists, writes the job summary, and fails on a blocked server. Inputs: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `min-release-age`, `min-release-age-exclude`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Outputs: `blocked`, `servers`, `sarif`. Pin the action by commit SHA in production workflows. The lock is used when the file is there. Once it is committed, set `require-lock: true`: without it, a pull request that deletes the lock is compared with nothing (the step then prints a notice saying so); with it, a missing lock fails the step.
 
 To be told when a server you use changes, run the same job on a schedule as well (`on: { schedule: [{ cron: '17 6 * * *' }] }`): with a committed `warden.lock.json`, a server whose tool definitions changed fails the run with `TOOL_DEF_DRIFT` and the summary shows the diff.
 

@@ -1,0 +1,10806 @@
+{
+"read_at": "2026-12-26T19:20:58Z",
+"seed": 20261226,
+"rows": [
+{
+"registry": "npm",
+"package": "@lucasmella/mismem",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "katto-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "nestjs-devtools-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "stem-calc-student-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "versions-le-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hardclaw/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/nomadvisa",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@multimail/mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "umtri-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "a2asearch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "jira-mcp-oauth",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@quillaudits/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@dockndevai/mcp-azure",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/color-formula-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@futuur/futuur-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-politics-feeds",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "evmcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "supersurf-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@chainpatrol/cli",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "equally-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@sinfallas/mcp-mikrotik-rest",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "yxbj-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@regulatorysignals/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "naver-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/vischeck",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@agentoracle.ai/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/docperch",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "iflow-mcp-sixhq-overture",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "cleandesk-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@gomission/mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "tashan-cli",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@dispatch-foo/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "browserctl-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@maphnet/jc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@eusend_dev/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@thorcollective/hearth-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "npm",
+"package": "bambu-wiki-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@missionsquad/mcp-wordpress",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "aipatterns-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agentmarketplace-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "aivis-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agent-virtual-world",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agentic-scout",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tgatlas-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "z-ai-image-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/xcode-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "divebots-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@huuapp/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/grid-carbon-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@lancernix/mcp-adapter",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@devflow-tools/mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "typeflux-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-n8n",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/truth-table-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/gitea-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@ai-capabilities-suite/mcp-filesystem",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@aibuildinfra/humancraft",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@aashari/boilerplate-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "apexcharts-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "scanbase-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pagebolt-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/houston-astros-outing-compare-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@jmtrin/kevin-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pool-chemical-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/mastodon-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "onthecheap-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "lyra-intel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@casama/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "toolfunnel",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/skyarchive",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-asc",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/spearfish-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "ha-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "dor-coralogix-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "qingkuai-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/espresso-shot-timer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "vatcomply-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "dex-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/onlyoffice_docspace-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@vibebrowser/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "oom-x402-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@theo.foobar/mcp-time",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@blockchainacademics/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@jordysupport/floodcheck-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "openaeo-audit",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "memspine-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@thejob/jobs-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@zgeoff/bugsink-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "browser-mcp-cdp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/ukg-kronos-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/painting-home-paint-disposal-drop-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/trustprobe",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/toilet-wax-ring-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "bucket-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tubescout",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/linear-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/lawn-care-overseed-fall-plan-check-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pixscii",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@odoral/wallapop-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fmp-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@fiador/verify-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@occasiolabs/occasio",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@glenmaura/roost-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "specter-skills",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@openml/skills-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-florida-court-rules",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "rentahuman-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "finaldoc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@antonytm/mcp-sitecore-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "iso2god-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-interpro",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@ahmaddioxide/mcp-image-resolver",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/ecfr-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-technographics",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "psyche-ai",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fio-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/win4r_arxiv-search",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@unveil-gg/twine-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/azalea-care-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "govtoolspro-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@agentlensai/mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@nasdigitaluk/devto-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@kstam_wise/wise-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@sirmacke/adsense-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/firmfacts",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fibx",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "appmetrica-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@szemeng76/yfinance-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/boo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@tailgrids/mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@hubertino/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@dealx/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "prashanjeet-binancemcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@appmonster/mcp-landed-cost",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "synthfide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/logos-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/rss-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/appraisal-gap-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/lawn-care-mow-schedule-height-cost-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "miemiegy-mysql",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "crawl-readiness-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-scraperapi",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@zendiq/mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@imenam/xls-reader",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/listingdata",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/coverdata",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mozilla/firefox-devtools-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "gasp-aicf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@gattycheng/gatty-agent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@nexus2520/figma-mcp-server",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-arcgis-kamloops",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@snowflake/stellar-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "mcp-server-kubernetes",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@vjeko.com/al-object-id-ninja-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "freetogame-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@cpp.js/mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "airbnb-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-landprice",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "xpenvo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agentbreakwatch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/sweepdot",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/scilla-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@getaktar/cli",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-clickup",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-deno-land",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-sports-game-odds",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "vatsim-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "clawphunks-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/javascript-erb-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@agiflowai/openskill",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-iplookup",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-cad-studio",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/usaspending-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/langflow-doc-qa-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "checkaifree-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-china-stocks",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "port-scanner-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@tethlo/mcp-for-recruitee",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@vanbornlabs/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mseep/jupiter-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/teen-driver-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "myrmo-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pickem-pool-split-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@maol-1997/weatherapi-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "hads-cli",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@udondan/duolingo",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@rankcli/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@browz/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "app-store-operator",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@wix/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cryptoapis-io/mcp-blockchain-events",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "x402-conformance-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "grados",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "paper-finder-student-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-data-issy",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-discord",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/outdoor-pizza-dough-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "git-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mseep/git-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/domainavail",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "spawnip",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@atlasprzetargow/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/aaf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/github-kanban-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/dishant27-medium-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "12happy-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/spin-mop-compare-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@becklabs/beck-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/ncl-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@promptibus/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/fire-truck-party-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-abuseipdb",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@outcomeos/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hypd-ai/openai-ads-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "honesty-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@audiolabtools/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@polyrama/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/yaoxiaolinglong_mcp-mongodb-mysql-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/plumbing-diy-toilet-flapper-swap-index-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@niubai/pdfedit-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@kulinda-sec/bugsecure-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "postgres-mcp-for-devs",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@zebbern/hacktricks-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@nika-open/nika",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "mailstein-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "semantic-scholar-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "throng-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@jiffylabs/jiffy-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "dyoe-trust-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "gft-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "banguat-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/literate-agda-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@speedle/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "veridigit",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cloud-arch/mcp-codeflow",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@rad-security/mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/nasport",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/one-hour-ac-repair-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/board-games-rule-teach-script-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/babysitting-activity-bag-pack-sim-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-china-safe",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "n8n-guard",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mercadolibre-scraper-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "base-multi-wallet-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "x402-dataviz-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "clipswarm",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@tpsdev-ai/flair-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/helpfolio",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/nexus-phylo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/stackdocs",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@bound/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "douyinpay_mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@surinch/db-guard-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@circulara/plugin",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "mcp-server-weather-mao",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "onchain-forensics-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "sovereign-web-scraper-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@three-ws/portfolio-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "sap-api-hub-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mattering/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fractalai-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/aspectj-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hushvert/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@craft-ts/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "canli-research-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "a11y-test-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcpmobiletransfer",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "amazon-data-api-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@0pi/mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@consentease/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@marlinjai/email-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/dennisonbertram-hats-protocol-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mseep/mcp-server-flipt",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "sce-tools-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@bookla-app/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@bujaayjaay/mcp-coincap-jj",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "workbookapi-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@kumoproductions/mcp-cinema4d",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@three-ws/tutor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/technews-port",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/travel-toiletry-pack-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "wordstat-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/sheetport",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-shell-execute",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "feishu-user-plugin",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-ca-grants",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iron_adamant/libellus",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/leak-survey-tracker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-data-denver",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@edsamo/mysql-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "audiobookshelf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "subtitlepop-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "i18n-le-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "memspec",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-hudoc",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-bungie",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-harris-county",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@elytrasec/mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@agenticspage/agent-jobs",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "kunavo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@vrosario/http-request-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@komorebi-yaodong/paper-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@gabriel3615/mcp-youtube-transcript",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "chedrik-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/onboardmap",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@den.dance/shopify-mcp-pro",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mgcrea/mcp-totp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "ris-mcp-ts",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@shawnwollenberg/walletlens-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@lastbluetape/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/scoreguide",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@openanysi/wikipedia-source-research-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "liendeadline-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mailwarden",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "suganthan-gsc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "idmly-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/techpack-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/parent-comms-planner-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-sanity-images",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/interviews-thank-you-note-send-index-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mindgraph-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/libraries-card-signup-visit-sim-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "dba-master",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/paleo-meal-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@striderlabs/mcp-kroger",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-film",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@oracle-agent/oracle",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@studiosignal/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "getyourguide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@thenavidm/brandfetch-mcp-cli",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@continuewith/mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "pluginos",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/asvab-study-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "bcass-binancemcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@gomedicus/personio-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@vannamtran/diskcleankit-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "korushield-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "codementor-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@loadmill/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/aiactguide",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "codex-imagegen-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@e2a/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fal-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-server-codecov",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "json-forge-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/callmath",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "naite-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-arcgis-cumberland",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "deribit-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/baby-proof-checklist-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-producthunt",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/ice-axe-length-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@attested-intelligence/aga-mcp-server",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@merge-risk/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mailpace/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "dida365-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@remembrance-ai/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "simple-code-reader-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/nonogram-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fairhaul-dock-scheduling",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "twilio-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "agent-toolbelt-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@runapi.ai/qwen-2-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@wycord/nigeria-mcp-un-sdg",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/cave-pack-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-mojang",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mmtr-tech/kafbat-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/silice-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/stargazing-meteor-shower-watch-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "dietspremium-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@parkhill/mcp-server-for-sketchup",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-usaspending",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pretzel-lye-safety-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hasna/economy",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-scb-se",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "cascrow-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-factline-nl",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "whagons",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "hansatic-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "nyquist-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/silviorodrigues-amplitude-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@relay-org/relay-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@gavana.ai/mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-brreg-no",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@asdrubalinasmyth/web-search-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "spf-lookup-counter",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/fdic-banks-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "listbee-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/gutenberg-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "legalithm-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/freezeledger",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@robot-resources/router-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pour-cli",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@guardbee/mcp-toxic-flow-auditor",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@rolino/mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "howtolivebetter-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "qontoctl",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "longterm-memory-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@bellwetherlabs/featurebase-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "gcrysler-course-binancemcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "mcp-devices",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@workindia/dsm-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "specshield-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@jaejae-json/sentry-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@forestrie/mcp-verify",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/painting-home-exterior-touchup-sim-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "vibo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-server-banking",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pulseloop-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@foreverworks/mcp-enable-banking",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "x402-video-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/witcher-script-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@shipi18n/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-bank-of-canada",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/data-gouv-fr-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@svasimahmed283/jira-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/productmetrics",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@statelyai/mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@parserelay/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@blackhole-dex/blackhole-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "bothelp-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hospinteltech/tukonta-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/feature-store-audit-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@makeaivideo/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-nasdaq-regsho",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-discord",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "jedanderson-corpus-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@fastmcp-me/jfk-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "wfirma-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "customerio-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@shinzolabs/gmail-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "genrenator-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-faa-regulations",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mmtr-tech/jira-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@klever/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@paretools/go",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@p31ca/mcp-vibe",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@airabbit/sqlite-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-wipo-pearl",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/stargazing-meteor-shower-watch-track-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@codespar/mcp-bradesco",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/faa-traffic-delays-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "checksum-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/co-detector-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "nodeflare-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-regon-pl",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "neverbounce-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "nutrients-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "lassocut-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@striderlabs/mcp-chipotle",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "netatmo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "lemonsqueezy-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@yoryoboy/bi-connectif-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "fetch-cwe-list-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@codespar/mcp-btg",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@yawlabs/mcph",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "mcp-tomticket",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "ianfiguer-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@blazingcdn/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hushlor/tauri-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/makefile-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-api-ninjas",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "livewire-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@crazyrabbitltc/mcp-twitter-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/permit-pull-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/token-metrics-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "beopje-biseo",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/context7-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@easecloudio/mcp-metabase-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "chromium-bridge",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@rushr/mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "mcp-hacker-news",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "chatatlas",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/switzerland-parliament-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/sather-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mokoconsulting/mcp-mokowindows",
+"result": "no answer",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@querybear/postgres-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agentsbestfriend",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/html-pluserb-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-crawlbase",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@sezzlee/postgres-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-bold-systems",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "otp-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-ooni",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@plyxui/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/libraries-digital-lending-setup-cost-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@gruntas/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@v1nvn/omlx-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/lfe-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "bulkrender-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@uxai/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-rfc-editor",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@paretools/cargo",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@renzo.johnson/google-keep-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@wave-av/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "starling-bank-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "gpa-calculator-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@guilhermejansen/mcp-obsidian",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@stianselland/itx-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@openanysi/football-match-research-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mailgun-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@conciergeprotocol/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-data-tours",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "truthstack-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mindstone/mcp-server-runway",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@sigvara/protocol-sdk",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/freelance-rate-calc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@souravpn/toggl-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@vertaaux/mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pionex/pionex-trade-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-vietnam-law",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/nickel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@breaker-email/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@theme-registry/refract-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@codespar/mcp-sendgrid",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@o3r/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pest-control-mosquito-yard-dump-track-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@milcho0604/velog-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@tagmaps/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@richardthelion73/quickbrew-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@algosuite/vo-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "umd-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/configdoc",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/claimscope",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mskalski/lightroom-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@aicloud360/360-ai-cloud-disk-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/freelancing-invoice-terms-net-cost-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@danadresse/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "lockbox-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-arcgis-sarpycounty",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "kiyas-cli",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@fifth-door/mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/tengeworks",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@muxover/js-view",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "fairhaul-freight-bill-audit",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/museum-pass-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@godui/mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-bea-gov",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/faostat-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "music-metadata-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-hackertarget",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reportcraft/mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "rakuten-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@agentutil/verify-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "web-exposure-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@agentgate-builder/perpradar",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/jagjeevanak_openfoodfacts-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@ai-wes/claude-chat-space",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@fastcoder/vision-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "kcg-binancemcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "ai-aero-tools",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mambalabsdev/mcp-google-patents-search",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mr.zedov/backend-investigator",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "walkthrough-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@xenarch/agent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fairhaul-freight-margins",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "bugsplat-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "codemode-lsp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@altalyst/hookify-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@ikenga/mcp-iyke",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "xlsx-audit-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@forgemeshlabs/travel-agent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@payware/mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "bestax-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tv-recommender-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-zyte",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@next-ai-drawio/mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@cyanheads/macos-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@reformer/mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "visual-intent-layer",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "playwright-e2e-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@downatthebottomofthemolehole/terraform-best-practices-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-sg-product-recalls",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/kvlang-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@numradar/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@kamiazya/whiteboard-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@signforge/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pcbway-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/currant-jelly-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@gagandeep023/mcpvault",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "mcp-image-compare-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "crabrix",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@403fin/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tradernet-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@polygraphso/litmus",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "claudex-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "maxion-thermal-governor",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@shodai-network/agreements-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/pubchem-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@takanarishimbo/quickchart-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "yt-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@zachflint/ssh-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/paris-boulangerie-tour-check-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "un-sdg-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-tarot",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@certping/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-chile-procurement",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/stackzero-labs-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "maxpreps-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@sandovalrr/project-context-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@crscreditapi/b2c-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "seo-tools-mcp-metrika",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@gmapsscraper/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-server-vue-hook-optimizer",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@coinversaa/mcp-server",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "bugsink-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@krowk/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@ellul-estate/findagencyhq-com-agency-pricing-index-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@chrischall/flightaware-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/tail-light-bulb-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/woodworking-lumber-buying-guide-index-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agent-guards",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tanilo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pylon-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pep8-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "maxaeo-ai-visibility-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/bodymeasure",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@alttext_ai/alttext-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "npm",
+"package": "@elegant_white/browser-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "stocklint",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-warn-notices",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "promptlint-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "sendaro-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/surveyloop",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "s3-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@perkamo/mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@perplexity-ai/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-multi-model",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@waldzellai/clear-thought-onepointfive",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@exmuzzy/jira-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@bitget-ai/bitget-agent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@firecms/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/cql-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-lint",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pasta-maker-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-brokercheck",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "missinglinkz",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/samihalawa-visual-ui-debug-agent-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@attrkit/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@team-jd/mcp-project-explorer",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@theyahia/megaplan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/cloudsession",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/fedex-ship-tracker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-visualcrossing",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@abhiz123/todoist-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@qmailing/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/plumbing-diy-toilet-flapper-swap-check-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "charter-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-authprobe",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@yata-technologies/coyote-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-rescuegroups",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@wallacewen/dify-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-recipes",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "cj-affiliate-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@suco/odoo-surface-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "taiwan-payroll-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@py-element/servicenow-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@unclick/speedrun-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "korea-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-ai-feeds",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-va-scc-entities",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tab-hammer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@astramindapp/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mobai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pet-grooming-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@sumup/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/cdmx-in-itop-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "dm-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "easyeda-copilot-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "anygas-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "json-tools-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "ptc-web",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "kimi-api-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@kindflow/zoom-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@lapras-inc/lapras-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@volcanic-dev/tephra",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@laddro/career-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "next-devtools-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "antigravity-codex-conductor",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/epa-echo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@glittering0717/ai-browser",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@three-ws/avatar-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mambalabsdev/mcp-email-verifier",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "roam402-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "g-jira-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mc-status/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/exit-interview-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/omnet-plus-plus-msg-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@theronap/agnoclast-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/trenddata",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@startminingmcp/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@noeton/logos",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "kelvia-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@acronis-platform/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-new-mexico-code",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-tsa-passenger-volumes",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "canli-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "larkhre-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/woodworking-finish-oil-coats-cost-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@sonarapp/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@clerk/clerk-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "bls-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "rive-vscode-mcp-server",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "appdyno",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@nayalabs/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "sigild",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@stsepelin/checktrail",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "phinix_experience",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@torocloud/legacy-jira-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/purescript-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "lamatok-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "ripe-atlas-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "skillflow-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/meter-read-tracker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@dicepdf/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@vecto-os/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-nasa-maap",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/jq-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "nebbuler-mundial-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/charbonfind",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "eight-sleep-mcp-unofficial",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@facturador-mcp-sii.cl/mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pest-control-mouse-entry-seal-match-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "docstring-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-fetch-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "netintel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-arcgis-abbotsford",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "standby-design-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-server-weather",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@reneturcios/quakelog",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "gmail-tidy-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@tmhs/steam-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/board-games-game-shelf-audit-plan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/agenttrace",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@heretek-ai/openclaw-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/stargazing-astro-photo-start-match-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-datos-co",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@radsoft/markbase-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agentos-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "mcp-banana-image",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-ecb",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@standardbeagle/dart-query",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "opera-devtools-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-yoto",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "domainsee-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@synergic-apis/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/bird2-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "devkit-for-strapi-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@expressivecss/mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "futuresense-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "linkbrief-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/calriskquote",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-data-toronto",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "get-an-expert-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "ligo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-inaturalist",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@us-all/unifi-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/labor-day-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "autonomousintelligence-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@adobe/design-data-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@agoes/zoxide-doctor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-weather-gc-ca",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@codemill-solutions/yuki-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "jamp-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/semver-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "rosentry-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/game-film-tracker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "freelancer-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@open2077/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "password-breach-check-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "seo-notary",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@kanso-protocol/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@madhavsharmaofficial/design-guard-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "instagit",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "ai-diagram-maker-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@xynapse-ai/mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iris-code/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "rig-mcp-tools",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fliplink-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@opafex/mcp-approval-queue",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "githunt-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "cuemap-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@nullpk/mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@codespar/mcp-nequi",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "freeimagetovideo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "wisewall-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@codespar/mcp-caf",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "reelary",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@drin00/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@lnes/vanguard-memory-node",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/collada-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@creatica/cli",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "sitewise",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-senado-br",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "yuque-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/mp-tool-komodo-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "agentcanary-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "iwantmymtg-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-databnf",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "zoebnomi",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "power-strip-security-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "geo402-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/wood-stove-guide-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "bankregpulse-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "mcp-server-ftp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mindstone/mcp-server-google-analytics",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "ai-price-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "monacloud-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mambalabsdev/mcp-b2b-reddit-conversation-monitor",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-paraguay-dncp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@ni-c/caldav-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "cosine-astro-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@2nd1st/open-mcp-apps",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "google-ads-manager-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@7nohe/sample-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "kobotoolbox-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "posthog-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@modelcontextprotocol/server-everything",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "attendance-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-spacenews",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/firmproof",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/succulent-prop-tray-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@ctrlpi/mcp-bridge",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "md-feedback",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "askew-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "alphafold-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@wthek/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@x402check/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@allensandiego/postgres-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@statable/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@kkaminsk/linear-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/gonetone-mcp-server-taiwan-weather",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-ircc-express-entry",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "actual-budget-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@atlas-kitchen/atlas-mcp",
+"result": "no answer",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@tabai/sdk",
+"result": "no answer",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "hikerapi-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@watchowski/testrail-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@ellul-estate/homecoverhq-com-rates-index-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@vkhanhqui/figma-mcp-go",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/pest-control-ant-trail-bait-cost-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pinkpixel/mcpollinations",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mseep/lightdash-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@stabgan/openrouter-mcp-multimodal",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/bumper-scratch-fix-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "tollbooth-x402",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/grease-trap-tracker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@coherenceos/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@lingochunk/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "amenbo",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@aaronsb/confluence-cloud-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@vortitron/home-assistant-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "jacquesmariemage-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/mcfunction-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-figshare",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@keyframerdev/inspector",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/solar-battery-size-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-tomorrow-io",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "newton-browser",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/sqf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-outlook-mail",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@rog0x/mcp-color-tools",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@yuv24793/mcp-weather-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "motion3d-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/proofpark",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@sarati/agentready-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@seedrop/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@arronbillwsy61/mcp-server-mysql",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "esp32sim-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@renzo.johnson/google-chat-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/llvm-ir-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@rithwikbabu/packwright-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "@reneturcios/repoready",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "agent-ready-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "outask",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "srutam-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "pickle-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@iflow-mcp/lapfelix-xcodemcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "@runapi.ai/veo-3-1-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hey-research-lab/mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "npm",
+"package": "shipshield-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@krisztiaan/figlens",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "budgetbro-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@socialapis/mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/wonton-soup-broth-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@21e14/mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "fusebox-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@xallindrome-labs/codex-bridge",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@hashicorp/design-system-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "npm",
+"package": "quillpdf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-tranco",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "animate-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "npm",
+"package": "@pipeworx/mcp-copernicus-cds",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "iterminal-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@akarazhev/bitcoin-risk-brief-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@ecoma-io/archkeep-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "vr-org-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@uge/nodh",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "applianceiq-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "npm",
+"package": "@mrfentmen/freelancing-tax-quarterly-set-track-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nodriver-proxy-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "code-rag-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "paper-sources-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "neuratelai-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "pdfproof-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "parapetai-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "niche-g2-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "zotero-obsidian-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "promptforge-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "playwright-n8n-bridge",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "justeat-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "kedimeet-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "johnny-dev-command-mcp-uipath-poc",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pptx-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-fish",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-dientv-a3f7",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "internship-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "license-checker-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-yangbuyiya-yby6-video-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "silentwatch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "thunderbird-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mvilanova-intervals-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "sb-ogc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "progi",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pyrhubarb-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-sqlseed",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mnemo-brain-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "open-parlamento-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pythermocalcdb-nasa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "myanimelist-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "lynx-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "veragent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "snapsearch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "booksy-api-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "brahe-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cbi-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kailash-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-georgeantonopoulos-basecamp-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "twelvetake-helix-stadium-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "trust-chain-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sop-retrieval-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "godaddy-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "windows-gui-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "physbound",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aio-gemini-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-patrickomatik-mcp-bash-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-huangzelincute-github-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "photography-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sabzlearn-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "traceweave-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "quiz-generator-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "docfig",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "vigiato-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "da-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "c2pa-watermark-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "web-explorer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-theoklitosbam7-mcp-git-commit-generator",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "postaldatapi-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcpwright-soi",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agent-intern",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "wechatmp-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "miragea-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "chuk-mcp-chart",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "civitai-mcp-ultimate",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "torrent-search-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "openlex-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agy-headless-bridge",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "vault-health-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-vr-jobs-unitymcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-yandex-wiki",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fxhoudinimcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "splat-lens-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "scoutdocs-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "emoney-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "dora-compliance-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "jvmind-mat-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-toolcall-policy-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "pypi",
+"package": "dpla-catalog-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "trsdn-markitdown-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "defoneos-tak-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "fastauthmcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "chinese-char-counter-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "testrail-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sira-weather-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-attraction-smart-buy",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-rs232",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "warlockcode-wartools-ai",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "whoop-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "h1news-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "stall-row-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bettermemory",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-knowledge-graph",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "smart-coding-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "biocatalystfeed",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bodylog",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "datris-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ps7-mcp-tool",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "roarm-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "python-session-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cli-market-world",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "datasignals-lab-events-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mozichem-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "jolly-tur-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-cmpxchg16-reddit-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "snowline-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "npc-verify-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bangla-tools-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sklarstad-storefront-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mutual-review-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "armut-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "madeleine-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gyy-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "yfinance-ai",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "a2a-matrix-quad-oracle",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gov-gazetteer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "monitoring-aiops",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "verifier-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "geo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pubship",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oxpdf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-lfnovo-surreal-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "digikala-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "needyourhands-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "capped-video-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iqa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-uofx",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "wapimaji-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "smalt-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "saft-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gguf-fit",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "chuk-mcp-her",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "rosbag-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cylera-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "vyuh-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mighty-mouse-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "agent-directory-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "keanan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "macaulay2-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sl0-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "openterms-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-refchecker",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "hojokin-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "socialscrape-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tasklife-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "windows-developer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "erpnext-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mc-translator-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "shephouse-yt-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aip-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "infralens-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ssh-mcp-zlzero",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "papr-memory-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "methodsmith",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-aj-geddes-fastfs-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "nodus-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "faba-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "browsertap-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "opencti-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "julia-browser-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "adonis-docs-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-khuynh22-mcp-wireshark",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-itsuzef-reaper-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-arcade",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "parcelapp-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "redfox-wechat-channels-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "leadenrich-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-apache-iotdb-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "quantifyme-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "scouts-ai-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "opencloudcosts",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "portal-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "knowyouragenticai",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "wikicitation-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-office",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "storybook-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "clade-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "codex-commit-review-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-azurecosmosdb",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "psychopathia-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-dhkts1-sequential-story",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "trading-mcp-sec",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "gauss-lang-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-trafficpeak",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aha-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "terradev-cli",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tendem-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "vivado-mcp-native",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "suppa-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bookroom-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "autocode-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "essencestudy-teacher-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-il-vehicles",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nuke-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "canada-aida-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-labeveryday-mcp-obsidian",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "godot-editor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "labmcp-keithley-smu",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pushpage-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-clinical-reasoner",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gemini-research-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fda-samd-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ableton-cadence",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "carmaker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ecommerce-command-center-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "genalphacli-mcp",
+"result": "no answer",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-knowledge-search",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcparmory-netlicensing",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-sap-demo",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "scope-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "jev-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cosmo-travel-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "bft-progress-council-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "orb-cloud-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oracle-oci-resource-search-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ai-rule-learning-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-cache",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "colleag-mcp-ups",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-feedback-enhanced",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "nodepal-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "excel-vision-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcparmory-firecrawl",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "wikimoth",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "murf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bluealpha-google-ads-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "talkops-prometheus-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aqua-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "safe-fix-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "swiss-courts-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agent-evidence-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "corpus-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ci-cd-generator-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "scalably-gsc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "blankstate-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "interactive-terminal-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "acord-bridge-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-icip-cas-pptagent",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ceph-aiops",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "golf-coach",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "flowise-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-antarikshc-perfetto-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "credence-guard",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "opentargets-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tiktok-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "okovia-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "whiteboxxai-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mordechaipotash-intellectual-dna",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "br-eli-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-svn",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aspose-words-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "stackless-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-replay-dota2",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "obsidian-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pangea-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcpzoo-percentage",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-kayacancode-infinite-context-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "obsidian-blade-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fraud-prevention-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tallystick-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "spyndex-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "afya-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "scrapy-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fathom-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "model-finder-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "pypi",
+"package": "notesmith-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "simconnect-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-andr3medeiros-pdf-manipulation-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "voicestudio-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "grounded-support-agent",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "marketplaces-mcp-ru",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "triagekit-mcp-flaky-test-detective",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "brightdata-mcp-full",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "anndata-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "credential-manager-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "future-video-studio-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-server-bitbucket",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "local-research-library-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "notes-vault-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cuishan-mcp-server-demo",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-demo-publish-yf",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-ast-explorer",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "olaverse-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mitre-atlas-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "policynumbers-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-server-tochka-bank",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "abacum-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "windy-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "jewei-mcp-mssql",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "chuk-mcp-stage",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cygnus-ssh-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mseep-mcp-simple-arxiv",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mcherukara-claude-deep-research",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "dramapack",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-intruder-io-intruder-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-documents-reader",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hologres-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bundeswahlleiter-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "apple-health-export-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "medical-data-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-pgsql-query",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "pdf-insight-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "napari-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "bus-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "public-apis-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "atengk-mcp-server-kafka",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "anki-addons-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "paperflow-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "openroad-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aris-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mythic-index-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "readme-generator-ai-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "bezt-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "knowledge-hub-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "lorcana-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hf-model-explorer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "compression-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "paybito-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-ssh-multi",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pitch-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "agent-genesis-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "xonta-customs-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ncbi-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcplanmanager",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-chipradar",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-task-flow-pro",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "orca-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-asvs-security-assistant",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "memory-search-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "wxauto-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "akima-sc-doc-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "msprof-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "battlemap-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "review-miner-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-contract-builder",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "wg-gesucht-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "alexjser-mcp-demo",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-theailanguage-mcp-streamable-http",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-memento",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "geosgb-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-maxim-saplin-mcp-safe-local-python-executor",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "meok-eu-platform-worker-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-network",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "flashcard-jp-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-david-strejc-email-client",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cse-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-coda",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "exergy-ledger",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "groupme-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agentcore-search-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "n1mem-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sentient-trader-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "multisim-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "acli-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "modulor",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "harold-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "pypi",
+"package": "ssh-mcp-py",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "lore-framework-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "openreflex",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "planthire-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "google-secops-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pack-mcp-grafana",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tweekit",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "clsplusplus",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "icon-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-feedback-hall",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "anonymize-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-pfsense",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gti-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "porkbun-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "symm-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "qavanin-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "remarkable-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "castai-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-jira-forme",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "smart-web-search-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iranseda-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "zerostack-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "apple-mailbox-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pocketdex-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "dooray-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-kky42-codex-as-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "gateonai-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-seanpedersen-youtube-transcript-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "qr-code-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "albumentations-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "reclaim-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "workpapers-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cairn-remembers",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "perenna",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "parhelyx-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "scrapegraph-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "since-cutoff",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "google-news-trends-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-chistokhinsv-gns3-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "youtube-insights-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-kernel-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "gwasharmonizer-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-python-repl",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "my-oura-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "glm-vision-mcp-river831",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "resume-markdown-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-ruvnet-dynamo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "kyson-mcp-agent-tools",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "playcal",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "archery-sql-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oracle-oci-database-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ui-blackbox-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nano-pdf-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-am0y-mcp-fal",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "dependency-updater-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-calculator-beta",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-nyanta012-think-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "agenticcalling-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-modal",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "duxinyao-1001-firstmcpdemo",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "startup-finance-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "crow-orchestrator-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "qa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "starlink-blade-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "indiebiz-evidence",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-synaps-squad-gitlab-mr-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-lsd-so-lsd-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "factors-mcp-v2",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "secscan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "image2svg-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-exchange-master",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "waveleta-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "lekha-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "vvuq-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ompa",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "keyword-extractor-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-cuc-wsw",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "data-aggregator-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "qwen35-ocr-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "zread-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "salpa-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "rekko-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "meta-threads-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-kukapay-whale-tracker-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "azure-updates-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-switchblxdee-mcp-guide",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mailsocket-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "clichefactory-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kvc-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "radiocomm-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "odouche-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "gardening-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "droste-memory",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-exploit-check",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "truenas-ws-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "scribus-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "placeroot",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "redfox-xiaohongshu-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-vision",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-ros2-logs",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "wb-kingdoc-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "autodoc-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "awslabs-amazon-kendra-index-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "dse-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "swanlab-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-gmail-manager",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "woody-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pypi-query-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gs1-bridge-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-hydrolix",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "resend-blade-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aria-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "narajangteo-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "bmkg-api-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "crawlnest-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "kafka-sentinel-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "frugal-memory",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kiln3d",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "plexicus-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "apiweaver-fastmcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pixelbyte-figma-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "agent-insurance-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-vector-search-nepavel",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "spaceship-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "daas-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "doc-translator-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-clash-verge",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "dbskiter-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mailflat-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tmux-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ares-gov-cz-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "juejin-release-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "madosho-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "hyperliquid-microstructure-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "crowe-logic-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "simba-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "delhaize-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "elimu-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "biz-mcp-gateway",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "google-analytics-4-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pyvoyant",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "solana-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "csv-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "delver-codebase-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "datalint-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tibet-ipoll-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-for-nwafactivity",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "haki-ya-kazi-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "biopython-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mevzuat-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "jobwatch",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mqtt-spec-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "qualys-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "pypi",
+"package": "primer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "jh-mes-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-mexico",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "threadfox-lite",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "jiushu-governance",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "hacki-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "adhistory-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "proofcore-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "runspec-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "evalforge-lite",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "apolo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "hasab-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "awslabs-aws-pricing-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "linkedin-scraper-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "p4mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "partcad",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "queensestate",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ccyy-mcp-package",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-win-stdio-word",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "homeshed-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gooshishop-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "babelscribe",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "arzdigital-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "flutter-bridge-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-server-polarion",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "roshi-truefiling-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-server-dexcom-health",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "spss-mcp-extended",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "awslabs-amazon-sns-sqs-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "leadgreen-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "zameen-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "golden-dataset-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "voltagegpu-cli",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "zoo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "redfox-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nudg3-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "a207-lis-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "bonmano-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "permit-intel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "creative-tagger-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-delynchoong-azure-openai-agent-multi-mcp-starter",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "agloop-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-hiagent",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bahesab-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "electiondata-my-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "perception-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-thewdy-office-editor-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pdf-invoice-excel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bitbucket-review-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "yonyou-mm-dev-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "project-manager-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kibana-reader-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "npi-registry-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "recipe-finder-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mavlink-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tcpypi-260513mcpdemo0",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "unity-info-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-beijing-universal",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "jmri-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "laserfiche-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "honest-imgw-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-lunfengchen-proxypin-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "agent-first-browse",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oath-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ai-context-pack",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "livemcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "zvec-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "saniistamar-kagimcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mitmproxy-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pointguard-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "catt-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kilid-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "datasource-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "k11-api-security-qa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pyscope-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ep-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "unfoldx-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "fred-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "alphafold-sovereign-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "0gm-memory",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "android-mobile-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-openpyxl-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "whatsapp-mcp-local",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-mql5",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "google-workspace-suite-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "pypi",
+"package": "token-context-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "esq-builder-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "scalably-ga4-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-neo4j-proxy",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-ia-programming-mcp-image",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "nr-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "deepseek-vision-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "steamworks-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "keenmail-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-cr21-rag-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "research-radar-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kymoscope-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-saidsurucu-borsa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "moneymoney-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-taiwan-legal-db",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "grantstamp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "syncthing-blade-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "oracle-oci-migration-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nav-substrate-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcpkmn-showdown",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "bing-ai-visibility-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-gpu-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "redfox-ai-gen-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "equation-plotter-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cron-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gapscan",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "borealhost-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "scoreproof",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcpzoo-cidr",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-aws-samples-security-assessment-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cos-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "event-planning-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "indiquant-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "jawafdehi-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "aws-notebook-runner-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "codecanvas-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "yw-github-trending-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "polyglot-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "smartrent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-hung-ngm-coles-woolies-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-trove-crunchtools",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pdf-table-pull-lite",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "claude-bridge-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "edb-debugger-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "linkedin-mcp-zero",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-sage",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gemini-omni-mcp",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "mcp-india-stack",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "rtings-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-ooxml-ledger",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "studybible-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cp-memory-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "surveyhub-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "la-caja-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "utforska-data-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sentinel-signal-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "drupal-rag-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-shawhint-yt-mcp-agent",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "datasaudi-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bama-ir-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "codemie-mcp-datasources",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oh-my-linearmcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pawangunjkar-jenkins-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "clops-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "gh-backlog-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-cryptography",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "roshi-signal-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-apollo-explorer",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mseep-amazing-marvin-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "macbeth-mcp-demo",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "hane-mcp-client",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ca-mindcase-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ms-graph-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cocos-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-workboard-crunchtools",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "chas-elite-prep-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "miosa-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "protocols-io-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "knooth-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcpproducts-extract",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "email-automation-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ai-oriented-a2a-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ahnlich-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pscmcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "gemini-reviews-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "civarium-mcp",
+"result": "launch line",
+"launch": "some exact"
+},
+{
+"registry": "pypi",
+"package": "redfox-youtube-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "whosaid",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "plain-text-memory-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pg-analytics-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "lcp-pdf-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "jobscan-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-vredrick-react-native-godot-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mrnugget-tailscale-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "siemens-docs-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "adb-mysql-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fiji-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcpzoo-fibonacci",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oracle-oci-identity-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ip-check-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-tddt-stock-info",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-renqabs-x32dbg-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-creator-python",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "splitwise-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "dali-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-vision-recognition",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "date-calculator-ai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sanalert-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "homestead-memory",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "portfolio-signals-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ssh-mcp-new",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "compliance-aiops",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-for-ocp-graphql",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nginx-proxy-manager-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "alfanous3-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tcmb-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "muckrock-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ll144-bias-audit-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "lra-code-review-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "proxy-aiops",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iterm2-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hypark-discord-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "mcp-feedback",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "code-graph-rag",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "docdiagram-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mekanixms-sqlite-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mediamister-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "bibliocommons-mcp-zendesk",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "aleth-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "spark-advisor-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "sliderule-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "sd-api-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "word-document-text-editor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "finops-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agenttrace-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cognigy-vibe-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mtct-journaling-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "dispense-record-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ytfetch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-jobspy",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "dependencyproof-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-prediction-markets",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "robotics-control-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tafsir-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sportsdata-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-marlburrow-teamspeak-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cowmcpservice",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "moysklad-mcp-ru",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agent-analytics-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "vidcontext-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pyslang-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-hasura-promptql-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "gomobsec-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "offsec-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hai-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "scrapemcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-amitpuri-fhir-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "claimidx",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-flyaibox-weather",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-builder",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "arch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-jackkuo666-semanticscholar-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "homebrew-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcparmory-google-maps",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "confluence-mcp-tool",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "signal-feed-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mlzoo-mcp-example",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "node804-freshservice-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "iflow-webhook-tester-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "hive-mind-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hello-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "verbatim-transcribe-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ephemora-cell",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "oracle-oci-cloud-guard-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tigergraph-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ageless-blender-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "usaspending-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-interactionco-mcp-server-template",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mseep-elasticsearch7-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "registeruz-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "getsonar-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "excel-writer-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "voog-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ozon-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "as-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "jaimenbell-rag-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "pdf-mcp-split",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "akyla-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iridium-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "chatgpt-ads-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "kg-ssot",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "qaida-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "cn-scraper-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "wsl-envidat-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "prime-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "temsor-stitch-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-certus",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "opnsense-guard-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "rollinggo-hotel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ima-kb-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hunter-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "orcaslicer-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "paper-tools-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-amoldericksoans-ffmpeg-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "indialens-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-mcp-music-analysis",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "itsoc-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "medxpert-ortho-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-study-flamingo-gamemaster-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-data-goblin-fabric-model-reader-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "guibiao-invariant",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-batteryshark-agent-construct",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "sentisift-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "distil-llm",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "evolution-api-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "sqlmesh-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "jdawgs-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "tmailor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "hxh-mcp-demo",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ansys-lumerical-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ict-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "logicboole",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "dokimo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "yandex-lavka-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-nbb",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "serp-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "msty-admin-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mseep-mcp-postgresql-ops",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "word-document-table-editor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "proofcut",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "continuum-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "frida-mcp-re",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "py-commander-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "astropunch-citecheck",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "link-check-lite",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "clauder-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "godotlens-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-aws-samples-security-scanner-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "sleepon-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "apollo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "dynamic-db-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oracle-oci-cloud-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "ssh-forensics-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "growth-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-atomicchonk-roadrecon-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "web-intel-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fusion-hcm-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "compliance-kb-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fileinone-mcp-server",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "anitabi-mcpserver",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "fda-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "csoai-defoneos-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tech-franklmin-mcp-demo",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-xiaotian-mcpify",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "paribu-cineverse-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "bionexo-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "visor-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "nfl-data-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ainative-social-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "stemseal",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "carbon-footprint-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-server-unipile",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "graph-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "task-list-code-review-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-daantheoden-api-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cxg-census-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "korea-ai-basic-act-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "roo-code-index-bridge-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "odoo-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-yourtechtribe-mcp-odoo",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-lensesio-lenses-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "datadog-cost-analyze-agent-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "luffysolution-omnischolar",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "iflow-mcp-seo-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "flixtrain-mcp",
+"result": "launch line",
+"launch": "all exact"
+},
+{
+"registry": "pypi",
+"package": "a3m-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "gsuite-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "alphakey-mcp-server",
+"result": "launch line",
+"launch": "latest"
+},
+{
+"registry": "pypi",
+"package": "second-read",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "measure-tracking-qa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "abzarmart-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "blender-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "wiswa-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-argocd",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "agent-policy-enforcement-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "finanzas-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "abrasio-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "patchwork-mcp-server",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "timeahead-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "pdf-capture-mcp",
+"result": "no readme",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "cap-shield",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-data-profiler",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tbcontracts-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "yyc-transit-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "voice-transcriber-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "tdnet-disclosure-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "wikipedia-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "yandex-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "rouseabout",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-schema-check",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "mcp-python-bitcoinlib",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "ris-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "bangc-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "oebb-mcp-server",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "alpha-terminal-mcp",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "mcp-caiyun-weather",
+"result": "launch line",
+"launch": "no version"
+},
+{
+"registry": "pypi",
+"package": "browser-runtime-mcp",
+"result": "no launch line",
+"launch": null
+},
+{
+"registry": "pypi",
+"package": "n1mm-mcp",
+"result": "launch line",
+"launch": "no version"
+}
+]
+}

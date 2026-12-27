@@ -1,0 +1,15 @@
+node v22.23.4 npm 10.9.9
+== wrap
+TOOLS 9 create_entities, create_relations, add_observations, delete_entities, delete_observations (13.2 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW memory decidedBy=- score=1.00 
+   warden: starting @modelcontextprotocol/server-memory@2.2.4, dependencies as of 2026-12-23 19:06 UTC
+   warden: ALLOW memory decidedBy=- score=0.90 TOOL_DEF_IMPERATIVE(read_graph) TOOL_DEF_UNPINNED
+9 packages eba14e1b2e65378f
+== wrap again, registries unreachable
+TOOLS 9 create_entities, create_relations, add_observations, delete_entities, delete_observations (4.0 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW memory decidedBy=- score=1.00 RELEASE_REMEMBERED
+   warden: npm package @modelcontextprotocol/server-memory: registry.npmjs.org did not answer (fetch failed); started 2.2.4, the release of the last start.
+   warden: starting @modelcontextprotocol/server-memory@2.2.4, dependencies as of 2026-12-23 19:06 UTC
+   warden: ALLOW memory decidedBy=- score=1.00 TOOL_DEF_IMPERATIVE(read_graph)

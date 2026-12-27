@@ -458,6 +458,7 @@ export interface SetupOptions {
   network?: string;
   upstreamNetworks?: string[];
   forwardUserEmail?: string[];
+  traceMcpCalls?: boolean;
   container?: string;
   local?: boolean;
   port: number;
@@ -561,6 +562,7 @@ export async function setup(o: SetupOptions, owui: Owui, log: (m: string) => voi
     listen: { host: runtime === 'docker' ? '0.0.0.0' : '127.0.0.1', port: runtime === 'docker' ? 8787 : o.port },
     tokenEnv: 'WARDEN_GATEWAY_TOKEN', approveTokenEnv: 'WARDEN_APPROVE_TOKEN',
     stateDir: runtime === 'docker' ? '/var/lib/warden-gateway' : join(dir, 'state'),
+    ...(o.traceMcpCalls ? { traceMcpCalls: true } : {}),
     servers,
   };
   parseGatewayConfig(gatewayJson, env, dir); // the gateway must accept what is written
@@ -699,6 +701,7 @@ Options:
   --network NAME       Docker network the gateway joins (default: the OpenWebUI container's)
   --upstream-network NAME  also join this existing Docker network for tool servers (repeatable)
   --forward-user-email NAME  send OpenWebUI's user email to this MCP server from the setup plan (repeatable)
+  --trace-mcp-calls     record direct MCP call decisions and outcomes in the local gateway state
   --local              run the gateway as a local process instead of in Docker (OpenWebUI not in Docker)
   --gateway-url URL    the gateway as OpenWebUI reaches it (default http://warden-gateway:8787; local: http://127.0.0.1:PORT)
   --port N             gateway port on 127.0.0.1 of this machine (default 8787)
@@ -727,6 +730,7 @@ export async function runOpenwebuiCli(argv: string[]): Promise<number> {
         case '--network': o.network = val(a); break;
         case '--upstream-network': (o.upstreamNetworks ??= []).push(val(a)); break;
         case '--forward-user-email': (o.forwardUserEmail ??= []).push(val(a)); break;
+        case '--trace-mcp-calls': o.traceMcpCalls = true; break;
         case '--local': o.local = true; break;
         case '--gateway-url': o.gatewayUrl = val(a); break;
         case '--port': o.port = Number(val(a)); if (!Number.isInteger(o.port) || o.port < 1 || o.port > 65535) throw new Error('--port must be 1-65535'); break;

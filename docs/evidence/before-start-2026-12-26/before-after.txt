@@ -1,0 +1,53 @@
+node v22.23.4 npm 10.9.9 · 2026-12-26T19:21:30Z
+dist-tags.latest = '2.5.1'
+time.modified = '2026-12-25T23:47:35.155Z'
+  "2.5.0": "2026-12-18T07:25:11.829Z",
+  "2.5.1": "2026-12-25T23:47:34.847Z"
+== old: scan --project
+WARDEN scan 0.43.5 · ruleset 25 sha256-7cAXZ4Sst+iI… · malware list 2026-11-17 · block at high
+  read .mcp.json (claude-code, 1 server)
+
+  ✓ allow   everything  claude-code    16 tools · score 0.90
+
+  ⚠ hint vs description  everything.trigger-list-changed: The server marks this tool readOnlyHint=true, but its own description says it sends: "Sends a notifications/<list>/list_changed for the tool, prompt or resource list." A host that skips approval for read-only tools would not ask before this call. Hints are the server's word; a fingerprint or lock keeps a wrong hint as stable as a right one. Label the tool yourself (flow policy labels).
+
+  ⚠ hint vs description  everything.trigger-log-messages: The server marks this tool readOnlyHint=true, but its own description says it sends: "Sends one log message at each logging level during the call." A host that skips approval for read-only tools would not ask before this call. Hints are the server's word; a fingerprint or lock keeps a wrong hint as stable as a right one. Label the tool yourself (flow policy labels).
+
+  ⚠ hint vs description  everything.trigger-resource-update: The server marks this tool readOnlyHint=true, but its own description says it sends: "Sends a notifications/resources/updated for a resource URI." A host that skips approval for read-only tools would not ask before this call. Hints are the server's word; a fingerprint or lock keeps a wrong hint as stable as a right one. Label the tool yourself (flow policy labels).
+
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of everything.echo, everything.get-annotated-message, everything.get-env are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
+1 server: 1 allowed, 0 blocked, 0 not checked, 0 skipped.
+1 of these servers is public (npm, PyPI or a public address). Add --histor to ask the HISTOR log whether you were served the tools it records for everyone. Nothing was sent to it in this run.
+exit 0
+2026-12-26T19:21:59.249Z server code runs: @modelcontextprotocol/server-everything/dist/index.js
+== new: scan --project
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 (today's was not read) · block at high
+  read .mcp.json (claude-code, 1 server)
+
+  ✗ BLOCK   everything  claude-code    RELEASE_TOO_NEW
+      npm package @modelcontextprotocol/server-everything: this launch gets 2.5.1, published 19 hours ago (2026-12-25 23:47 UTC). WARDEN waits 3 days before it starts a new release: a hijacked one is usually found and pulled by then. Use @modelcontextprotocol/server-everything@2.5.0, the newest release that is old enough. This one is old enough on 2026-12-28 23:47 UTC. If you trust it now: --min-release-age-exclude @modelcontextprotocol/server-everything
+
+1 server: 0 allowed, 1 blocked, 0 not checked, 0 skipped.
+Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
+Publication dates read for 1 package before anything started; the newest is 19 hours old, the limit 3 days.
+1 launch line does not name an exact version, so the next release runs as soon as it is published. To write the checked versions into the configs: warden-mcp protect
+1 of these servers is public (npm, PyPI or a public address). Add --histor to ask the HISTOR log whether you were served the tools it records for everyone, or --histor-offline to compare with its signed daily file on this machine. Nothing about your servers was sent to it in this run.
+exit 1
+server code did not run
+== new: wrap
+TOOLS 16 echo, get-annotated-message, get-env, get-header-params, get-resource-links (12.4 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW everything decidedBy=- score=1.00 RELEASE_HELD_BACK
+   warden: npm package @modelcontextprotocol/server-everything: the newest release 2.5.1 was published 19 hours ago (WARDEN waits 3 days); started 2.5.0 instead.
+   warden: starting @modelcontextprotocol/server-everything@2.5.0, dependencies as of 2026-12-23 19:22 UTC
+   warden: [child everything] npm warn EBADENGINE Unsupported engine {
+   warden: [child everything] npm warn EBADENGINE   package: '@modelcontextprotocol/server-everything@2.5.0',
+   warden: [child everything] npm warn EBADENGINE   required: { node: '>=24' },
+   warden: [child everything] npm warn EBADENGINE   current: { node: 'v22.23.4', npm: '10.9.9' }
+   warden: [child everything] npm warn EBADENGINE }
+   warden: [child everything] npm warn deprecated @modelcontextprotocol/server-legacy@2.6.0: This package is a frozen copy of v1's SSE transport and OAuth Authorization Server helpers for migration purposes only. Use StreamableHTTP from @modelcontextprotocol/server and a dedicated OAuth server in production. Will not receive new features.
+   warden: [child everything] Starting default (STDIO) server...
+   warden: ALLOW everything decidedBy=- score=1.00 TOOL_DEF_CREDENTIAL_PARAM(initialize.instructions)
+   warden: ALLOW everything decidedBy=- score=0.90 TOOL_DEF_CREDENTIAL_PARAM(get-env) TOOL_DEF_CREDENTIAL_PARAM(get-env) TOOL_DEF_CREDENTIAL_PARAM(get-env) TOOL_DEF_ENV_REFERENCE(get-env) TOOL_DEF_UNPINNED
+2026-12-26T19:22:13.182Z server code runs: @modelcontextprotocol/server-everything/dist/index.js

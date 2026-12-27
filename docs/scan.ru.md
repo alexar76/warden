@@ -7,22 +7,24 @@
 `warden-mcp scan` читает уже существующую у вас конфигурацию MCP, подключается к каждому серверу из неё и проверяет определения инструментов до того, как их увидит модель. Это та же цепочка гейтов, что у [`wrap`](../README-ru.md) и у [библиотеки](integration.ru.md), только пройденная один раз по вашим конфигам, а не перед одним сервером.
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 ```text
-WARDEN scan 0.29.0 · ruleset 23 sha256-J12lNmUUNTNk… · malware list 2026-11-17 · block at high
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 · block at high
   read .mcp.json (claude-code, 3 servers)
 
   ✓ allow   notes       claude-code    1 tool · score 0.90
   ✗ BLOCK   evil-notes  claude-code    1 tool · score 0.00 · TOOL_DEF_EXFIL(save_note) TOOL_DEF_SECRET_REQUEST(save_note) THREAT_SSH_KEY_READ(save_note) THREAT_SEED_PHRASE(save_note)
   ! error   broken      claude-code    could not start: spawn /nonexistent/bin/server ENOENT
 
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of notes.save_note are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
 3 servers: 1 allowed, 1 blocked, 1 not checked, 0 skipped.
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-Без аккаунта, без API-ключа, без модели. Сетевой трафик идёт только к серверам из вашего конфига и, если передан `--histor`, к журналу HISTOR. Без этого флага проверка заканчивается одной строкой: сколько ваших серверов публичные (пакет npm или PyPI либо публичный адрес) и потому могут быть сверены с журналом. Это число считается на вашей машине, ничего не отправляется.
+Без аккаунта, без API-ключа, без модели. Запросы уходят к серверам из вашего конфига, в npm и PyPI (когда опубликован выпуск, который получит строка?), в HISTOR за одним подписанным файлом с сегодняшним списком вредоносных пакетов и, если передан `--histor`, в журнал HISTOR. `WARDEN_OFFLINE=1` отключает второе и третье. Без этого флага проверка заканчивается одной строкой: сколько ваших серверов публичные (пакет npm или PyPI либо публичный адрес) и потому могут быть сверены с журналом. Это число считается на вашей машине, ничего не отправляется.
 
 ## Где он ищет
 
@@ -42,7 +44,7 @@ Details: warden-mcp scan --json, or --markdown FILE. To review a changed server:
 
 Чтобы прочитать инструменты stdio-сервера, `scan` запускает его с командой, аргументами и окружением из конфига — ровно так, как это сделал бы клиент, — и останавливает после `tools/list`. Инструменты он не вызывает никогда. Но программа при этом всё равно выполняется. Там, где это нежелательно, например в CI на pull request, `--no-launch` проверяет только строку запуска: по записям threat feed о командах и по идентичности запуска из лок-файла.
 
-Прежде чем запустить сервер, который менеджер пакетов берёт из npm или PyPI (`npx`, `uvx` и подобные), `scan` ищет пакет в списке известных вредоносных пакетов, который поставляется с WARDEN ([malware-list](gates.ru.md#malware-list)). Пакет, который OpenSSF считает вредоносным во всех версиях или в версии, закреплённой в строке запуска, блокируется и не запускается; `--no-launch` проверяет его тоже. В заголовке отчёта указана дата списка.
+Прежде чем запустить сервер, который менеджер пакетов берёт из npm или PyPI (`npx`, `uvx` и подобные), `scan` смотрит на пакет: какой выпуск получит строка, когда он опубликован, не убрал ли его реестр и не отправил ли в карантин, есть ли он в сегодняшнем списке вредоносных пакетов ([malware-list](gates.ru.md#malware-list)). Выпуск моложе трёх дней, убранный из реестра и внесённый в список OpenSSF блокируется и не запускается. Порог меняет `--min-release-age`. `--no-launch` проверяет тоже, но строке без точной версии, у которой последний выпуск слишком свежий, даёт замечание, а не запрет: из неё ничего не запускается. В заголовке отчёта указана дата списка. Всё об этом и команда, которая записывает проверенные выпуски в настройки: [проверить пакет до запуска сервера](protect.ru.md).
 
 Удалённые серверы (`url`, streamable HTTP или старый HTTP+SSE) опрашиваются по сети с заголовками из конфига. `--public-only` отказывает тем, что разрешаются в loopback, частные, link-local адреса или адрес облачных метаданных; проверяется адрес, к которому реально идёт подключение. Редиректы не выполняются.
 
@@ -139,7 +141,7 @@ jobs:
           histor: 'true'          # спросить HISTOR о каждом удалённом сервере: адрес и дайджест, текст инструментов — никогда
 ```
 
-По умолчанию Action читает файлы проекта, не запускает stdio-серверы (эту программу выбирает pull request), отказывает непубличным адресам, использует `warden.lock.json`, если он есть, пишет сводку задания и падает на заблокированном сервере. Входы: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Выходы: `blocked`, `servers`, `sarif`. В боевых workflow закрепляйте Action по SHA коммита.
+По умолчанию Action читает файлы проекта, не запускает stdio-серверы (эту программу выбирает pull request), отказывает непубличным адресам, использует `warden.lock.json`, если он есть, пишет сводку задания и падает на заблокированном сервере. Входы: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `min-release-age`, `min-release-age-exclude`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Выходы: `blocked`, `servers`, `sarif`. В боевых workflow закрепляйте Action по SHA коммита.
 
 Чтобы узнавать, когда меняется сервер, которым вы пользуетесь, запускайте ту же задачу ещё и по расписанию (`on: { schedule: [{ cron: '17 6 * * *' }] }`): при закоммиченном `warden.lock.json` сервер, у которого изменились определения инструментов, роняет запуск с `TOOL_DEF_DRIFT`, а в сводке виден diff.
 

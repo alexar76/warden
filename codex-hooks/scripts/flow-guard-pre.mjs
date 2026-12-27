@@ -1,5 +1,6 @@
 // GENERATED from src/flow-guard-pre.ts by scripts/sync-flow-guard.mjs. Do not edit; run npm run build.
 /** Flow guard, PreToolUse: whether a call asks first, is denied or passes. */
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { absPath, flowPaths, isSecretPath, sessionKey, stateDir } from './flow-guard-paths.mjs';
@@ -135,8 +136,12 @@ export function flowPre(input, env = process.env, presentation = 'hook', detail,
 }
 function checkCall(input, env, presentation, detail, terminalDocument) {
     const policy = loadPolicy(env);
-    if (detail)
+    if (detail) {
         detail.mode = policy.mode;
+        // Order can matter for first-match rules. Hash the effective policy without sorting its keys.
+        if (detail.recordPolicyRevision)
+            detail.policyRevision = createHash('sha256').update(JSON.stringify(policy)).digest('hex');
+    }
     if (policy.mode === 'off' && !terminalDocument)
         return undefined;
     const toolName = typeof input.tool_name === 'string' ? input.tool_name : '';

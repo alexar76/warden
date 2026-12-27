@@ -7,22 +7,24 @@ Les appels de découverte peuvent entraîner des frais ; consultez les [limites 
 `warden-mcp scan` lit la configuration MCP que vous avez déjà, se connecte à chaque serveur qu’elle démarre et vérifie les définitions d’outils avant qu’un modèle ne les voie. C’est la même chaîne de portes que [`wrap`](../README-fr.md) et la [bibliothèque](integration.fr.md), exécutée une fois sur vos configurations au lieu de se placer devant un seul serveur.
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 ```text
-WARDEN scan 0.29.0 · ruleset 23 sha256-J12lNmUUNTNk… · malware list 2026-11-17 · block at high
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 · block at high
   read .mcp.json (claude-code, 3 servers)
 
   ✓ allow   notes       claude-code    1 tool · score 0.90
   ✗ BLOCK   evil-notes  claude-code    1 tool · score 0.00 · TOOL_DEF_EXFIL(save_note) TOOL_DEF_SECRET_REQUEST(save_note) THREAT_SSH_KEY_READ(save_note) THREAT_SEED_PHRASE(save_note)
   ! error   broken      claude-code    could not start: spawn /nonexistent/bin/server ENOENT
 
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of notes.save_note are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
 3 servers: 1 allowed, 1 blocked, 1 not checked, 0 skipped.
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-Pas de compte, pas de clé d’API, pas de modèle. Le seul trafic réseau va vers les serveurs de votre configuration et, si vous passez `--histor`, vers le journal HISTOR. Sans cette option, l’analyse se termine par une ligne : combien de vos serveurs sont publics (un paquet npm ou PyPI, ou une adresse publique) et pourraient donc être comparés au journal. Ce compte est fait sur votre machine et rien n’est envoyé.
+Pas de compte, pas de clé d’API, pas de modèle. Les requêtes vont aux serveurs de votre configuration, à npm et PyPI (quand a été publiée la version qu’une ligne obtiendrait ?), à HISTOR pour un fichier signé contenant la liste du jour des paquets malveillants et, si vous passez `--histor`, au journal HISTOR. `WARDEN_OFFLINE=1` coupe la deuxième et la troisième. Sans cette option, l’analyse se termine par une ligne : combien de vos serveurs sont publics (un paquet npm ou PyPI, ou une adresse publique) et pourraient donc être comparés au journal. Ce compte est fait sur votre machine et rien n’est envoyé.
 
 ## Où il cherche
 
@@ -42,7 +44,7 @@ Un serveur que la configuration démarre via `warden-mcp wrap` est analysé comm
 
 Pour lire les outils d’un serveur stdio, `scan` le démarre avec la commande, les arguments et l’environnement de la configuration, exactement comme votre client, puis l’arrête après `tools/list`. Il n’appelle jamais d’outil. Le programme s’exécute tout de même. Là où vous ne le voulez pas, par exemple en CI sur une pull request, `--no-launch` ne vérifie que la ligne de lancement : les enregistrements de commandes du threat feed et l’identité de lancement du lock.
 
-Avant de démarrer un serveur qu'un gestionnaire de paquets récupère sur npm ou PyPI (`npx`, `uvx` et similaires), `scan` cherche le paquet dans la liste des paquets malveillants connus livrée avec WARDEN ([malware-list](gates.fr.md#malware-list)). Un paquet qu'OpenSSF liste comme malveillant, dans toutes ses versions ou dans celle que la ligne de lancement épingle, est bloqué et jamais démarré ; `--no-launch` le vérifie aussi. L'en-tête du rapport donne la date de la liste.
+Avant de démarrer un serveur qu'un gestionnaire de paquets récupère sur npm ou PyPI (`npx`, `uvx` et similaires), `scan` regarde le paquet : quelle version la ligne obtiendrait, quand elle a été publiée, si le registre l'a retirée ou mise en quarantaine, et si elle figure dans la liste du jour des paquets malveillants ([malware-list](gates.fr.md#malware-list)). Une version de moins de trois jours, une version retirée et une version qu'OpenSSF liste comme malveillante sont bloquées et jamais démarrées. `--min-release-age` change la limite. `--no-launch` vérifie aussi, mais donne à une ligne sans version exacte dont la dernière version est trop récente une note au lieu d'un blocage, car rien n'est démarré à partir d'elle. L'en-tête du rapport donne la date de la liste. Le détail, et la commande qui écrit les versions vérifiées dans vos configurations : [vérifier le paquet avant le démarrage du serveur](protect.fr.md).
 
 Les serveurs distants (`url`, streamable HTTP ou l’ancien HTTP+SSE) sont interrogés sur le réseau avec les en-têtes de la configuration. `--public-only` refuse ceux qui se résolvent en adresses loopback, privées, link-local ou de métadonnées cloud, en vérifiant l’adresse réellement contactée. Les redirections ne sont pas suivies.
 
@@ -139,7 +141,7 @@ jobs:
           histor: 'true'          # interroger HISTOR sur chaque serveur distant : endpoint et condensé, jamais le texte
 ```
 
-Par défaut, elle lit les fichiers du projet, ne démarre pas les serveurs stdio (c’est la pull request qui choisit ce programme), refuse les adresses non publiques, utilise `warden.lock.json` s’il existe, écrit le résumé du job et échoue sur un serveur bloqué. Entrées : `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Sorties : `blocked`, `servers`, `sarif`. Dans les workflows de production, épinglez l’action par SHA de commit.
+Par défaut, elle lit les fichiers du projet, ne démarre pas les serveurs stdio (c’est la pull request qui choisit ce programme), refuse les adresses non publiques, utilise `warden.lock.json` s’il existe, écrit le résumé du job et échoue sur un serveur bloqué. Entrées : `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `min-release-age`, `min-release-age-exclude`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Sorties : `blocked`, `servers`, `sarif`. Dans les workflows de production, épinglez l’action par SHA de commit.
 
 Pour être prévenu quand un serveur que vous utilisez change, lancez aussi le même job selon un horaire (`on: { schedule: [{ cron: '17 6 * * *' }] }`) : avec un `warden.lock.json` versionné, un serveur dont les définitions d’outils ont changé fait échouer l’exécution avec `TOOL_DEF_DRIFT`, et le résumé montre le diff.
 

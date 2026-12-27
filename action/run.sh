@@ -26,6 +26,16 @@ if (( ${#configs[@]} == 0 )); then args+=(--project); fi
 [[ "${WARDEN_LAUNCH_STDIO:-false}" == "true" ]] || args+=(--no-launch)
 [[ "${WARDEN_PUBLIC_ONLY:-true}" == "true" ]] && args+=(--public-only)
 [[ "${WARDEN_HISTOR:-false}" == "true" ]] && args+=(--histor)
+[[ "${WARDEN_MIN_RELEASE_AGE:-3}" =~ ^[0-9]{1,4}[dh]?$ ]] || fail "min-release-age must be a whole number of days (3) or hours (12h)"
+# WARDEN before 0.45.0 does not look at release ages and refuses the options.
+minor="${WARDEN_VERSION#0.}"
+if [[ "$WARDEN_VERSION" != 0.* ]] || (( ${minor%%.*} >= 45 )); then
+  args+=(--min-release-age "${WARDEN_MIN_RELEASE_AGE:-3}")
+  while IFS= read -r name; do
+    name="${name//[[:space:]]/}"
+    [[ -z "$name" ]] || args+=(--min-release-age-exclude "$name")
+  done <<< "${WARDEN_MIN_RELEASE_AGE_EXCLUDE:-}"
+fi
 # A lock that is not there used to be skipped without a word, so a pull request that deleted
 # the lock was compared with nothing and the job stayed green. With require-lock the step
 # fails instead; without it the summary says the comparison did not happen.

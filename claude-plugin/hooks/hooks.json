@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx --yes @aimarket/warden@0.44.0 hook session-start",
+            "command": "npx --yes @aimarket/warden@0.45.0 hook session-start",
             "timeout": 180
           }
         ]

@@ -7,22 +7,24 @@ Las llamadas de descubrimiento pueden generar cargos; consulte los [límites de 
 `warden-mcp scan` lee la configuración MCP que ya tienes, se conecta a cada servidor que inicia y revisa las definiciones de herramientas antes de que un modelo las vea. Es la misma cadena de compuertas que [`wrap`](../README-es.md) y la [biblioteca](integration.es.md), ejecutada una vez sobre tus configuraciones en lugar de delante de un solo servidor.
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 ```text
-WARDEN scan 0.29.0 · ruleset 23 sha256-J12lNmUUNTNk… · malware list 2026-11-17 · block at high
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 · block at high
   read .mcp.json (claude-code, 3 servers)
 
   ✓ allow   notes       claude-code    1 tool · score 0.90
   ✗ BLOCK   evil-notes  claude-code    1 tool · score 0.00 · TOOL_DEF_EXFIL(save_note) TOOL_DEF_SECRET_REQUEST(save_note) THREAT_SSH_KEY_READ(save_note) THREAT_SEED_PHRASE(save_note)
   ! error   broken      claude-code    could not start: spawn /nonexistent/bin/server ENOENT
 
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of notes.save_note are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
 3 servers: 1 allowed, 1 blocked, 1 not checked, 0 skipped.
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-Sin cuenta, sin clave de API, sin modelo. El único tráfico de red va a los servidores de tu configuración y, si pasas `--histor`, al registro HISTOR. Sin esa opción el escaneo termina con una línea: cuántos de tus servidores son públicos (un paquete de npm o PyPI, o una dirección pública) y por tanto podrían compararse con el registro. Ese recuento se hace en tu máquina y no se envía nada.
+Sin cuenta, sin clave de API, sin modelo. Las peticiones van a los servidores de tu configuración, a npm y PyPI (¿cuándo se publicó la versión que recibiría una línea?), a HISTOR por un archivo firmado con la lista de paquetes maliciosos de hoy y, si pasas `--histor`, al registro HISTOR. `WARDEN_OFFLINE=1` apaga la segunda y la tercera. Sin esa opción el escaneo termina con una línea: cuántos de tus servidores son públicos (un paquete de npm o PyPI, o una dirección pública) y por tanto podrían compararse con el registro. Ese recuento se hace en tu máquina y no se envía nada.
 
 ## Dónde busca
 
@@ -42,7 +44,7 @@ Un servidor que la configuración inicia mediante `warden-mcp wrap` se analiza c
 
 Para leer las herramientas de un servidor stdio, `scan` lo inicia con el comando, los argumentos y el entorno de la configuración, igual que lo haría tu cliente, y lo detiene después de `tools/list`. Nunca llama a una herramienta. Aun así, el programa se ejecuta. Donde no lo quieras, por ejemplo en CI sobre un pull request, `--no-launch` revisa solo la línea de arranque: los registros de comandos del threat feed y la identidad de arranque del lock.
 
-Antes de iniciar un servidor que un gestor de paquetes descarga de npm o PyPI (`npx`, `uvx` y similares), `scan` busca el paquete en la lista de paquetes maliciosos conocidos que viene con WARDEN ([malware-list](gates.es.md#malware-list)). Un paquete que OpenSSF lista como malware, en todas sus versiones o en la versión que fija la línea de arranque, se bloquea y nunca se inicia; `--no-launch` también lo comprueba. La cabecera del informe indica la fecha de la lista.
+Antes de iniciar un servidor que un gestor de paquetes descarga de npm o PyPI (`npx`, `uvx` y similares), `scan` mira el paquete: qué versión recibiría la línea, cuándo se publicó, si el registro la ha retirado o puesto en cuarentena y si está en la lista de paquetes maliciosos de hoy ([malware-list](gates.es.md#malware-list)). Una versión de menos de tres días, una retirada y una que OpenSSF lista como malware se bloquean y nunca se inician. `--min-release-age` cambia el límite. `--no-launch` también lo comprueba, pero a una línea sin versión exacta cuya última versión es demasiado nueva le pone una nota en vez de un bloqueo, porque no se inicia nada desde ella. La cabecera del informe indica la fecha de la lista. Todo esto, y el comando que escribe las versiones comprobadas en tus configuraciones: [comprobar el paquete antes de que arranque el servidor](protect.es.md).
 
 Los servidores remotos (`url`, streamable HTTP o el antiguo HTTP+SSE) se consultan por la red con las cabeceras de la configuración. `--public-only` rechaza los que se resuelven a direcciones loopback, privadas, link-local o de metadatos de la nube, comprobando la dirección a la que realmente se conecta. No se siguen redirecciones.
 
@@ -139,7 +141,7 @@ jobs:
           histor: 'true'          # preguntar a HISTOR por cada servidor remoto: endpoint y digest, nunca el texto
 ```
 
-Por defecto lee los archivos del proyecto, no inicia servidores stdio (ese programa lo elige el pull request), rechaza direcciones no públicas, usa `warden.lock.json` si existe, escribe el resumen del job y falla ante un servidor bloqueado. Entradas: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Salidas: `blocked`, `servers`, `sarif`. En workflows de producción, fija la acción por SHA de commit.
+Por defecto lee los archivos del proyecto, no inicia servidores stdio (ese programa lo elige el pull request), rechaza direcciones no públicas, usa `warden.lock.json` si existe, escribe el resumen del job y falla ante un servidor bloqueado. Entradas: `config`, `working-directory`, `lock`, `launch-stdio`, `public-only`, `fail-on`, `min-release-age`, `min-release-age-exclude`, `histor`, `classifier-url`, `classifier-model`, `classifier-blocks`, `sarif`, `upload-sarif`, `version`. Salidas: `blocked`, `servers`, `sarif`. En workflows de producción, fija la acción por SHA de commit.
 
 Para enterarte de cuándo cambia un servidor que usas, ejecuta también el mismo job con un horario (`on: { schedule: [{ cron: '17 6 * * *' }] }`): con un `warden.lock.json` en el repositorio, un servidor cuyas definiciones de herramientas cambiaron hace fallar la ejecución con `TOOL_DEF_DRIFT` y el resumen muestra el diff.
 

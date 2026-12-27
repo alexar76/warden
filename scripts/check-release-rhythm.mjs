@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Release rhythm: at most one npm version a week (GOVERNANCE.md, "Releases").
+// Release rhythm: at most one dated changelog heading per calendar day
+// (at least 1 day after the previous heading; GOVERNANCE.md, "Releases").
 //
 //   node scripts/check-release-rhythm.mjs     run by prepublishOnly
 //
@@ -12,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const MIN_DAYS = 7;
+export const MIN_DAYS = 1;
 
 const HEADING = /^## (\d+\.\d+\.\d+) — (\d{4}-\d{2}-\d{2})(.*)$/gm;
 

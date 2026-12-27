@@ -251,6 +251,17 @@ describe('warden-mcp openwebui setup', () => {
     expect(compose).toContain('upstream-1:\n    external: true\n    name: "litellm_default"');
   }, 30_000); // two full setups; ~1.7 s locally but exceeded the 5 s default on a loaded CI runner
 
+  it('preserves an explicitly enabled MCP trace on repeated setup', async () => {
+    const owui = await fakeOwui([]);
+    const dir = tmp();
+    const configPath = join(dir, 'config', 'gateway.json');
+    expect((await run(owui, dir, { start: false })).ok).toBe(true);
+    expect(JSON.parse(readFileSync(configPath, 'utf8')).traceMcpCalls).toBeUndefined();
+    expect((await run(owui, dir, { start: false, traceMcpCalls: true })).ok).toBe(true);
+    expect((await run(owui, dir, { start: false })).ok).toBe(true);
+    expect(JSON.parse(readFileSync(configPath, 'utf8')).traceMcpCalls).toBe(true);
+  }, 30_000);
+
   it('puts a running OpenWebUI behind the gateway, proves it, and undoes it', async () => {
     const crm = await upstreamMcp('up-secret');
     const notes = await upstreamOpenapi('notes-key');

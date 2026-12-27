@@ -7,6 +7,8 @@ import { homedir } from 'node:os';
 import { displaySafe } from './sanitize.js';
 import { describeHintMoves } from './review-diff.js';
 import { malwareListLabel } from './malware-list.js';
+import { RELEASE_GATE } from './launch-check.js';
+import { describeAge, HOUR_MS } from './release-age.js';
 import type { HistorSummary, ScanReport, ScanServerResult } from './scan.js';
 import type { Severity, ToolDef, WardenFinding } from './types.js';
 
@@ -39,6 +41,16 @@ export const CODE_TEXT: Record<string, string> = {
   TOOL_DEF_CLASSIFIER: 'A model reads the tool as directing the model (opt-in classifier)',
   TOOL_DEF_CROSS_TOOL: "A tool's description directs how another tool is called",
   HISTOR_OLDER_TOOLSET: 'This server served a tool set HISTOR saw earlier, not the current one',
+  RELEASE_TOO_NEW: 'The launch gets a release published too recently to have been looked at',
+  RELEASE_REMOVED: 'The pinned release is no longer on the registry',
+  RELEASE_QUARANTINED: 'The registry has closed the project after a malware report',
+  RELEASE_NOT_CHECKED: 'Which release the launch gets could not be told from its line',
+  PACKAGE_NOT_FOUND: 'The public registry has no such package',
+  RELEASE_AGE_UNKNOWN: 'When the release was published could not be read',
+  RELEASE_WITHDRAWN: 'The registry marks the pinned release as yanked or deprecated',
+  MALICIOUS_COPY_CACHED: 'A launcher cache on this machine holds a release listed as malware',
+  CACHED_RELEASE_REMOVED: 'A launcher cache on this machine holds a release PyPI no longer has',
+  KNOWN_MALICIOUS_PACKAGE: 'The package is listed as malware by OpenSSF',
   GATE_ERROR: 'A WARDEN gate failed to complete',
   SKILL_DRIFT: 'An agent skill changed since it was reviewed',
   SKILL_LOCK_MISSING: 'Agent skill is not in the reviewed lock file',
@@ -106,6 +118,7 @@ export function toTable(report: ScanReport, cwd: string, color: boolean): string
       detail = parts.join(' · ');
     }
     lines.push(`  ${mark}  ${name}  ${c('2', s.client.padEnd(14))} ${detail}`);
+    if (s.allow === false) for (const f of s.findings.filter(f => f.gate === RELEASE_GATE && !f.advisory)) lines.push(`      ${displaySafe(f.message, 600)}`);
     if (s.lock?.evidenceUrl) lines.push(`      HISTOR change evidence: ${displaySafe(s.lock.evidenceUrl, 400)}`);
     const brief = s.lock?.upgradeBrief;
     if (brief?.status === 'unavailable') lines.push(`      HISTOR upgrade brief unavailable: ${displaySafe(brief.message, 200)}`);
@@ -115,6 +128,10 @@ export function toTable(report: ScanReport, cwd: string, color: boolean): string
         lines.push(`      ${WORKFLOW_STATUS[flow.status]}: ${displaySafe(flow.name, 120)}${affected ? ` (${affected})` : ''}`);
       }
     }
+  }
+  for (const [s, f] of releaseNotes(report)) {
+    lines.push('');
+    lines.push(`  ${c('33;1', '⚠ release')}  ${displaySafe(s.key, 28)}: ${displaySafe(f.message, 400)}`);
   }
   // Advisory, like a toxic flow, and shown like one: otherwise it would live only in --json.
   for (const [s, f] of hintNotes(report)) {
@@ -159,6 +176,7 @@ export function toTable(report: ScanReport, cwd: string, color: boolean): string
     if (report.lock.skillsNotInLock) lines.push(`The lock has no skills section, so ${report.lock.skillsNotInLock} skill${report.lock.skillsNotInLock === 1 ? ' was' : 's were'} not compared. Read them, then run --update-lock to add them.`);
   }
   if (m.blocked || k?.blocked) lines.push(`Details: warden-mcp scan --json, or --markdown FILE. To review a changed server${k?.blocked ? ' or skill' : ''}: warden-mcp scan --lock warden.lock.json --update-lock.`);
+  lines.push(...releaseSummary(report));
   if (report.historWatch) lines.push(`Follow changes to these servers in any feed reader: ${displaySafe(report.historWatch, 2000)}`);
   if (report.historAvailable) lines.push(historHint(report.historAvailable));
   return lines.join('\n');
@@ -284,6 +302,28 @@ export function lineDiff(before: string[], after: string[]): string[] {
   ];
 }
 
+/** Advisory remarks about a release that ask for an action; "age unknown" is only counted, in {@link releaseSummary}. */
+function releaseNotes(report: ScanReport): Array<[ScanReport['servers'][number], WardenFinding]> {
+  return report.servers.flatMap(s => s.findings.filter(f => f.gate === RELEASE_GATE && f.advisory && f.code !== 'RELEASE_AGE_UNKNOWN').map(f => [s, f] as [typeof s, WardenFinding]));
+}
+
+/** What the release check covered: how old the releases are, how many lines leave the choice open, what was not read. */
+export function releaseSummary(report: ScanReport): string[] {
+  const checks = report.servers.flatMap(s => s.release ?? []);
+  if (!checks.length || report.minReleaseAgeHours === undefined) return [];
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const out: string[] = [];
+  const read = checks.filter(c => c.publishedAt);
+  const open = checks.filter(c => !c.exact && c.state !== 'installed').length, unread = checks.filter(c => (c.state === 'unknown' && !c.missing) || c.state === 'private').length;
+  if (read.length) {
+    const youngest = read.reduce((a, b) => (a.ageHours ?? Infinity) <= (b.ageHours ?? Infinity) ? a : b);
+    out.push(`Publication dates read for ${count(read.length, 'package', 'packages')} before anything started; the newest is ${describeAge((youngest.ageHours ?? 0) * HOUR_MS)} old, the limit ${describeAge(report.minReleaseAgeHours * HOUR_MS)}.`
+      + (unread ? ` Not read for ${unread} (another registry, or no answer).` : ''));
+  } else if (unread) out.push(`Publication dates could not be read for ${count(unread, 'package', 'packages')} (another registry, or no answer).`);
+  if (open) out.push(`${count(open, 'launch line does', 'launch lines do')} not name an exact version, so the next release runs as soon as it is published. To write the checked versions into the configs: warden-mcp protect`);
+  return out;
+}
+
 function hintNotes(report: ScanReport): Array<[ScanReport['servers'][number], WardenFinding]> {
   return report.servers.flatMap(s => s.findings.filter(f => f.code === 'TOOL_HINT_CONTRADICTS_DESCRIPTION').map(f => [s, f] as [typeof s, WardenFinding]));
 }
@@ -388,6 +428,8 @@ export function toMarkdown(report: ScanReport, cwd: string): string {
     if (report.lock?.staleSkills?.length) { out.push(''); out.push(`Skills in the lock but not on disk: ${report.lock.staleSkills.map(id => mdCode(id, 80)).join(', ')}`); }
     if (report.lock?.skillsNotInLock) { out.push(''); out.push(`The lock has no skills section, so ${report.lock.skillsNotInLock} skill(s) were not compared. Run \`scan --lock … --update-lock\` to add them.`); }
   }
+  for (const [s, f] of releaseNotes(report)) out.push('', `⚠️ **Release** (advisory): ${mdCode(s.key, 60)}: ${mdCode(f.message, 400)}`);
+  for (const line of releaseSummary(report)) out.push('', line);
   const notes = hintNotes(report);
   if (notes.length) {
     out.push('');
@@ -424,5 +466,5 @@ function historDates(h: HistorSummary): string {
 /** Shown when the scan ran without --histor: what the log could answer, and that nothing was sent. */
 export function historHint(n: number): string {
   return `${n} of these servers ${n === 1 ? 'is' : 'are'} public (npm, PyPI or a public address). `
-    + 'Add --histor to ask the HISTOR log whether you were served the tools it records for everyone, or --histor-offline to compare with its signed daily file on this machine. Nothing was sent to it in this run.';
+    + 'Add --histor to ask the HISTOR log whether you were served the tools it records for everyone, or --histor-offline to compare with its signed daily file on this machine. Nothing about your servers was sent to it in this run.';
 }

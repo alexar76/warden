@@ -2,18 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.alexar76/warden",
   "title": "WARDEN by AIMarket \u2014 MCP tool firewall",
-  "description": "MCP security scanner: vets tool definitions, pins them in a lock file, flags changes. Stdio proxy.",
+  "description": "MCP security scanner: checks the package before a server starts, vets and pins its tools. Proxy.",
   "repository": {
     "url": "https://github.com/alexar76/warden",
     "source": "github"
   },
-  "version": "0.44.0",
+  "version": "0.45.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@aimarket/warden",
-      "version": "0.44.0",
+      "version": "0.45.0",
       "transport": {
         "type": "stdio"
       }

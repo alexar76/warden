@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src '%SCRIPT_HASH%'; connect-src https://registry.npmjs.org https://pypi.org https://histor.modelmarket.dev; base-uri 'none'; form-action 'none'"/>
+<title>%title% · WARDEN</title>
+<meta name="description" content="%description%"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="canonical" href="https://warden.modelmarket.dev/pin/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="%title%"/>
+<meta property="og:description" content="%description%"/>
+<meta property="og:url" content="https://warden.modelmarket.dev/pin/"/>
+<meta property="og:image" content="https://warden.modelmarket.dev/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071018'/%3E%3Cpath d='M16 5l9 4v8c0 6-4 8.6-9 10-5-1.4-9-4-9-10V9l9-4z' fill='none' stroke='%232bb8a8' stroke-width='2'/%3E%3C/svg%3E"/>
+%ALTERNATES%
+<style>
+  :root{--bg:#071018;--bg2:#0c1824;--panel:#0b151e;--panel2:#12202c;--line:#1b2c3a;--edge:#41596b;--ink:#e6f1f5;--dim:#a3b7c6;--teal:#2bb8a8;--teal2:#7dd3c7;--amber:#e0b35a;--red:#ee8175;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:linear-gradient(165deg,var(--bg),var(--bg2) 55%,var(--bg));background-attachment:fixed;color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal2)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+  header{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);letter-spacing:.14em;font-weight:600;color:var(--ink);text-decoration:none}
+  .brand svg{width:22px;height:22px}
+  .langs{margin-left:auto;display:flex;gap:4px}
+  button{font:inherit;cursor:pointer}
+  .langs button{font-family:var(--mono);font-size:.78rem;background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+  .langs button[aria-pressed="true"]{color:var(--bg);background:var(--teal2);border-color:var(--teal2)}
+  main{padding:44px 0 64px}
+  h1{font-size:clamp(1.7rem,4.6vw,2.6rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
+  h2{font-size:1.2rem;margin:0 0 12px}
+  .lede{color:var(--dim);font-size:1.06rem;max-width:68ch;margin:0 0 28px}
+  label.big{display:block;font-weight:600;margin-bottom:8px}
+  textarea,pre{width:100%;font-family:var(--mono);font-size:.86rem;line-height:1.55;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:14px 16px;margin:0}
+  textarea{min-height:230px;resize:vertical}
+  pre{overflow-x:auto;border-color:var(--line);white-space:pre}
+  mark{background:rgba(43,184,168,.2);color:var(--teal2);border-radius:3px}
+  .options{display:flex;flex-wrap:wrap;gap:12px 28px;margin:16px 0;align-items:center;font-size:.94rem}
+  .options label{display:flex;gap:8px;align-items:center}
+  input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:7px;padding:6px 9px}
+  input[type=number]{width:4.6em}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal)}
+  details{margin:0 0 18px;font-size:.94rem}
+  summary{cursor:pointer;color:var(--teal2)}
+  details input{width:100%;margin-top:8px}
+  .hint,.privacy,.listline{color:var(--dim);font-size:.88rem;max-width:74ch}
+  .hint{margin:6px 0 0}
+  .below{margin:-6px 0 16px}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .go{background:var(--teal2);color:#06221f;border:1px solid var(--teal2);border-radius:9px;padding:11px 24px;font-weight:650}
+  .go:disabled{opacity:.7;cursor:progress}
+  .second{background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:9px;padding:10px 16px}
+  :is(a,button,textarea,input,summary):focus-visible{outline:2px solid var(--teal2);outline-offset:2px}
+  .privacy{margin:18px 0 0}
+  #message{color:var(--amber);margin:18px 0 0;min-height:1.6em}
+  .block{margin-top:34px}
+  ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .row{padding:14px 0;border-bottom:1px solid var(--line)}
+  .rowhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .key{font-family:var(--mono);overflow-wrap:anywhere;min-width:0}
+  .row p{margin:.35em 0 0;color:var(--dim);font-size:.95rem;overflow-wrap:anywhere}
+  .pill{font-size:.8rem;font-weight:650;border:1px solid var(--edge);border-radius:20px;padding:2px 11px;color:var(--dim);white-space:nowrap}
+  .change .pill{color:var(--teal2);border-color:var(--teal)}
+  .stop .pill{color:var(--red);border-color:var(--red)}
+  .ask .pill{color:var(--amber);border-color:var(--amber)}
+  .outhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .outhead h2{margin:0}
+  footer{border-top:1px solid var(--line);color:var(--dim);font-size:.88rem;padding:22px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 4.5v8.8c0 6.6-4.4 9.4-10 11-5.6-1.6-10-4.4-10-11V8.5z" fill="none" stroke="#2bb8a8" stroke-width="2"/></svg>WARDEN</a>
+  <div class="langs" role="group" aria-label="Language">%LANG_BUTTONS%</div>
+</div></header>
+<main><div class="wrap">
+  <h1 data-t="title">%title%</h1>
+  <p class="lede" data-t="lede">%lede%</p>
+  <label class="big" for="config" data-t="label">%label%</label>
+  <textarea id="config" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="npx -y some-mcp-server"></textarea>
+  <div class="options">
+    <label><span data-t="wait">%wait%</span> <input id="days" type="number" min="1" max="90" value="3"/> <span data-t="days">%days%</span></label>
+    <label><input id="deps" type="checkbox" checked/> <span data-t="deps">%deps%</span></label>
+  </div>
+  <p class="hint below" data-t="depsHint">%depsHint%</p>
+  <details><summary data-t="skip">%skip%</summary><input id="skip" type="text" aria-describedby="skiphint" aria-label="Packages not to ask about" placeholder="@mycompany/*" spellcheck="false"/><p class="hint" id="skiphint" data-t="skipHint">%skipHint%</p></details>
+  <div class="actions"><button class="go" id="check" data-t="check">%check%</button><button class="second" id="example" data-t="example">%example%</button></div>
+  <p class="privacy" data-t="privacy">%privacy%</p>
+  <p id="message" role="status" aria-live="polite"></p>
+  <div id="result" hidden>
+    <section class="block"><h2 data-t="answer">%answer%</h2><ul id="rows"></ul><p class="listline" id="listline"></p><p id="nothing" data-t="nothing">%nothing%</p></section>
+    <section class="block" id="outbox"><div class="outhead"><h2 data-t="output">%output%</h2><button class="second" id="copy" data-t="copy">%copy%</button></div><pre id="output" tabindex="0"></pre><p class="hint" id="restart" data-t="restart">%restart%</p></section>
+  </div>
+  <section class="block" id="cli" hidden><h2 data-t="cliTitle">%cliTitle%</h2><pre>npx -y @aimarket/warden@%VERSION% protect</pre><p class="hint" data-t="cli">%cli%</p></section>
+</div></main>
+<footer><div class="wrap"><p data-t="footer">%footer%</p><p><a href="/" data-t="back">%back%</a></p></div></footer>
+<script>%SCRIPT%</script>
+</body>
+</html>

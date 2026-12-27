@@ -1,4 +1,5 @@
 /** Flow guard, PreToolUse: whether a call asks first, is denied or passes. */
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FlowDecision, FlowPolicy, FlowPresentation, FlowState } from './flow-guard-types.js';
@@ -95,7 +96,14 @@ function reservePublicRequest(paths: ReturnType<typeof flowPaths>, tool: string,
 }
 
 /** Mode of the policy used for this call and, when a rule fires, the reason for the adapter to report. */
-export interface FlowPreDetail { mode?: FlowPolicy['mode']; reason?: FlowReason; sensitive?: boolean; terminalDocument?: true }
+export interface FlowPreDetail {
+  mode?: FlowPolicy['mode'];
+  reason?: FlowReason;
+  sensitive?: boolean;
+  terminalDocument?: true;
+  recordPolicyRevision?: boolean;
+  policyRevision?: string;
+}
 
 export function flowPre(input: Record<string, unknown>, env: NodeJS.ProcessEnv = process.env, presentation: FlowPresentation = 'hook', detail?: FlowPreDetail, terminalDocument = false): FlowDecision | undefined {
   try { return checkCall(input, env, presentation, detail, terminalDocument); }
@@ -108,7 +116,11 @@ export function flowPre(input: Record<string, unknown>, env: NodeJS.ProcessEnv =
 
 function checkCall(input: Record<string, unknown>, env: NodeJS.ProcessEnv, presentation: FlowPresentation, detail: FlowPreDetail | undefined, terminalDocument: boolean): FlowDecision | undefined {
   const policy = loadPolicy(env);
-  if (detail) detail.mode = policy.mode;
+  if (detail) {
+    detail.mode = policy.mode;
+    // Order can matter for first-match rules. Hash the effective policy without sorting its keys.
+    if (detail.recordPolicyRevision) detail.policyRevision = createHash('sha256').update(JSON.stringify(policy)).digest('hex');
+  }
   if (policy.mode === 'off' && !terminalDocument) return undefined;
   const toolName = typeof input.tool_name === 'string' ? input.tool_name : '';
   const sessionId = typeof input.session_id === 'string' ? input.session_id : '';

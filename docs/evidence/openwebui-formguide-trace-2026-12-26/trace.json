@@ -1,0 +1,121 @@
+{
+  "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+  "events": [
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+      "at": "2026-12-26T16:18:42.988Z",
+      "stage": "requested",
+      "server": "formguide",
+      "tool": "get_frontier",
+      "endpointDigest": "f7c703bcf15fdbd8c6c0f63c87c9f110556ff7cc88f82d9ceb2874826f23070d"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+      "at": "2026-12-26T16:18:42.989Z",
+      "stage": "definition",
+      "definition": {
+        "profile": "mcp-tool-set-digest/1",
+        "toolSetDigest": "sha256-yHm6glfKR/gkONT2BLuv3flyIqnlJVEsPuxaCcQRuPY=",
+        "contract": {
+          "hex": "dbb60cff062595effba428602a3ef4ad0323369281b107eea452d754a2450cee"
+        },
+        "extras": null
+      },
+      "staticRuleset": {
+        "version": "26",
+        "digest": "sha256-OSniQThRrpBtfA81smk6/16fCG0eqQY0UK7nSgjFgpw="
+      }
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+      "at": "2026-12-26T16:18:42.991Z",
+      "stage": "decision",
+      "decision": "allow",
+      "mode": "ask",
+      "reason": "destructive_action",
+      "resolution": "approved",
+      "policyRevision": "485057c33300be9693b0f6a8079804ece89a45d8a9cd045fac3f0b1cf377a1db",
+      "approvalRequestId": "d5ff70be-6297-4a08-951f-a139d3623773"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+      "at": "2026-12-26T16:18:42.991Z",
+      "stage": "forwarding"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+      "at": "2026-12-26T16:18:42.992Z",
+      "stage": "upstream_response",
+      "outcome": "result"
+    },
+    {
+      "type": "warden-mcp-call-trace/1",
+      "callId": "06a23231-6d4a-45f8-a713-0f55212d5018",
+      "at": "2026-12-26T16:18:42.994Z",
+      "stage": "response_written",
+      "outcome": "result"
+    }
+  ],
+  "approvalRequest": {
+    "callId": "d5ff70be-6297-4a08-951f-a139d3623773",
+    "definitionMatch": "same",
+    "events": [
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "d5ff70be-6297-4a08-951f-a139d3623773",
+        "at": "2026-12-26T16:18:42.905Z",
+        "stage": "requested",
+        "server": "formguide",
+        "tool": "get_frontier",
+        "endpointDigest": "f7c703bcf15fdbd8c6c0f63c87c9f110556ff7cc88f82d9ceb2874826f23070d"
+      },
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "d5ff70be-6297-4a08-951f-a139d3623773",
+        "at": "2026-12-26T16:18:42.906Z",
+        "stage": "definition",
+        "definition": {
+          "profile": "mcp-tool-set-digest/1",
+          "toolSetDigest": "sha256-yHm6glfKR/gkONT2BLuv3flyIqnlJVEsPuxaCcQRuPY=",
+          "contract": {
+            "hex": "dbb60cff062595effba428602a3ef4ad0323369281b107eea452d754a2450cee"
+          },
+          "extras": null
+        },
+        "staticRuleset": {
+          "version": "26",
+          "digest": "sha256-OSniQThRrpBtfA81smk6/16fCG0eqQY0UK7nSgjFgpw="
+        }
+      },
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "d5ff70be-6297-4a08-951f-a139d3623773",
+        "at": "2026-12-26T16:18:42.910Z",
+        "stage": "decision",
+        "decision": "ask",
+        "mode": "ask",
+        "reason": "destructive_action",
+        "policyRevision": "485057c33300be9693b0f6a8079804ece89a45d8a9cd045fac3f0b1cf377a1db"
+      },
+      {
+        "type": "warden-mcp-call-trace/1",
+        "callId": "d5ff70be-6297-4a08-951f-a139d3623773",
+        "at": "2026-12-26T16:18:42.945Z",
+        "stage": "approval",
+        "outcome": "granted",
+        "source": "platform_adapter"
+      }
+    ]
+  },
+  "histor": {
+    "status": "contract_match",
+    "side": "after",
+    "changeId": 1049608,
+    "evidenceUrl": "https://histor.modelmarket.dev/api/v1/changes/1049608/evidence"
+  }
+}

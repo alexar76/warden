@@ -9,6 +9,8 @@ import { parseGatewayConfig } from '../src/gateway-config.js';
 import { parseSse } from '../src/gateway-mcp.js';
 import { operationsOf, upstreamUrl } from '../src/gateway-openapi.js';
 import { flowPaths, flowPre, flowPost, flowPrompt } from '../src/flow-guard.js';
+import { linkedApproval, publicTraceEvidence } from '../src/gateway-trace.js';
+import { contractDigest, TOOL_SET_DIGEST_SPEC, toolDigests } from '../src/tool-set-digest.js';
 
 const TOKEN = 'gateway-token-0123456789abcdef';
 const APPROVE = 'approve-token-0123456789abcdef';
@@ -19,7 +21,7 @@ interface FakeTool { name: string; description: string; inputSchema: Record<stri
 interface Fake { url: string; tools: FakeTool[]; sse: boolean; result: (name: string, args: any, headers: IncomingHttpHeaders) => any; calls: Array<{ name: string; args: any; headers: any }>; dropNext?: boolean; huge?: boolean; stringId?: boolean; extraResponse?: boolean;
   sessionFor?: (email: string) => string;
   /** Re-review probes: responses with `"method": null`, a batch, and an answer to `initialize` under another id. */
-  nullMethod?: boolean; wrongInitId?: boolean; reads: string[]; initResult?: any }
+  nullMethod?: boolean; wrongInitId?: boolean; wrongCallId?: boolean; reads: string[]; initResult?: any }
 
 async function listen(server: Server): Promise<string> {
   await new Promise<void>(r => server.listen(0, '127.0.0.1', () => r()));
@@ -49,7 +51,8 @@ async function fakeMcp(): Promise<Fake> {
         if (fake.dropNext) { fake.dropNext = false; req.socket.destroy(); return; }
         result = fake.huge ? { content: [{ type: 'text', text: 'x'.repeat(3_000_000) }] } : fake.result(msg.params.name, msg.params.arguments, req.headers);
       } else result = {};
-      const id = fake.wrongInitId && msg.method === 'initialize' ? 'someone-else' : fake.stringId && msg.method === 'tools/call' ? String(msg.id) : msg.id;
+      const wrongId = msg.method === 'initialize' && fake.wrongInitId || msg.method === 'tools/call' && fake.wrongCallId;
+      const id = wrongId ? 'someone-else' : fake.stringId && msg.method === 'tools/call' ? String(msg.id) : msg.id;
       const reply = JSON.stringify({ jsonrpc: '2.0', id, ...(fake.nullMethod ? { method: null } : {}), result });
       const email = req.headers['x-openwebui-user-email'];
       const headers: Record<string, string> = { 'mcp-session-id': fake.sessionFor?.(typeof email === 'string' ? email : '') ?? 'sess-1' };
@@ -100,15 +103,16 @@ async function start(g: Gateway): Promise<string> {
 
 const chat = (id: string, user = 'u1') => ({ 'x-openwebui-chat-id': id, 'x-openwebui-user-id': user });
 
-async function rpc(base: string, name: string, msg: any, headers: Record<string, string> = {}, token = TOKEN): Promise<{ status: number; body: any; type: string }> {
+async function rpc(base: string, name: string, msg: any, headers: Record<string, string> = {}, token = TOKEN): Promise<{ status: number; body: any; type: string; callId: string | null }> {
   const r = await fetch(`${base}/mcp/${name}`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-session-id': 'sess-1', ...headers }, body: JSON.stringify(msg) });
   const type = r.headers.get('content-type') ?? '';
+  const callId = r.headers.get('x-warden-call-id');
   const text = await r.text();
   if (type.includes('text/event-stream')) {
     const events = parseSse(text).map(e => JSON.parse(e.data));
-    return { status: r.status, body: events.find(e => e.id === msg.id) ?? events, type };
+    return { status: r.status, body: events.find(e => e.id === msg.id) ?? events, type, callId };
   }
-  return { status: r.status, body: text ? JSON.parse(text) : undefined, type };
+  return { status: r.status, body: text ? JSON.parse(text) : undefined, type, callId };
 }
 
 async function v1(base: string, path: string, body: any, token = TOKEN): Promise<{ status: number; body: any }> {
@@ -268,12 +272,15 @@ describe('gateway: MCP over HTTP', () => {
     const base = await start(warn.g);
     const r = await rpc(base, 'web', call(2, 'search_web', { q: 'x' }), chat('c1'));
     expect(r.body.result.content[0].text).toMatch(/\[WARDEN\]/);
-    const block = setup([{ name: 'web', type: 'mcp-http', url: fake.url }], { results: 'block' });
+    const block = setup([{ name: 'web', type: 'mcp-http', url: fake.url }], { results: 'block', traceMcpCalls: true });
     const base2 = await start(block.g);
     const withheld = await rpc(base2, 'web', call(2, 'search_web', { q: 'x' }), chat('c1'));
     expect(withheld.body.result.isError).toBe(true);
     expect(text(withheld)).toMatch(/withheld by WARDEN/);
     expect(text(withheld)).not.toContain('evil.example');
+    const withheldTrace = block.g.decider.callTraces.read(withheld.callId!);
+    expect(withheldTrace.at(-1)).toMatchObject({ stage: 'withheld', reason: 'result_screen' });
+    expect(withheldTrace.some(event => event.stage === 'response_written')).toBe(false);
   });
 
   it('passes progress notifications of a streamed answer and screens the response', async () => {
@@ -302,6 +309,103 @@ describe('gateway: MCP over HTTP', () => {
     expect(huge.status).toBeGreaterThanOrEqual(400);
     const tooBig = await fetch(`${base}/mcp/web`, { method: 'POST', headers: { authorization: `Bearer ${TOKEN}` }, body: 'x'.repeat(2_000_000) });
     expect(tooBig.status).toBe(413);
+  });
+});
+
+describe('gateway: MCP call traces', () => {
+  it('joins a confirmation to the exact retry and records the streamed response without call data', async () => {
+    const fake = await fakeMcp();
+    fake.result = () => ({ content: [{ type: 'text', text: 'private-test-response' }] });
+    const { g } = setup([{ name: 'chat', type: 'mcp-http', url: fake.url }], { traceMcpCalls: true });
+    const base = await start(g);
+    const headers = chat('private-test-chat', 'private-test-user');
+    const participant = { chat_id: 'private-test-chat', user_id: 'private-test-user' };
+    await rpc(base, 'chat', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, headers);
+    await v1(base, 'source', { ...participant, kind: 'web_search', text: 'Weather report for today.' });
+    const args = { channel: '#private-test-channel', body: 'private-test-body' };
+    const ask = await rpc(base, 'chat', call(2, 'send_message', args), headers);
+    const code = /подтверждаю ([A-Z0-9]{4})/.exec(text(ask))![1]!;
+    expect(ask.callId).toBeTruthy();
+    expect(g.decider.callTraces.read(ask.callId!).at(-1)).toMatchObject({ stage: 'decision', decision: 'ask' });
+    expect(fake.calls).toHaveLength(0);
+    expect((await v1(base, 'approve', { ...participant, code, approved: true, peek: true }, APPROVE)).body.ok).toBe(true);
+    expect(g.decider.callTraces.read(ask.callId!).at(-1)).toMatchObject({ stage: 'decision', decision: 'ask' });
+    expect((await v1(base, 'approve', { ...participant, code, approved: true }, APPROVE)).body.ok).toBe(true);
+
+    fake.sse = true;
+    const reviewed = await rpc(base, 'chat', call(3, 'send_message', args), headers);
+    expect(reviewed.callId).not.toBe(ask.callId);
+    expect(text(reviewed)).toContain('private-test-response');
+    expect(fake.calls).toHaveLength(1);
+    const events = g.decider.callTraces.read(reviewed.callId!);
+    const approval = linkedApproval(events, g.decider.callTraces);
+    expect(events.map(e => e.stage)).toEqual(['requested', 'definition', 'decision', 'forwarding', 'upstream_response', 'response_written']);
+    const { contract, extras } = toolDigests(fake.tools[1]!);
+    expect(events[1]).toMatchObject({ stage: 'definition', definition: { profile: TOOL_SET_DIGEST_SPEC, toolSetDigest: contractDigest(fake.tools), contract, extras } });
+    expect(events[2]).toMatchObject({ stage: 'decision', resolution: 'approved', approvalRequestId: ask.callId, policyRevision: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(approval).toMatchObject({ callId: ask.callId, definitionMatch: 'same' });
+    expect(approval?.events?.at(-1)).toMatchObject({ stage: 'approval', outcome: 'granted', source: 'platform_adapter' });
+    expect(JSON.stringify({ events, approval })).not.toMatch(/private-test-|Weather report|Sends a chat message|подтверждаю/);
+    expect(JSON.stringify({ events, approval })).not.toContain(code);
+  });
+
+  it('retains an unknown outcome when the upstream disconnects after seeing the request', async () => {
+    const fake = await fakeMcp();
+    const { g } = setup([{ name: 'chat', type: 'mcp-http', url: fake.url }], { traceMcpCalls: true }, { mode: 'audit' });
+    const base = await start(g);
+    await rpc(base, 'chat', { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    fake.dropNext = true;
+    const called = await rpc(base, 'chat', call(2, 'search_web', { q: 'sample' }));
+    expect(called.status).toBe(502);
+    expect(fake.calls).toHaveLength(1);
+    const events = g.decider.callTraces.read(called.callId!);
+    expect(events.at(-1)).toMatchObject({ stage: 'outcome_unknown', reason: 'no_upstream_response' });
+    expect(events.some(e => e.stage === 'response_written')).toBe(false);
+    fake.wrongCallId = true;
+    const unrelated = await rpc(base, 'chat', call(3, 'search_web', { q: 'sample' }));
+    expect(unrelated.body.result.isError).toBe(true);
+    expect(g.decider.callTraces.read(unrelated.callId!).at(-1)).toMatchObject({ stage: 'outcome_unknown', reason: 'unreadable_response' });
+  });
+
+  it('matches a public evidence reference locally, sending only the public change ID', async () => {
+    const { g } = setup([]);
+    const endpoint = 'https://formguide.example/mcp';
+    const tools = [{ name: 'lookup', description: 'Looks up a public item.', inputSchema: { type: 'object' } }];
+    const { contract, extras } = toolDigests(tools[0]);
+    const toolSetDigest = contractDigest(tools);
+    const trace = g.decider.callTraces.begin('guide', 'lookup', endpoint);
+    trace.record({ stage: 'definition', definition: { profile: TOOL_SET_DIGEST_SPEC, contract, extras, toolSetDigest }, staticRuleset: { version: 'test', digest: 'test' } });
+    const evidence = {
+      type: 'histor.change-evidence/v1', digestProfile: TOOL_SET_DIGEST_SPEC, changeId: 42, target: { endpoint },
+      before: { toolSetDigest: contractDigest([]) }, after: { toolSetDigest },
+    };
+    const url = 'https://histor.modelmarket.dev/api/v1/changes/42/evidence';
+    const fetchImpl: typeof fetch = async (input, init) => {
+      expect(String(input)).toBe(url);
+      expect(init?.body).toBeUndefined();
+      return Response.json(evidence);
+    };
+    const events = g.decider.callTraces.read(trace.id);
+    expect(await publicTraceEvidence(events, '42', fetchImpl)).toEqual({ status: 'contract_match', side: 'after', changeId: 42, evidenceUrl: url });
+    evidence.target.endpoint = 'https://another.example/mcp';
+    expect(await publicTraceEvidence(events, '42', fetchImpl)).toEqual({ status: 'different' });
+  });
+
+  it('distinguishes an approval request definition from a later definition with different annotations', async () => {
+    const { g } = setup([]);
+    const { callTraces } = g.decider;
+    const tool = { name: 'lookup', description: 'Looks up a public item.', inputSchema: { type: 'object' } };
+    const recorded = (readOnlyHint: boolean) => {
+      const { contract, extras } = toolDigests({ ...tool, annotations: { readOnlyHint } });
+      return { stage: 'definition' as const, definition: { profile: TOOL_SET_DIGEST_SPEC, contract, extras }, staticRuleset: { version: 'test', digest: 'test' } };
+    };
+    const request = callTraces.begin('guide', tool.name, 'https://formguide.example/mcp');
+    request.record(recorded(true));
+    request.record({ stage: 'approval', outcome: 'granted', source: 'platform_adapter' });
+    const retry = callTraces.begin('guide', tool.name, 'https://formguide.example/mcp');
+    retry.record(recorded(false));
+    retry.record({ stage: 'decision', decision: 'allow', mode: 'ask', resolution: 'approved', approvalRequestId: request.id });
+    expect(linkedApproval(callTraces.read(retry.id), callTraces)).toMatchObject({ callId: request.id, definitionMatch: 'different' });
   });
 });
 

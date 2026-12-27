@@ -1,0 +1,64 @@
+[notice] To update, run: pip install --upgrade pip
+node v22.23.3 uv 0.14.0 (x86_64-unknown-linux-gnu)
+== protect --apply
+.mcp.json
+  changed  fetch
+           - mcp-server-fetch
+           + --exclude-newer=2026-12-23T19:02:57Z
+           + mcp-server-fetch@2026.12.18
+           mcp-server-fetch 2026.12.25 is 19 hours old, under the limit of 3 days until 2026-12-28; 2026.12.18 is 8 days old.
+           Its dependencies stay as they were on 2026-12-23.
+  changed  time
+           + --exclude-newer=2026-12-23T19:02:57Z
+           + mcp-server-time==2026.12.18
+           mcp-server-time 2026.12.25 is 19 hours old, under the limit of 3 days until 2026-12-28; 2026.12.18 is 8 days old.
+           Its dependencies stay as they were on 2026-12-23.
+
+Today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); the one of 2026-12-26 was used.
+2 launch lines changed. Restart the clients to use them. To go back: warden-mcp protect --undo
+exit 0
+  "fetch": { "command": "uvx", "args": ["--exclude-newer=2026-12-23T19:02:57Z", "mcp-server-fetch@2026.12.18"] },
+  "time": { "command": "uvx", "args": ["--exclude-newer=2026-12-23T19:02:57Z", "--from", "mcp-server-time==2026.12.18", "mcp-server-time", "--local-timezone", "UTC"] }
+== fresh install 1: uvx --exclude-newer=2026-12-23T19:02:57Z mcp-server-fetch@2026.12.18
+TOOLS 1 fetch (12.6 s)
+b575a5d61e6cbad9
+46
+== fresh install 2: uvx --exclude-newer=2026-12-23T19:02:57Z mcp-server-fetch@2026.12.18
+TOOLS 1 fetch (11.0 s)
+b575a5d61e6cbad9
+46
+== fresh install 1: uvx --exclude-newer=2026-12-23T19:02:57Z --from mcp-server-time==2026.12.18 mcp-server-time --local-timezone UTC
+TOOLS 3 get_current_time, convert_time, get_time_ago (6.8 s)
+2a9b6c76731938f9
+31
+== fresh install 2: uvx --exclude-newer=2026-12-23T19:02:57Z --from mcp-server-time==2026.12.18 mcp-server-time --local-timezone UTC
+TOOLS 3 get_current_time, convert_time, get_time_ago (8.0 s)
+2a9b6c76731938f9
+31
+== wrap of the unpinned line
+TOOLS 1 fetch (11.6 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW fetch decidedBy=- score=1.00 RELEASE_HELD_BACK
+   warden: PyPI package mcp-server-fetch: the newest release 2026.12.25 was published 19 hours ago (WARDEN waits 3 days); started 2026.12.18 instead.
+   warden: starting mcp-server-fetch==2026.12.18, dependencies as of 2026-12-23 19:03 UTC
+   warden: [child fetch] Downloading
+   warden: [child fetch]  pydantic-core (2.2MiB)
+   warden: [child fetch] Downloading
+   warden: [child fetch]  lxml (5.0MiB)
+   warden: [child fetch] Downloading cryptography (4.7MiB)
+   warden: [child fetch]  
+   warden: [child fetch] Downloaded pydantic-core
+   warden: [child fetch]  Downloaded
+   warden: [child fetch]  cryptography
+   warden: [child fetch]  Downloaded
+   warden: [child fetch]  lxml
+   warden: [child fetch] Installed 46 packages 
+   warden: [child fetch] in 366ms
+   warden: ALLOW fetch decidedBy=- score=0.90 TOOL_DEF_UNPINNED
+== wrap again, registries unreachable
+TOOLS 1 fetch (4.2 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW fetch decidedBy=- score=1.00 RELEASE_REMEMBERED
+   warden: PyPI package mcp-server-fetch: pypi.org did not answer (fetch failed); started 2026.12.18, the release of the last start.
+   warden: starting mcp-server-fetch==2026.12.18, dependencies as of 2026-12-23 19:03 UTC
+   warden: ALLOW fetch decidedBy=- score=1.00 

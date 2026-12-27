@@ -16,8 +16,10 @@ static-scan  →  threat-feed  →  origin  →  pinning
                   load)
 ```
 
-El orden va de lo más barato y local primero. Nada en la cadena hace una petición de red: la única
-descarga que WARDEN llega a hacer es `ThreatFeed.load(url)`, que llamas tú, antes de examinar nada.
+El orden va de lo más barato y local primero. Nada en la cadena hace una petición de red.
+Quien usa la biblioteca llama a `ThreatFeed.load(url)` por su cuenta, antes de examinar nada. `scan`, `wrap` y `protect` miran además
+qué versión recibiría una línea de arranque y la lista de paquetes maliciosos de hoy, junto a la cadena y antes de iniciar nada; de
+ahí vienen los códigos `RELEASE_*` y `PACKAGE_NOT_FOUND`: [comprobar el paquete antes de que arranque el servidor](protect.es.md).
 
 ## Cómo se ensambla un veredicto
 
@@ -270,7 +272,7 @@ Compara el paquete con el que se inicia un servidor stdio (`npx`, `bunx`, `npm e
 |---|---|
 | OpenSSF malicious-packages (registros OSV `MAL-`) | `KNOWN_MALICIOUS_PACKAGE`, `critical`, `fatal`: todas las versiones están en la lista, o la versión que fija la línea de arranque, o la línea no fija ninguna y están todas las versiones a partir de una (el registro entrega la última). |
 | OpenSSF, solo algunas versiones, y la línea no fija ninguna | `KNOWN_MALICIOUS_VERSIONS`, `high`, advisory: fije una versión que no esté en la lista. También cuando la versión fijada no se pudo comparar con un rango de la lista. |
-| OpenSourceMalware.com, a través de la base de avisos de Vulnetix, para paquetes que OpenSSF no lista | `REPORTED_MALICIOUS_PACKAGE`, `medium`, advisory. Esos reportes no están confirmados: el 2026-11-17 el registro seguía sirviendo 27 de 40 paquetes npm y 11 de 20 PyPI de una muestra de los que solo aparecen allí. |
+| OpenSourceMalware.com, a través de la base de avisos de Vulnesis (Vulnetix hasta noviembre de 2026), para paquetes que OpenSSF no lista | `REPORTED_MALICIOUS_PACKAGE`, `medium`, advisory. Esos reportes no están confirmados: el 2026-11-17 el registro seguía sirviendo 27 de 40 paquetes npm y 11 de 20 PyPI de una muestra de los que solo aparecen allí. |
 
 Versiones: se compara una versión fijada exacta (`pkg@1.2.3`, `pkg==1.2`, o `pkg@1.2` con uv); etiquetas y rangos (`@latest`, `^1.2`, `>=1`) cuentan como no fijados. Las versiones npm se comparan como semver y las de PyPI por número de release; dos versiones PyPI que solo difieren en un sufijo pre, post o dev no se comparan (`uncertain`).
 
@@ -278,7 +280,7 @@ Algunos registros nombran las versiones encontradas y además llevan un rango ab
 
 Sobre los 14.933 paquetes de servidores MCP de npm y PyPI que HISTOR conocía el 2026-10-16, en las versiones que observó, la lista bloquea 3 (`@2oolkit/hyperliquid-cli` 0.2.7, `vulndify-mcp-server` 0.3.0, `agentic-awesome-skills` 19.7.0) e informa de otros 3. Sin versión fijada no se bloquea ninguno; 22 reciben `KNOWN_MALICIOUS_VERSIONS`, entre ellos `@postman/postman-mcp-server`, `@antv/mcp-server-chart` y `@mastra/mcp-docs-server`, que en su día publicaron versiones comprometidas. Método y recuentos: [evidence/malware-list-2026-11-17](evidence/malware-list-2026-11-17/README.md).
 
-La lista es `lists/malware-list.tsv`. La compilación la empaqueta en `dist/malware-list.tsv.gz`, y su SHA-256 está fijado en `src/malware-list-pin.ts`, de modo que el digest de compilación que firma MOMUS también la cubre. No se descarga nada durante la verificación. Una lista que falta o no coincide con su digest no se usa, y `warden scan` muestra `malware list OFF` en la cabecera. `scripts/update-malware-list.mjs --fetch DIR` reconstruye ambos archivos desde los dos repositorios; cada versión publicada lleva la lista del día de su compilación. En 0.29.0: 224.098 paquetes npm y 12.034 PyPI de OpenSSF (commit f8c4d3d, 2026-11-17), y 1.234 npm y 228 PyPI que solo lista OpenSourceMalware.com (commit de Vulnetix c337489).
+La lista es `lists/malware-list.tsv`. La compilación la empaqueta en `dist/malware-list.tsv.gz`, y su SHA-256 está fijado en `src/malware-list-pin.ts`, de modo que el digest de compilación que firma MOMUS también la cubre. La puerta no descarga nada. `scan`, `wrap` y `protect` le dan [la lista firmada de hoy](protect.es.md#la-lista-de-paquetes-maliciosos-de-hoy) cuando han podido leerla. Una lista que falta o no coincide con su digest no se usa, y `warden scan` muestra `malware list OFF` en la cabecera. `scripts/update-malware-list.mjs --fetch DIR` reconstruye ambos archivos desde los dos repositorios; cada versión publicada lleva la lista del día de su compilación. En 0.45.0: 226.079 paquetes npm y 12.283 PyPI de OpenSSF (commit 2a44cb0, 2026-12-26), y 1.153 npm y 227 PyPI que solo lista OpenSourceMalware.com (commit de Vulnesis 890e5a4).
 
 Un host que no quiera esta puerta pasa `malwareList: null` a `Warden.create`.
 

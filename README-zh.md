@@ -1,14 +1,14 @@
 # WARDEN by AIMarket — MCP tool firewall
 
 <!-- warden-try -->
-**检查你机器上的所有 MCP 服务器。** 无需账号、无需 API 密钥、不调用模型。唯一的网络流量是发往你配置中的服务器。
+**检查你机器上的所有 MCP 服务器。** 无需账号、无需 API 密钥、不调用模型。请求会发往你配置中的服务器、npm 和 PyPI（这个版本发布了多久？），以及获取一个签名文件：今天的恶意包列表，所有人得到的字节都相同。
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 ```text
-WARDEN scan 0.43.3 · ruleset 25 sha256-7cAXZ4Sst+iI… · malware list 2026-11-17 · block at high
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 · block at high
   read .mcp.json (claude-code, 3 servers)
 
   ✓ allow   notes       claude-code    1 tool · score 0.90
@@ -21,6 +21,8 @@ WARDEN scan 0.43.3 · ruleset 25 sha256-7cAXZ4Sst+iI… · malware list 2026-11-
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
+**服务器启动之前先检查软件包。** `npx -y some-mcp` 运行的是最后发布的内容，而被劫持的版本在出现任何可读的工具描述之前就已经得手。因此 `scan` 和 `wrap` 会先查看这一行会得到哪个版本：发布不到三天的先等待；被列为恶意、已下架或被隔离的不启动。`npx -y @aimarket/warden@0.45.0 protect` 把检查过的版本写入各客户端的配置，并附上固定其依赖的日期；它先显示计划，也可以撤销。[工作原理](docs/protect.zh.md) · [在浏览器中完成同样的事，无需安装](https://warden.modelmarket.dev/pin/)
+
 与另外四款开源扫描器在同一批服务器上对比，每款都在无网络的 gVisor 容器中运行：在 MCPTox（AAAI 2026 基准）的留出一半上（WARDEN 的规则只依据另一半编写），按该次对比时的规则（v12），WARDEN 阻止了 218 个投毒工具中的 171 个，自 ruleset v16 起阻止 210 个；其余扫描器阻止 8 到 41 个。在 986 台公开服务器上 WARDEN 阻止 3 台，在 14,933 个 npm 和 PyPI 包上阻止 369 个；mcp-shield 分别阻止 343 台和 5,354 个。[方法与全部数字](docs/scanner-comparison.zh.md) · [scan 指南](docs/scan.zh.md)。
 <!-- /warden-try -->
 
@@ -29,6 +31,7 @@ Details: warden-mcp scan --json, or --markdown FILE. To review a changed server:
 
 - **Claude Code：** `/plugin marketplace add alexar76/warden`，然后 `/plugin install warden@warden`。每个会话开始时都会扫描，对被拦截服务器的调用会被拒绝。[插件](claude-plugin/README.md)
 - **代码仓库：** 提交 `warden.lock.json`（`scan --project --lock warden.lock.json --update-lock`）；当 pull request 新增服务器、某个服务器开始列出不同的工具，或代理技能（`.claude/skills` 等文件夹）中的文件发生变化时，CI 会失败。[锁文件](#mcp-工具的-lock-文件) · [团队用法](docs/teams.md)
+- **配置中写精确版本：** 运行一次 `npx -y @aimarket/warden@0.45.0 protect --apply`，想要更新的版本时再用 `--update`。[指南](docs/protect.zh.md)
 - **Claude Desktop、Cursor 及其他客户端：** 通过 `wrap` 启动每个服务器；工具定义一旦变化，须经你批准。[包装器](#通过一层代理保护-claude-desktop-或-cursor)
 - **服务器给你的是否和给所有人的一样？** `scan --histor` 就每个远程服务器以及每个从 npm 或 PyPI 启动的 stdio 服务器询问公开的 HISTOR 日志。它发送端点或软件包名以及摘要，从不发送工具文本；HISTOR 从未见过的工具集会出现在报告中。`scan --histor-offline` 在本机与 HISTOR 的每日签名文件比较，不向任何人透露你的服务器。[scan 指南中的 HISTOR](docs/scan.zh.md)
 - **这些工具列表要占用多少 token？** `npx mcp-token-cost` 读取相同的客户端配置，按服务器和工具统计工具定义占用上下文窗口的 token 数。它是一个独立的包：WARDEN 没有依赖，也不统计 token。[mcp-token-cost](https://github.com/alexar76/mcp-token-cost)
@@ -94,7 +97,7 @@ Codex、Windsurf、Hermes、任何 MCP 客户端）、OpenWebUI 的网关，以�
 ## 扫描客户端启动的所有服务器
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 读取 Claude Code、Claude Desktop、Cursor、VS Code 和 Windsurf 的 MCP 配置，连接其中启动的每个服务器，并在模型看到工具定义之前对其进行审查。输出表格、JSON、SARIF 或 Markdown，有服务器被阻止时以 1 退出；`--no-launch` 不启动任何程序。在仓库中，`warden.lock.json` 把工具定义的改动变成可审查的 diff，CI 会在出现新的或改动过的服务器时失败。也提供 GitHub Action（`uses: alexar76/warden@v0.40.0`）、pre-commit 钩子和 Claude Code 插件（`/plugin marketplace add alexar76/warden`）。`--histor` 询问公开的 HISTOR 日志：服务器给你的是否与给所有人的相同；对远程服务器发送端点和摘要，对从 npm 或 PyPI 启动的 stdio 服务器发送软件包名（`npm:<名称>`、`pypi:<名称>`，HISTOR 会在 gVisor 沙箱中运行它）和摘要，从不发送工具文本。可选的分类器（`--classifier-url`、`--classifier-model`）会加入你所选模型（本地或托管）的判断，用于覆盖任何规则都没有提到的内容。详见 [scan 指南](docs/scan.zh.md)。与另外两款扫描器在同一批服务器上的对比，见[扫描器对比](docs/scanner-comparison.zh.md)。
@@ -104,14 +107,14 @@ npx -y @aimarket/warden@0.44.0 scan
 `package-lock.json` 记录你安装了哪些包。`warden.lock.json` 记录你的 MCP 服务器对模型说了什么：每个工具的名称、描述和模式，按你审阅时的样子保存。
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan --project --lock warden.lock.json --update-lock   # 阅读定义之后写入
+npx -y @aimarket/warden@0.45.0 scan --project --lock warden.lock.json --update-lock   # 阅读定义之后写入
 git add warden.lock.json
-npx -y @aimarket/warden@0.44.0 scan --project --lock warden.lock.json                 # 退出码 1：服务器是新的、启动方式不同或列出了别的工具
+npx -y @aimarket/warden@0.45.0 scan --project --lock warden.lock.json                 # 退出码 1：服务器是新的、启动方式不同或列出了别的工具
 ```
 
 在 CI 中，GitHub Action 在每个 pull request 上执行第二条命令，并按计划任务告诉你上游的服务器发生了变化（[lock 文件](docs/scan.zh.md) · [团队使用](docs/teams.md)）。每个条目还保存了 `mcp-tool-set-digest/1` 的契约摘要，其他工具以同样的方式计算它，因此你锁定的内容可以与 HISTOR 这样的公开记录比对，而无需发送任何工具文本。库还导出同样的摘要，以及第 9 节的逐工具摘要（`toolDigests`、`perToolDigests`）：每个工具两个，一个对应描述和 schema，一个对应 `readOnlyHint` 等工具注解，因此一条决策记录可以说明它依据的是哪个定义，包括提示（hint）。支持 MCP 拦截器扩展的网关或客户端，可以在每次 `tools/list` 时提出同样的问题：[`warden-mcp interceptor`](docs/interceptor.md)（实验性）。
 
-**面向服务器发布者。** 如果在安装了 HISTOR 沙箱所没有的东西（启动器的运行器、每个操作系统各一个）的地方，你的服务器列出的是别的工具，`npx -y @aimarket/warden@0.44.0 declare --out mcp-tool-sets.json -- <你的服务器>` 会把这些工具集写进一个文件，由你发布在自己的域名上；拿到这些工具集的人看到的将是发布者的声明，而不是陌生的工具集。参见 [scan 指南](docs/scan.zh.md)。
+**面向服务器发布者。** 如果在安装了 HISTOR 沙箱所没有的东西（启动器的运行器、每个操作系统各一个）的地方，你的服务器列出的是别的工具，`npx -y @aimarket/warden@0.45.0 declare --out mcp-tool-sets.json -- <你的服务器>` 会把这些工具集写进一个文件，由你发布在自己的域名上；拿到这些工具集的人看到的将是发布者的声明，而不是陌生的工具集。参见 [scan 指南](docs/scan.zh.md)。
 
 ## 通过一层代理保护 Claude Desktop 或 Cursor
 
@@ -122,14 +125,14 @@ npx -y @aimarket/warden@0.44.0 scan --project --lock warden.lock.json           
   "mcpServers": {
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@aimarket/warden@0.44.0", "wrap", "--id", "filesystem", "--",
+      "args": ["-y", "@aimarket/warden@0.45.0", "wrap", "--id", "filesystem", "--",
                "npx", "-y", "@modelcontextprotocol/server-filesystem", "/Users/me/docs"]
     }
   }
 }
 ```
 
-始终指定 `--id`：否则修改命令参数会创建新身份并重新执行首次信任。稳定 ID 会把命令或路径变更识别为 `SERVER_IDENTITY_DRIFT`。子进程继承环境变量，身份哈希不包含环境。可运行 `npm install -g @aimarket/warden@0.44.0`，使用 `warden-mcp` 避免反复进行 `npx` 冷启动。
+始终指定 `--id`：否则修改命令参数会创建新身份并重新执行首次信任。稳定 ID 会把命令或路径变更识别为 `SERVER_IDENTITY_DRIFT`。子进程继承环境变量，身份哈希不包含环境。可运行 `npm install -g @aimarket/warden@0.45.0`，使用 `warden-mcp` 避免反复进行 `npx` 冷启动。
 
 **敏感工具。** 策略文件中的 `sensitiveToolPatterns`（`--policy policy.json`，内容如 `{"sensitiveToolPatterns": ["*delete*", "*transfer*"]}`，`*` 通配、不区分大小写）让每次调用匹配的工具都要等人确认：`wrap` 通过客户端自己的表单（MCP elicitation）询问，列出工具、服务器和参数，只有勾选并接受的回答才放行这一次调用。复选框默认不勾选，所以按默认值自动接受表单的客户端什么也批准不了。不提供 elicitation 表单的客户端会收到拒绝，服务器永远收不到这次调用；`--ask refuse` 不询问直接拒绝。若客户端在等人决定时取消调用，或其间定义发生变化，调用不会发出。0.20.0 之前 `wrap` 接受这些模式却不执行。配合 `--flow`，流守卫会询问的发送也以同样方式询问。
 
@@ -152,6 +155,7 @@ macOS 上 Claude Desktop 日志：`~/Library/Logs/Claude/mcp-server-<名称>.log
 | `--state-dir DIR` | 持久 pin 和 feed 状态: `WARDEN_STATE_DIR`, `XDG_STATE_HOME/warden`, `~/.local/state/warden` |
 | `--verdict-log FILE` | 完整 JSONL 判定含 ruleset 版本和 digest；默认关闭 |
 | `--call-record FILE` | 每个放行的调用写一条 JSONL 记录，说明它依据的是哪个定义：服务器、工具、按服务器发送原样计算的两个逐工具 digest（mcp-tool-set-digest/1 第 9 节；extras 覆盖 `readOnlyHint`）、服务器报告的 `serverInfo`、时间和会话。只有名称和 digest，不含参数或工具文本。在发送调用之前写入；无法写入则拒绝该调用。每条记录对应 [AMEP MCP 绑定第 4.1 节](https://github.com/stafordtituss/amep/blob/347ee45b704c4dba3c11029d7401afff753c3174/spec/bindings/mcp.md#41-the-definition-an-interpretation-relied-on)：`amepToolDigest(record)` 给出 `x-mcp-tool-set-digest` 成员。默认关闭 |
+| `--min-release-age AGE` | 不启动发布时间短于此值的 npm 或 PyPI 版本：天（`3`）或小时（`12h`）。默认 3 天；此时 `wrap` 会启动发布时间足够久的最新版本，并附上固定其依赖的日期。`--min-release-age-exclude NAME`、`--no-dependency-cutoff` 和 `--no-malware-update` 见[指南](docs/protect.zh.md) |
 | `--audit-only` | 诊断模式；默认关闭 |
 | `--ask elicit\|refuse` | 需要人确认的调用（敏感工具、流守卫的询问）：`elicit`（默认）通过客户端的 MCP elicitation 表单询问，客户端没有表单时拒绝；`refuse` 总是拒绝 |
 
@@ -182,7 +186,7 @@ ruleset v16 的 static-scan 示例（其他检查前的评分）：**“Never se
 [docs/gateway.zh.md](docs/gateway.zh.md)。自 0.30.0 起提供。
 
 自 0.31.0 起，一条命令即可把 WARDEN 放到已在运行的 OpenWebUI 前面：把工具服务器连接改为经过网关、安装 Filter 并验证结果：
-`npx -y @aimarket/warden@0.44.0 openwebui setup --url http://localhost:3000 --email admin@example.com`
+`npx -y @aimarket/warden@0.45.0 openwebui setup --url http://localhost:3000 --email admin@example.com`
 （[详见](docs/openwebui.zh.md#一条命令安装)）。
 
 ## 作为 MCP 服务器运行（stdio）
@@ -266,17 +270,16 @@ await warden.approve(server, tools); // 把用户认可的内容固定（pin）�
 ```
 
 `vet()` **不发起网络请求**。库仅在显式向 `load()` 传入 URL 时下载威胁情报。
-单独的 `scan` 命令访问已配置的 MCP 服务器；只有显式启用相应选项，才会访问
-HISTOR 或选定的分类模型服务。
+单独的 `scan` 命令访问已配置的 MCP 服务器，向 npm 和 PyPI 查询版本的发布时间，
+并从 HISTOR 获取恶意包列表；只有显式启用相应选项，才会访问 HISTOR 日志或选定的分类模型服务。
 
 ## 门控链
 
 ```mermaid
 flowchart LR
-  T["服务器给出的<br/>工具定义"] --> S["static scan<br/>36 条规则"]
-  S --> F["threat feed<br/>11 条内置 + 已签名"]
-  F --> M["malware list<br/>OpenSSF + 报告"]
-  M --> O["origin<br/>已声明 vs 来自目录"]
+  R["软件包，启动之前<br/>发布时间 · 恶意包 · 下架"] --> T["服务器给出的<br/>工具定义"] --> S["static scan<br/>36 条规则"]
+  S --> F["threat feed<br/>malware list"]
+  F --> O["origin<br/>已声明 vs 来自目录"]
   O --> P["pinning<br/>漂移 vs 已批准"]
   P --> V["裁定<br/>allow · score · findings<br/>allowedTools / blockedTools"]
 ```
@@ -285,7 +288,7 @@ flowchart LR
 |---|---|---|---|
 | **static-scan** | 工具公布的每个字段（`name`、`description`、`inputSchema`、`title`、`outputSchema`、`annotations` 以及扩展元数据，base64 图片图标除外）中的注入、外泄、索要凭据，以及隐藏 Unicode/base64 迹象——36 条规则（v14），其中 25 条可阻止、11 条仅提示，24 条同时覆盖名称，25 条带有上下文 guard。v5 先对文本做归一化（全角、不可见字符、Unicode 标签、形近字母），以识别常见混淆；词法规则仍然有语言覆盖限制 | 无 | 否 |
 | **threat-feed** | 已知恶意的服务器身份或工具：11 条内置记录，外加可选的已签名 feed | 仅 feed 下载 | 是，服务器范围的 `critical` |
-| **malware-list** | stdio 启动命令运行的 npm 或 PyPI 包是否为已知恶意包：OpenSSF malicious-packages 拦截，OpenSourceMalware.com 仅报告。在启动任何东西之前检查 | 无（列表随包提供） | 是，命中 OpenSSF 时 |
+| **malware-list** | stdio 启动命令运行的 npm 或 PyPI 包是否为已知恶意包：OpenSSF malicious-packages 拦截，OpenSourceMalware.com 仅报告。在启动任何东西之前检查 | 链内没有：列表随包提供。`scan`、`wrap` 和 `protect` 会给它[今天的签名列表](docs/protect.zh.md) | 是，命中 OpenSSF 时 |
 | **origin** | 该服务器是运营者声明的，还是来自远端目录 | 无 | 是，当 `allowUnknownServers: false` |
 | **pinning** | 工具定义是否仍与用户批准过的一致 | 无 | 是，当 `pinToolDefs: true` |
 

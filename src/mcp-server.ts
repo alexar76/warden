@@ -78,6 +78,7 @@ const USAGE = `Usage: warden-mcp [command] [options]
 
   (no command)      run WARDEN as an MCP server over stdio (vet_mcp_server, static_scan_tools, …)
   scan              vet every server your MCP clients start: warden-mcp scan [CONFIG...]  (--help)
+  protect           write exact, checked releases into your clients' configs: warden-mcp protect  (--help)
   wrap              stdio proxy in front of one server: warden-mcp wrap --id ID -- command [args]
   pins              review a wrapped server's definitions: warden-mcp pins status|approve|revoke --id ID
   approver          a key that signs approvals, so a run with --approvers knows who admitted a tool set (--help)
@@ -135,6 +136,10 @@ async function entry(): Promise<void> {
   }
   if (process.argv[2] === 'flow-labels') {
     stdout.write((await import("./flow-guard.js")).flowLabelsReport());
+    return;
+  }
+  if (process.argv[2] === 'protect') {
+    process.exitCode = await (await import('./protect.js')).runProtectCli(process.argv.slice(3));
     return;
   }
   if (process.argv[2] === 'scan' || process.argv[2] === 'hook') {

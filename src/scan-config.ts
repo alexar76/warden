@@ -36,6 +36,8 @@ export interface ConfiguredServer {
   wrapped: boolean;
   /** Why this entry cannot be scanned. A skipped entry is still listed, never silently dropped. */
   skipped?: string;
+  /** Skipped because the client config switches it off. */
+  disabled?: boolean;
 }
 
 export interface DiscoveryEnv {
@@ -158,6 +160,8 @@ export function unwrapWarden(
   const base = basename(command).toLowerCase();
   const bare = !/[\\/]/.test(command);
   const setsPath = Object.keys(context.env ?? {}).some(k => k.toUpperCase() === 'PATH');
+  // Windows clients start a .cmd launcher through the shell: `cmd /c npx …`.
+  if ((base === 'cmd' || base === 'cmd.exe') && bare && !setsPath && /^\/c$/i.test(args[0] ?? '') && args[1]) return unwrapWarden(args[1], args.slice(2), context);
   let rest: readonly string[] | undefined;
   if (base === 'warden-mcp' || base === 'warden-mcp.cmd') {
     if (bare ? !setsPath : outsideProject(command, context.projectDir)) rest = args;
@@ -235,7 +239,7 @@ export function parseConfigText(text: string, source: ConfigSource, d: Discovery
         }
         return s;
       };
-      if (e.disabled === true) { servers.push(skipKeepingLaunch('disabled in the client config')); continue; }
+      if (e.disabled === true) { servers.push({ ...skipKeepingLaunch('disabled in the client config'), disabled: true }); continue; }
       const texts = JSON.stringify([e.command, e.args, e.url, e.serverUrl, e.headers, e.env]);
       if (texts.includes('${input:')) { servers.push(skipKeepingLaunch('needs an input value the client prompts for')); continue; }
       const type = typeof e.type === 'string' ? e.type.toLowerCase() : undefined;

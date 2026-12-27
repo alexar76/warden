@@ -50,6 +50,18 @@ describe('GitHub Action step', () => {
     expect(r.summary).toContain('**0 blocked**');
   });
 
+  it('hands the release age on, refuses one it cannot read, and leaves older versions of WARDEN alone', () => {
+    const dir = project({ notes: { command: 'node', args: [fixture] } });
+    const bad = runAction(dir, { WARDEN_MIN_RELEASE_AGE: '1.5' });
+    expect([bad.code, bad.stdout]).toEqual([2, expect.stringContaining('min-release-age must be a whole number of days (3) or hours (12h)')]);
+    const stub = join(dir, 'stub.mjs'), given = (version: string) => {
+      writeFileSync(stub, 'console.log("ARGS " + process.argv.slice(2).join(" "));');
+      return /ARGS (.*)/.exec(runAction(dir, { WARDEN_BIN: stub, WARDEN_VERSION: version, WARDEN_MIN_RELEASE_AGE: '12h', WARDEN_MIN_RELEASE_AGE_EXCLUDE: '@me/*\n' }).stdout)?.[1];
+    };
+    for (const v of ['0.45.0', '0.100.1', '1.0.0']) expect.soft(given(v), v).toContain('--min-release-age 12h --min-release-age-exclude @me/*');
+    for (const v of ['0.44.0', '0.9.0']) expect.soft(given(v), v).not.toContain('min-release-age');
+  });
+
   // A missing lock was skipped without a word: a pull request that deleted warden.lock.json was
   // compared with nothing and the job stayed green.
   it('a deleted lock fails the step when require-lock is on, and is said aloud when it is off', () => {

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { constants } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { Warden, FilePinStore, pinToolsHash, displaySafe, StaticScanGate, isSensitiveTool } from './index.js';
-import type { ToolDef, WardenVerdict } from './types.js';
+import type { Severity, ToolDef, WardenFinding, WardenPolicy, WardenVerdict } from './types.js';
 import { WrapFrames, readFrames } from './wrap-wire.js';
 import { loadWrapFeed, wrapLogger, wrapServer, type WrapOptions } from './wrap-cli.js';
 import { appendCallRecord, callRecord } from './call-record.js';
@@ -19,6 +19,12 @@ import { ATOMIC_SCREEN_PROTOCOL, ATOMIC_SCREEN_PREPARE, ATOMIC_SCREEN_COMMIT, AT
 import { annotationReview } from './annotation-review.js';
 import { checkSignedRevision, supp06ManifestDigest } from './signed-revision.js';
 import { checkDeclaredSet, type DeclaredSetVerdict } from './declared-set.js';
+import { currentMalwareList } from './malware-feed.js';
+import { prepareLaunch } from './wrap-launch.js';
+import { RELEASE_GATE, startsPackage } from './launch-check.js';
+import { launchLine } from './launch-package.js';
+import { packageVersion } from './mcp-rpc.js';
+import { historUserAgent } from './histor.js';
 import { Masker, MaskRefusal, loadMaskConfig, maskSummary, withMaskNote } from './mask.js';
 
 const HISTOR_FRESH_MS = 60_000;
@@ -49,6 +55,9 @@ function historVerdictCache() {
   };
 }
 
+const SEVERITIES: Severity[] = ['info', 'low', 'medium', 'high', 'critical'];
+const blocks = (f: WardenFinding, policy: WardenPolicy) => !f.advisory && SEVERITIES.indexOf(f.severity) >= SEVERITIES.indexOf(policy.blockAtSeverity);
+
 type Message = { jsonrpc: '2.0'; id?: string | number | null; method?: string; params?: Record<string, unknown>; result?: any; error?: unknown };
 // How long a call waits for a person to answer the approval form before it is refused.
 const ASK_TIMEOUT_MS = 5 * 60_000;
@@ -66,7 +75,14 @@ export async function runWrap(opts: WrapOptions): Promise<number> {
   if (opts.screenAtomic && (!opts.flow || !opts.screenRead || opts.auditOnly || !screenObservation(`mcp__${opts.flow}__${opts.screenRead}`, opts.screenReadInput ?? {}))) throw new Error('Atomic screen requires an explicit observation and enforcing flow proxy');
   const server = wrapServer(opts), log = wrapLogger(opts.auditOnly);
   const feed = await loadWrapFeed(opts), store = new FilePinStore(join(opts.stateDir, 'pins'));
-  const warden = Warden.create({ policy: opts.policy, threatFeed: feed, store });
+  // Both lookups concern servers a package manager starts, and an MCP client waits for the server: short timeouts, and
+  // whatever cannot be read falls back to what this machine already knows.
+  const online = process.env.WARDEN_OFFLINE !== '1' && startsPackage(launchLine(server.command!, server.args ?? []));
+  const malware = online && opts.malwareUpdate
+    ? await currentMalwareList(opts.stateDir, { userAgent: historUserAgent(packageVersion()), timeoutMs: 8_000 }) : undefined;
+  if (malware?.error) log.warn(`today's malware list is not in use (${malware.error}); using ${malware.from === 'built-in' ? 'the list in this package' : `the copy of ${malware.createdAt}`}`);
+  const malwareList = malware?.list;
+  const warden = Warden.create({ policy: opts.policy, threatFeed: feed, store, malwareList });
   if (opts.verdictLog) mkdirSync(dirname(opts.verdictLog), { recursive: true, mode: 0o700 });
   const record = (verdict: WardenVerdict, extra?: Record<string, unknown>) => {
     process.stderr.write(`warden: ${opts.auditOnly ? 'AUDIT-ONLY ' : ''}${verdict.allow ? 'ALLOW' : 'BLOCK'} ${displaySafe(server.id)} decidedBy=${displaySafe(verdict.decidedBy ?? '-')} score=${verdict.score.toFixed(2)} ${verdict.findings.map(f => `${displaySafe(f.code)}${f.tool ? `(${displaySafe(f.tool)})` : ''}`).join(' ')}\n`);
@@ -78,11 +94,24 @@ export async function runWrap(opts: WrapOptions): Promise<number> {
   const masker = new Masker(opts.mask ?? loadMaskConfig());
   const maskSession = masker.session();
   const maskOrigin = opts.flow || server.id;
-  const launch = await warden.vetLaunch(server); record(launch);
+  const launch = await warden.vetLaunch(server);
+  // The release this line gets, its age, and the exact line to start instead (wrap-launch.ts).
+  const prepared = launch.allow || opts.auditOnly ? await prepareLaunch(server, { stateDir: opts.stateDir, malwareList,
+    minAgeMs: online ? opts.minReleaseAgeMs ?? 0 : 0, exclude: opts.minReleaseAgeExclude, dependencyCutoff: opts.dependencyCutoff,
+    timeoutMs: 8_000, userAgent: `warden-wrap/${packageVersion()}` }) : undefined;
+  if (prepared?.findings.length) {
+    launch.findings.push(...prepared.findings);
+    if (prepared.findings.some(f => blocks(f, opts.policy))) Object.assign(launch, { allow: false, score: 0, decidedBy: launch.decidedBy ?? RELEASE_GATE });
+  }
+  record(launch);
+  for (const f of prepared?.findings ?? []) log.warn(f.message);
+  if (prepared?.started) log.warn(opts.auditOnly ? `would start ${prepared.started}` : `starting ${prepared.started}`);
   const prior = await readState<Observation>(observationPath(opts.stateDir, server.id));
   const blockedLaunch = !opts.auditOnly && (!launch.allow || prior?.revoked);
   if (blockedLaunch) await observe(opts.stateDir, { server, policy: opts.policy });
-  const reason = (v: WardenVerdict) => `blocked by WARDEN: ${v.findings.filter(f => !f.advisory).map(f => f.code).join(', ')}; warden-mcp pins status --id ${server.id}`;
+  // What a release needs is in its finding (which version to use, when this one is old enough), not in `pins status`.
+  const reason = (v: WardenVerdict) => `blocked by WARDEN: ${v.findings.filter(f => !f.advisory).map(f => f.code).join(', ')}; ${v.decidedBy === RELEASE_GATE
+    ? v.findings.filter(f => blocks(f, opts.policy)).map(f => f.message).join(' ') : `warden-mcp pins status --id ${server.id}`}`;
   const frames = new WrapFrames();
   let child: ChildProcessWithoutNullStreams | undefined;
   let finished = false, closing = false, generation = 0, quarantined = true;
@@ -623,7 +652,7 @@ export async function runWrap(opts: WrapOptions): Promise<number> {
     process.stdout.on('error', fatal);
     process.once('SIGTERM', signalStop); process.once('SIGINT', signalStop);
     if (!blockedLaunch) {
-      child = spawn(server.command!, server.args!, { stdio: ['pipe', 'pipe', 'pipe'], env: process.env });
+      child = spawn(server.command!, opts.auditOnly || !prepared ? server.args! : prepared.args, { stdio: ['pipe', 'pipe', 'pipe'], env: process.env });
       child.on('error', e => { log.error(e.message); finish(1); });
       child.on('close', (code, signal) => finish(code ?? (signal ? 128 + (constants.signals[signal] ?? 0) : 1)));
       child.stdin.on('error', fatal);

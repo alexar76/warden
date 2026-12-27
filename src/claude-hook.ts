@@ -6,6 +6,7 @@ import { mkdir, readdir, stat, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defaultStateDir, readState, writeState } from './state.js';
 import { runScan, parseScanArgs, type ScanReport, type ScanDeps } from './scan.js';
+import { DEFAULT_MIN_AGE_MS, describeAge, parseAge } from './release-age.js';
 import { displaySafe } from './sanitize.js';
 
 /**
@@ -102,7 +103,10 @@ export function sessionStartOutput(report: ScanReport): object | undefined {
   }
   const user = `WARDEN vetted ${n} MCP server${n === 1 ? '' : 's'}: ${blocked.length} blocked` +
     (partial.length ? `, ${partial.length} with blocked tools` : '') + (unchecked.length ? `, ${unchecked.length} could not be checked` : '') +
-    (blocked.length ? ` (${blocked.map(s => displaySafe(s.key, 40)).join(', ')}). Run: warden-mcp scan` : '.');
+    (blocked.length ? ` (${blocked.map(s => displaySafe(s.key, 40)).join(', ')}). Run: warden-mcp scan` : '.') +
+    // Claude Code starts the line in the config, so the way out of a release that is too new, or was pulled, is another line.
+    (blocked.some(s => s.release?.some(r => r.use && (r.state === 'too-new' || r.state === 'removed')))
+      ? ' To put a checked older release into the config: warden-mcp protect --client claude-code' : '');
   const out: Record<string, unknown> = { systemMessage: user };
   if (lines.length) out.hookSpecificOutput = { hookEventName: 'SessionStart', additionalContext: `WARDEN (MCP firewall) session check:\n${lines.join('\n')}` };
   return out;
@@ -116,6 +120,13 @@ export async function sessionStart(input: Record<string, unknown>, env: NodeJS.P
   // The session check is about servers; skills are read by `scan` itself (the verdict file has no place for them).
   const args = ['--client', 'claude-code', '--cwd', cwd, '--timeout', env.WARDEN_HOOK_TIMEOUT_MS || '20000', '--state-dir', stateDir, '--no-color', '--no-skills'];
   if (env.WARDEN_HOOK_NO_LAUNCH === '1') args.push('--no-launch');
+  // A typing error here must not cost the session its check: the default applies, and the session is told.
+  let wrongAge = '';
+  if (env.WARDEN_MIN_RELEASE_AGE) {
+    try { parseAge(env.WARDEN_MIN_RELEASE_AGE); args.push('--min-release-age', env.WARDEN_MIN_RELEASE_AGE); }
+    catch (err) { wrongAge = ` WARDEN_MIN_RELEASE_AGE=${displaySafe(env.WARDEN_MIN_RELEASE_AGE, 40)} was not used (${(err as Error).message}); the limit is ${describeAge(DEFAULT_MIN_AGE_MS)}.`; }
+  }
+  for (const name of (env.WARDEN_MIN_RELEASE_AGE_EXCLUDE ?? '').split(/[\s,]+/)) if (name) args.push('--min-release-age-exclude', name);
   if (existsSync(join(cwd, 'warden.lock.json'))) args.push('--lock', join(cwd, 'warden.lock.json'));
   // Opt-in meaning-based check, configured the same way as for `scan` (key from WARDEN_CLASSIFIER_API_KEY).
   if (env.WARDEN_CLASSIFIER_URL && env.WARDEN_CLASSIFIER_MODEL) args.push('--classifier-url', env.WARDEN_CLASSIFIER_URL, '--classifier-model', env.WARDEN_CLASSIFIER_MODEL);
@@ -126,7 +137,8 @@ export async function sessionStart(input: Record<string, unknown>, env: NodeJS.P
   await mkdir(join(stateDir, 'claude-code', 'sessions'), { recursive: true, mode: 0o700 });
   await pruneOld(join(stateDir, 'claude-code', 'sessions'), Date.now());
   await writeState(path, verdictsFrom(report, cwd));
-  return sessionStartOutput(report);
+  const said = sessionStartOutput(report) as { systemMessage?: string } | undefined;
+  return wrongAge ? { ...said, systemMessage: `${said?.systemMessage ?? 'WARDEN:'}${wrongAge}` } : said;
 }
 
 export interface PreToolDecision { permissionDecision: 'deny' | 'ask'; permissionDecisionReason: string }

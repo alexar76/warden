@@ -16,16 +16,20 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { FilePinStore, StaticScanGate, Warden, displaySafe, pinToolsHash } from './index.js';
+import { FilePinStore, StaticScanGate, Warden, displaySafe, pinToolsHash, staticScanRulesetRef } from './index.js';
 import { ThreatFeed } from './threat-feed.js';
-import { listAllTools } from './tool-list.js';
+import { readToolList } from './tool-list.js';
 import { vetAndPin, WardenBlock } from './wrap-state.js';
 import type { McpServerRef, ToolDef, WardenVerdict } from './types.js';
 import { OPENWEBUI_EMAIL_INPUT, type GatewayConfig, type GatewayServer } from './gateway-config.js';
 import { checkWho, Decider, GatewayError, type Who } from './gateway-decide.js';
 import { MaskRefusal, withMaskNote } from './mask.js';
+import { safeToolName } from './flow-guard-state.js';
+import { contractDigest, TOOL_SET_DIGEST_SPEC, ToolSetDigestError, toolDigests } from './tool-set-digest.js';
+import type { CallDefinition } from './gateway-trace.js';
 
 type Rpc = { jsonrpc: '2.0'; id?: string | number | null; method?: string; params?: Record<string, unknown>; result?: any; error?: any };
+type Visible = { tools: ToolDef[]; definitions?: Map<string, CallDefinition> };
 
 /** Headers a client may send on to the tool server. Its Authorization is the gateway's token and stays here. */
 // No `last-event-id`: a resumed stream could replay a tool response the gateway never screened.
@@ -116,7 +120,7 @@ export class McpProxy {
   private readonly store: FilePinStore;
   private feed?: ThreatFeed;
   /** What the last vetted tools/list exposed, per server session: a call to anything else is refused. */
-  private visible = new Map<string, ToolDef[]>();
+  private visible = new Map<string, Visible>();
   private readonly sessionOwners = new Map<string, string>();
 
   constructor(private server: GatewayServer, private config: GatewayConfig, private decider: Decider, private logLine: (m: string) => void) {
@@ -192,9 +196,9 @@ export class McpProxy {
   }
 
   /** Read every page, vet and pin, remember what may be called. Throws WardenBlock when the verdict blocks. */
-  private async vetList(req: IncomingMessage): Promise<ToolDef[]> {
+  private async vetList(req: IncomingMessage): Promise<Visible> {
     const headers = this.upstreamHeaders(req);
-    const tools = await listAllTools(async cursor => {
+    const { tools, observed } = await readToolList(async cursor => {
       const r = await this.request(headers, { jsonrpc: '2.0', id: `warden:${randomUUID()}`, method: 'tools/list', ...(cursor ? { params: { cursor } } : {}) });
       if (r.msg.error) throw new GatewayError(502, 'tools/list failed: ' + displaySafe(JSON.stringify(r.msg.error), 500));
       return { result: r.msg.result, bytes: r.bytes };
@@ -207,10 +211,29 @@ export class McpProxy {
     // Nothing any session saw before stays callable once a list is blocked.
     if (!verdict.allow) this.visible.clear();
     if (!verdict.allow) throw new WardenBlock(`blocked by WARDEN: ${verdict.findings.filter(f => !f.advisory).map(f => f.code).join(', ')}; review with WARDEN_STATE_DIR=${this.config.stateDir} warden-mcp pins status --id ${this.ref.id}`);
-    const allowed = tools.filter(t => verdict.allowedTools.includes(t.name));
+    const allowed = new Set(verdict.allowedTools);
+    const visible: Visible = { tools: tools.filter(t => allowed.has(t.name)) };
+    if (this.config.traceMcpCalls) {
+      let toolSetDigest: string | undefined;
+      try { toolSetDigest = contractDigest(observed); } catch { /* per-tool digests retain the reason, when applicable */ }
+      visible.definitions = new Map();
+      for (const definition of observed) {
+        const name = definition.name as string;
+        if (!allowed.has(name)) continue;
+        try {
+          const { contract, extras } = toolDigests(definition);
+          visible.definitions.set(name, { profile: TOOL_SET_DIGEST_SPEC, toolSetDigest, contract, extras });
+        } catch (error) {
+          if (error instanceof ToolSetDigestError) {
+            const unavailable = { error: error.code };
+            visible.definitions.set(name, { profile: TOOL_SET_DIGEST_SPEC, contract: unavailable, extras: unavailable });
+          } else this.logLine('could not compute a traced MCP tool definition digest');
+        }
+      }
+    }
     if (this.visible.size >= MAX_SESSIONS) this.visible.delete(this.visible.keys().next().value!);
-    this.visible.set(this.visibleKey(req), allowed);
-    return allowed;
+    this.visible.set(this.visibleKey(req), visible);
+    return visible;
   }
 
   private json(res: ServerResponse, status: number, body: unknown, extra: Record<string, string> = {}): void {
@@ -232,7 +255,7 @@ export class McpProxy {
     const sessionHeader: Record<string, string> = this.key(req) ? { 'mcp-session-id': this.key(req) } : {};
     if (msg.method === 'tools/list' && msg.id !== undefined) {
       try {
-        const tools = await this.vetList(req);
+        const { tools } = await this.vetList(req);
         return this.json(res, 200, { jsonrpc: '2.0', id: msg.id, result: { tools } }, sessionHeader);
       } catch (e) {
         // A list WARDEN blocked, or could not read or check (too long, invalid, server down), exposes no tools. It is an
@@ -295,30 +318,66 @@ export class McpProxy {
     const rawArgs = msg.params?.arguments ?? {};
     if (!name || !rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) return this.json(res, 200, this.toolError(msg.id, 'WARDEN: tools/call needs a tool name and an arguments object.'), sessionHeader);
     const args = rawArgs as Record<string, unknown>;
+    const trace = this.config.traceMcpCalls ? this.decider.callTraces.begin(this.server.name, safeToolName(name), this.server.url) : undefined;
+    let responseWritten: 'result' | 'tool_error' | 'http_error' | undefined;
+    if (trace) {
+      res.setHeader('X-WARDEN-Call-Id', trace.id);
+      res.once('finish', () => { if (responseWritten) trace.record({ stage: 'response_written', outcome: responseWritten }); });
+    }
     let visible = this.visible.get(this.visibleKey(req));
     try { if (!visible) visible = await this.vetList(req); }
-    catch (e) { return this.json(res, 200, this.toolError(msg.id, e instanceof Error ? e.message : String(e)), sessionHeader); }
-    if (!visible.some(t => t.name === name)) return this.json(res, 200, this.toolError(msg.id, `WARDEN: ${displaySafe(name, 128)} is not among the tools this server exposed after the check; list tools again.`), sessionHeader);
+    catch (e) {
+      trace?.record({ stage: 'not_forwarded', reason: 'definition_unavailable' });
+      return this.json(res, 200, this.toolError(msg.id, e instanceof Error ? e.message : String(e)), sessionHeader);
+    }
+    if (!visible.tools.some(t => t.name === name)) {
+      trace?.record({ stage: 'not_forwarded', reason: 'tool_not_exposed' });
+      return this.json(res, 200, this.toolError(msg.id, `WARDEN: ${displaySafe(name, 128)} is not among the tools this server exposed after the check; list tools again.`), sessionHeader);
+    }
+    const definition = visible.definitions?.get(name);
+    if (definition) trace?.record({ stage: 'definition', definition, staticRuleset: staticScanRulesetRef() });
     let pre;
-    try { pre = this.decider.pre(who, this.server.name, name, args); }
-    catch (e) { return this.json(res, 200, this.toolError(msg.id, `WARDEN: ${e instanceof Error ? e.message : String(e)}`), sessionHeader); }
+    try { pre = this.decider.pre(who, this.server.name, name, args, undefined, false, trace); }
+    catch (e) {
+      trace?.record({ stage: 'not_forwarded', reason: 'decision_error' });
+      return this.json(res, 200, this.toolError(msg.id, `WARDEN: ${e instanceof Error ? e.message : String(e)}`), sessionHeader);
+    }
     if (pre.decision !== 'allow') return this.json(res, 200, this.toolError(msg.id, this.decider.refusal(pre, name)), sessionHeader);
     // The guard judged what the model wrote; the server gets the real values the masking policy lets it have.
     let sendArgs: Record<string, unknown>;
     try { sendArgs = this.decider.restore(who, this.server.name, name, args); }
-    catch (e) { if (e instanceof MaskRefusal) return this.json(res, 200, this.toolError(msg.id, e.message), sessionHeader); throw e; }
-    const upstream = await this.send('POST', this.upstreamHeaders(req), JSON.stringify(sendArgs === args ? msg : { ...msg, params: { ...msg.params, arguments: sendArgs } }));
+    catch (e) {
+      trace?.record({ stage: 'not_forwarded', reason: e instanceof MaskRefusal ? 'mask_scope' : 'guard_error' });
+      if (e instanceof MaskRefusal) return this.json(res, 200, this.toolError(msg.id, e.message), sessionHeader);
+      throw e;
+    }
+    trace?.record({ stage: 'forwarding' });
+    let upstream: Response;
+    try { upstream = await this.send('POST', this.upstreamHeaders(req), JSON.stringify(sendArgs === args ? msg : { ...msg, params: { ...msg.params, arguments: sendArgs } })); }
+    catch (error) {
+      trace?.record({ stage: 'outcome_unknown', reason: 'no_upstream_response' });
+      throw error;
+    }
     const type = upstream.headers.get('content-type') ?? '';
     const passHeaders = this.responseHeaders(upstream);
     const finish = async (m: Rpc): Promise<Rpc> => {
       const isError = m.error !== undefined || m.result?.isError === true;
+      const outcome = isError ? 'tool_error' : 'result';
+      trace?.record({ stage: 'upstream_response', outcome });
       let post;
       try { post = await this.decider.post(who, this.server.name, name, args, m.error !== undefined ? { error: m.error } : m.result, isError); }
-      catch { return this.toolError(msg.id, 'WARDEN flow guard could not record this result; withheld to avoid untracked outside text. The tool already ran.'); }
-      if (post.withhold) return this.toolError(msg.id, `Tool result withheld by WARDEN: it reads as instructions to the model (${(post.codes ?? []).join(', ')}). The tool already ran.`);
+      catch {
+        trace?.record({ stage: 'withheld', reason: 'guard_error' });
+        return this.toolError(msg.id, 'WARDEN flow guard could not record this result; withheld to avoid untracked outside text. The tool already ran.');
+      }
+      if (post.withhold) {
+        trace?.record({ stage: 'withheld', reason: 'result_screen' });
+        return this.toolError(msg.id, `Tool result withheld by WARDEN: it reads as instructions to the model (${(post.codes ?? []).join(', ')}). The tool already ran.`);
+      }
       // Recorded and screened as the server sent it; masked on its way to the model.
       const masked = this.decider.mask(who, this.server.name, name, m.error !== undefined ? m.error : m.result);
       if (masked.total) m = m.error !== undefined ? { ...m, error: withMaskNote(masked.value, masked.note) } : { ...m, result: withMaskNote(masked.value, masked.note) };
+      responseWritten = outcome;
       if (m.result && Array.isArray(m.result.content) && (post.notice || post.flowNote)) {
         return { ...m, result: { ...m.result, content: [
           ...(post.notice ? [{ type: 'text', text: post.notice }] : []), ...m.result.content,
@@ -329,13 +388,27 @@ export class McpProxy {
     };
     if (!upstream.ok) {
       const text = await readLimited(upstream, this.config.maxBodyBytes).catch(() => '');
+      trace?.record({ stage: 'upstream_response', outcome: 'http_error', httpStatus: upstream.status });
+      responseWritten = 'http_error';
       res.writeHead(upstream.status, passHeaders); res.end(text); return;
     }
     if (!type.includes('text/event-stream')) {
-      const text = await readLimited(upstream, this.config.maxBodyBytes);
+      let text: string;
+      try { text = await readLimited(upstream, this.config.maxBodyBytes); }
+      catch (error) {
+        trace?.record({ stage: 'outcome_unknown', reason: 'unreadable_response' });
+        throw error;
+      }
       let m: Rpc;
-      try { if (kindOf(text).kind !== 'response') throw new Error('not a response'); m = parseRpc(text); }
-      catch { return this.json(res, 200, this.toolError(msg.id, 'WARDEN: the tool server sent an unreadable response.'), sessionHeader); }
+      try {
+        const reply = kindOf(text);
+        if (reply.kind !== 'response' || !sameId(reply.m?.id, msg.id)) throw new Error('not the response to this call');
+        m = parseRpc(text);
+      }
+      catch {
+        trace?.record({ stage: 'outcome_unknown', reason: 'unreadable_response' });
+        return this.json(res, 200, this.toolError(msg.id, 'WARDEN: the tool server sent an unreadable response.'), sessionHeader);
+      }
       return this.json(res, 200, await finish({ ...m, id: msg.id }), { ...passHeaders, 'content-type': 'application/json' });
     }
     // SSE: notifications (progress, logs) go on as they arrive; the response itself waits for its checks.
@@ -368,11 +441,17 @@ export class McpProxy {
         if (answered) break;
       }
     } catch (e) {
-      if (!answered) res.write(sseFrame({ data: JSON.stringify(this.toolError(msg.id, `WARDEN: ${e instanceof Error ? e.message : String(e)}`)) }));
+      if (!answered) {
+        trace?.record({ stage: 'outcome_unknown', reason: 'stream_error' });
+        res.write(sseFrame({ data: JSON.stringify(this.toolError(msg.id, `WARDEN: ${e instanceof Error ? e.message : String(e)}`)) }));
+      }
       answered = true;
     } finally {
       await reader.cancel().catch(() => {});
-      if (!answered) res.write(sseFrame({ data: JSON.stringify(this.toolError(msg.id, 'WARDEN: the tool server closed the stream without a response.')) }));
+      if (!answered) {
+        trace?.record({ stage: 'outcome_unknown', reason: 'stream_ended' });
+        res.write(sseFrame({ data: JSON.stringify(this.toolError(msg.id, 'WARDEN: the tool server closed the stream without a response.')) }));
+      }
       res.end();
     }
   }
@@ -505,6 +584,6 @@ export class McpProxy {
   }
 
   /** For tests and `gateway labels`: the tools the last check exposed for a session key. */
-  exposed(sessionKey = ''): ToolDef[] | undefined { return this.visible.get(sessionKey); }
+  exposed(sessionKey = ''): ToolDef[] | undefined { return this.visible.get(sessionKey)?.tools; }
   static hash(tools: ToolDef[]): string { return pinToolsHash(tools); }
 }

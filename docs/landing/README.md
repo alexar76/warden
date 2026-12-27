@@ -1,6 +1,6 @@
 # The WARDEN landing — what it is and how it ships
 
-One file: [`index.html`](index.html). Five languages (EN/RU/ES/FR/ZH) inlined, no external
+The front page is one file: [`index.html`](index.html). Five languages (EN/RU/ES/FR/ZH) inlined, no external
 assets — no CDN, no font host, no XHR — so the page can be served from anywhere and its
 Content-Security-Policy can honestly say `default-src 'none'`.
 
@@ -8,6 +8,14 @@ English is **not** in the dictionary. It is snapshotted from the markup at load 
 default copy cannot drift away from what the page actually says; the four other languages are
 a `DICT` object next to it. `?lang=ru` and the switcher both work, and the choice is
 remembered.
+
+## The page that checks a config: `/pin/`
+
+[`pin/index.html`](pin/index.html) is built, not written: `node scripts/build-pin-page.mjs` bundles `web/pin.ts` and
+the parts of WARDEN it shares with `protect` (`src/protect-plan.ts` and what that imports) into one document.
+`test/pin-page.test.ts` fails when the built page is older than its source. It is the one page here that asks other
+hosts, from the visitor's browser: npm and PyPI for dates, HISTOR for the signed malware list. So nginx serves it with
+its own headers, `deploy/nginx/warden-pin-headers.conf`. The WARDEN version is baked in: rebuild it with every release.
 
 ## The numbers on it are tested, not typed
 

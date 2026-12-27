@@ -1,5 +1,5 @@
 name: WARDEN by AIMarket — MCP tool firewall
-description: Vet a repository's MCP servers before a model sees their tools. SARIF findings, and a lock file that diffs tool changes.
+description: Check the packages of a repository's MCP servers and their tools before a model sees them. SARIF, and a lock file.
 author: AICOM (alexar76)
 branding:
   icon: shield
@@ -34,6 +34,14 @@ inputs:
     description: Severity that blocks a server and fails the step (info, low, medium, high, critical).
     required: false
     default: high
+  min-release-age:
+    description: How old a release named exactly in a config must be, in days (3) or hours (12h). A younger one fails the check; a line without an exact version gets a note, since nothing here starts it. 0 turns the lookup off.
+    required: false
+    default: '3'
+  min-release-age-exclude:
+    description: Packages accepted at any age, one per line (@scope/* for a scope).
+    required: false
+    default: ''
   histor:
     description: Ask HISTOR to compare tools and link to recorded changes. Sends a public endpoint or registry package and the digests of the current and changed lock entries.
     required: false
@@ -61,7 +69,7 @@ inputs:
   version:
     description: '@aimarket/warden version to run.'
     required: false
-    default: 0.44.0
+    default: 0.45.0
 
 outputs:
   blocked:
@@ -88,6 +96,8 @@ runs:
         WARDEN_LAUNCH_STDIO: ${{ inputs.launch-stdio }}
         WARDEN_PUBLIC_ONLY: ${{ inputs.public-only }}
         WARDEN_FAIL_ON: ${{ inputs.fail-on }}
+        WARDEN_MIN_RELEASE_AGE: ${{ inputs.min-release-age }}
+        WARDEN_MIN_RELEASE_AGE_EXCLUDE: ${{ inputs.min-release-age-exclude }}
         WARDEN_HISTOR: ${{ inputs.histor }}
         WARDEN_SARIF: ${{ inputs.sarif }}
         WARDEN_CLASSIFIER_URL_INPUT: ${{ inputs.classifier-url }}

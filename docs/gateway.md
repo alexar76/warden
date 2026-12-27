@@ -71,6 +71,7 @@ warden-mcp gateway --config gateway.json
 | `approvePhrase` | `подтверждаю` | The word before an approval code (`approve` is always accepted too) |
 | `approvalTtlSeconds` | `600` | How long a code stays valid |
 | `retentionDays` | `30` | Chat state older than this is removed. Outside text never "wears off" while the state exists, and a removed chat that comes back counts as having read outside text |
+| `traceMcpCalls` | `false` | Keep metadata-only timelines for proxied Streamable HTTP MCP tool calls and expire them using `retentionDays` |
 | `maxBodyBytes`, `upstreamTimeoutMs` | 4 MiB, 120 s | Limits per request and per call to a tool server |
 | `requireAdapter` | `true` | A chat the platform adapter never reported a message for counts as having read outside text. Set `false` for a client that uses the proxies without an adapter (n8n, LangChain); its approvals then go to `/v1/approve` from the operator's own code |
 
@@ -172,6 +173,41 @@ and `--json` for machine-readable output. Measure latency and unavailability fro
 `warden-mcp gateway labels --config gateway.json` lists the tools chats used without an operator label, with the
 guard's guess and a `labels` block to correct and paste into the flow policy. A tool without a label is treated as an
 unknown MCP tool: its result is outside text, and it counts as a send when its name or arguments say so.
+
+### Inspect one MCP call
+
+Set `"traceMcpCalls": true` in the gateway configuration. A valid proxied `tools/call` response carries
+`X-WARDEN-Call-Id`. Each retry gets its own ID. Use the local CLI on a machine that can read the gateway state
+directory. With no ID it lists the latest activity for up to 20 calls so operators can find an ID even when their chat client
+doesn't display HTTP headers.
+
+```bash
+warden-mcp gateway trace --state-dir /var/lib/warden-gateway
+warden-mcp gateway trace --state-dir /var/lib/warden-gateway --call-id "$WARDEN_CALL_ID"
+warden-mcp gateway trace --state-dir /var/lib/warden-gateway --call-id "$WARDEN_CALL_ID" --histor-change 1049608
+```
+
+The trace identifies the upstream tool definition from the last list the gateway vetted for the connection.
+It records separate contract and annotation fingerprints, the static ruleset and the revision of the effective
+flow policy. It shows the
+decision, whether the gateway tried to forward the call, and whether it wrote an upstream response to the
+client connection or withheld it. An unanswered request after forwarding has an unknown outcome. A response
+written at the gateway doesn't establish whether the chat displayed it or whether a real-world action succeeded.
+
+An approval event records the authenticated platform adapter's answer. The trace of a retry that consumed a
+grant links to the original request. The CLI shows both definitions and reports whether the selected tool's
+contract and annotation fingerprints agree. That comparison describes the definitions each request used.
+The existing grant is bound to the exact tool name and arguments in the same chat.
+
+The optional HISTOR lookup requests only a public change ID. The CLI checks the recorded target and complete
+tool-set contract digest locally and includes the public evidence link only when that contract matches one of
+the public snapshots. The reference covers the contract. The local annotation fingerprint, approval and
+response are separate from what HISTOR observed.
+
+Trace files live under `<stateDir>/gateway/call-traces`. They contain tool names and fingerprints, without
+arguments, outputs, raw definitions, approval codes, or chat and user IDs. Writes are best effort and a write
+failure is logged by the gateway. This trace covers HTTP MCP proxied through `/mcp/<name>`. Calls to the
+decision service alone, built-in tools and OpenAPI continue to use their existing logs.
 
 ## LiteLLM and Portkey
 

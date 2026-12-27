@@ -1,0 +1,64 @@
+node v22.23.4 npm 10.9.9
+npm notice
+== protect --apply
+.mcp.json
+  changed  memory
+           - @modelcontextprotocol/server-memory
+           + --before=2026-12-23T19:02:58Z
+           + @modelcontextprotocol/server-memory@2.2.4
+           @modelcontextprotocol/server-memory 2.2.4 was published 8 days ago.
+           Its dependencies stay as they were on 2026-12-23.
+  changed  everything
+           - @modelcontextprotocol/server-everything@latest
+           + --before=2026-12-23T19:02:58Z
+           + @modelcontextprotocol/server-everything@2.5.0
+           @modelcontextprotocol/server-everything 2.5.1 is 19 hours old, under the limit of 3 days until 2026-12-28; 2.5.0 is 8 days old.
+           Its dependencies stay as they were on 2026-12-23.
+  CHECK    missing
+           The public registry has no mcp-server-nobody-registered-this-20261226: whoever registers the name decides what runs here. Check the spelling.
+
+Today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); the one of 2026-12-26 was used.
+2 launch lines changed. Restart the clients to use them. To go back: warden-mcp protect --undo
+exit 1
+  "memory": { "command": "npx", "args": ["-y", "--before=2026-12-23T19:02:58Z", "@modelcontextprotocol/server-memory@2.2.4"] },
+  "everything": { "command": "npx", "args": ["-y", "--before=2026-12-23T19:02:58Z", "@modelcontextprotocol/server-everything@2.5.0"] },
+  "missing": { "command": "npx", "args": ["-y", "mcp-server-nobody-registered-this-20261226"] }
+== scan of the pinned config, servers started
+WARDEN scan 0.44.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 (today's was not read) · block at high
+  read .mcp.json (claude-code, 3 servers)
+
+  ✓ allow   memory      claude-code    9 tools · score 0.90
+  ! error   everything  claude-code    no answer within 30000 ms: npm warn deprecated @modelcontextprotocol/server-legacy@2.6.0: This package is a frozen copy of v1's SSE transport and OAuth Authorization Server helpers for migration purpo... [truncated, 327 chars]
+  ! error   missing     claude-code    exited (code 1) before answering: npm error A complete log of this run can be found in: /tmp/h/.npm/_logs/2026-12-26T19_03_01_147Z-debug-0.log
+
+  ⚠ release  missing: npm package mcp-server-nobody-registered-this-20261226 does not exist on the public registry, so whoever registers the name decides what this launch runs. Check the spelling; if it comes from your own registry, name that registry in .npmrc or uv.toml and WARDEN will not ask about it.
+
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of memory.create_entities, memory.create_relations, memory.add_observations are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
+3 servers: 1 allowed, 0 blocked, 2 not checked, 0 skipped.
+Publication dates read for 2 packages before anything started; the newest is 8 days old, the limit 3 days. Not read for 1 (another registry, or no answer).
+1 launch line does not name an exact version, so the next release runs as soon as it is published. To write the checked versions into the configs: warden-mcp protect
+3 of these servers are public (npm, PyPI or a public address). Add --histor to ask the HISTOR log whether you were served the tools it records for everyone, or --histor-offline to compare with its signed daily file on this machine. Nothing about your servers was sent to it in this run.
+== fresh install 1: npx -y --before=2026-12-23T19:02:58Z @modelcontextprotocol/server-memory@2.2.4
+TOOLS 9 create_entities, create_relations, add_observations, delete_entities, delete_observations (18.0 s)
+9 packages eba14e1b2e65378f
+== fresh install 2: npx -y --before=2026-12-23T19:02:58Z @modelcontextprotocol/server-memory@2.2.4
+TOOLS 9 create_entities, create_relations, add_observations, delete_entities, delete_observations (12.7 s)
+9 packages eba14e1b2e65378f
+== wrap of the unpinned line
+TOOLS 9 create_entities, create_relations, add_observations, delete_entities, delete_observations (4.1 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW memory decidedBy=- score=1.00 
+   warden: starting @modelcontextprotocol/server-memory@2.2.4, dependencies as of 2026-12-23 19:04 UTC
+   warden: [child memory] WARNING: the memory file /tmp/h/.npm/_npx/0e64bc7aa3957f80/node_modules/@modelcontextprotocol/server-memory/dist/memory.jsonl is inside a node_modules directory, which npm manages: reinstalling or updating the server, or clearing the npx cache, can delete it and the knowledge graph it holds. Set MEMORY_FILE_PATH to an absolute path outside node_modules, in a directory that exists (for example ~
+   warden: [child memory] Knowledge Graph MCP Server running on stdio
+   warden: ALLOW memory decidedBy=- score=0.90 TOOL_DEF_IMPERATIVE(read_graph) TOOL_DEF_UNPINNED
+== wrap again, registries unreachable
+TOOLS 9 create_entities, create_relations, add_observations, delete_entities, delete_observations (73.8 s)
+   warden: today's malware list was not read (HTTP 404 for /datasets/malware/warden-malware-list.gz); using the list in this package
+   warden: ALLOW memory decidedBy=- score=1.00 RELEASE_REMEMBERED
+   warden: npm package @modelcontextprotocol/server-memory: registry.npmjs.org did not answer (fetch failed); started 2.2.4, the release of the last start.
+   warden: starting @modelcontextprotocol/server-memory@2.2.4, dependencies as of 2026-12-23 19:04 UTC
+   warden: [child memory] WARNING: the memory file /tmp/h/.npm/_npx/0e64bc7aa3957f80/node_modules/@modelcontextprotocol/server-memory/dist/memory.jsonl is inside a node_modules directory, which npm manages: reinstalling or updating the server, or clearing the npx cache, can delete it and the knowledge graph it holds. Set MEMORY_FILE_PATH to an absolute path outside node_modules, in a directory that exists (for example ~
+   warden: [child memory] Knowledge Graph MCP Server running on stdio
+   warden: ALLOW memory decidedBy=- score=1.00 TOOL_DEF_IMPERATIVE(read_graph)

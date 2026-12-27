@@ -13,6 +13,7 @@ import type { McpServerRef, WardenLogger, WardenPolicy } from './types.js';
 import { parseJsonStrict } from './jcs.js';
 import { screenObservation } from './flow-guard.js';
 import { loadMaskConfig, type MaskConfig, type MaskOverrides } from './mask.js';
+import { DEFAULT_MIN_AGE_MS, parseAge } from './release-age.js';
 import { loadApproverKey, readApprovers, signPin, verifyPinApproval, type ApproverSigner } from './approver.js';
 
 export interface WrapOptions {
@@ -58,13 +59,23 @@ export interface WrapOptions {
   /** `--call-record FILE`: for every call let through, append which definition it relied on: names and per-tool
    *  digests only, never arguments or tool text (call-record.ts). Off unless asked. */
   callRecord?: string;
+  /** `--min-release-age`: a release from npm or PyPI younger than this is not started; an older one is, when the line
+   *  allows it. Absent (a library caller) or 0: the registry is not asked. The CLI default is 3 days. */
+  minReleaseAgeMs?: number;
+  /** `--min-release-age-exclude`: packages started at any age. */
+  minReleaseAgeExclude?: string[];
+  /** Check the launch against today's signed malware list instead of the one in this build. The CLI turns it on. */
+  malwareUpdate?: boolean;
+  /** Start the server with a date that keeps its dependencies from changing (launch-pin.ts). The CLI turns it on. */
+  dependencyCutoff?: boolean;
 }
 export const ASK_POLICIES = ['elicit', 'refuse'] as const;
 export type AskPolicy = typeof ASK_POLICIES[number];
 export async function parseWrapArgs(argv: string[]): Promise<WrapOptions> {
   const mode = argv.shift();
   if (mode !== 'wrap' && mode !== 'pins') throw new Error('Usage: warden-mcp wrap [--flow NAME] [--approvers FILE] [flags] -- command [args] | pins status|approve|revoke --id ID [--approver-key FILE --as NAME]');
-  const opts: WrapOptions = { mode, args: [], stateDir: defaultStateDir(), policy: asPolicy(undefined), auditOnly: false, results: 'warn', ask: 'elicit' };
+  const opts: WrapOptions = { mode, args: [], stateDir: defaultStateDir(), policy: asPolicy(undefined), auditOnly: false, results: 'warn', ask: 'elicit',
+    ...(mode === 'wrap' ? { minReleaseAgeMs: DEFAULT_MIN_AGE_MS, minReleaseAgeExclude: [], malwareUpdate: true, dependencyCutoff: true } : {}) };
   if (mode === 'pins') {
     opts.action = argv.shift();
     if (!['status', 'approve', 'revoke'].includes(opts.action ?? '')) throw new Error('pins requires status, approve or revoke');
@@ -75,15 +86,17 @@ export async function parseWrapArgs(argv: string[]): Promise<WrapOptions> {
   while (argv.length) {
     const flag = argv.shift()!;
     if (flag === '--' && mode === 'wrap') { opts.command = argv.shift(); opts.args = argv; break; }
-    if (seen.has(flag)) throw new Error(`Duplicate flag ${flag}`);
+    if (seen.has(flag) && flag !== '--min-release-age-exclude') throw new Error(`Duplicate flag ${flag}`);
     seen.add(flag);
     if (flag === '--audit-only' && mode === 'wrap') { opts.auditOnly = true; continue; }
     if (flag === '--screen-atomic' && mode === 'wrap') { opts.screenAtomic = true; continue; }
     if (flag === '--histor-revision-all' && mode === 'wrap') { opts.historRevisionAll = true; continue; }
     if (flag === '--histor-declared-all' && mode === 'wrap') { opts.historDeclaredAll = true; continue; }
     if (flag === '--require-approval' && mode === 'wrap') { continue; }
+    if (flag === '--no-malware-update' && mode === 'wrap') { opts.malwareUpdate = false; continue; }
+    if (flag === '--no-dependency-cutoff' && mode === 'wrap') { opts.dependencyCutoff = false; continue; }
     const allowed = mode === 'wrap'
-      ? ['--id', '--state-dir', '--policy', '--feed', '--feed-key', '--verdict-log', '--call-record', '--results', '--flow', '--ask', '--screen-read', '--screen-read-input', '--histor-revision', '--histor-declared', '--histor-url', '--mask', '--mask-credentials', '--mask-personal', '--approvers']
+      ? ['--id', '--state-dir', '--policy', '--feed', '--feed-key', '--verdict-log', '--call-record', '--results', '--flow', '--ask', '--screen-read', '--screen-read-input', '--histor-revision', '--histor-declared', '--histor-url', '--mask', '--mask-credentials', '--mask-personal', '--approvers', '--min-release-age', '--min-release-age-exclude']
       : ['--id', '--state-dir', '--feed', '--feed-key', '--approver-key', '--as'];
     if (!allowed.includes(flag)) throw new Error(`Unknown flag ${flag}`);
     const value = argv.shift();
@@ -100,6 +113,8 @@ export async function parseWrapArgs(argv: string[]): Promise<WrapOptions> {
       case '--as': approverName = value; break;
       case '--verdict-log': opts.verdictLog = value; break;
       case '--call-record': opts.callRecord = value; break;
+      case '--min-release-age': opts.minReleaseAgeMs = parseAge(value); break;
+      case '--min-release-age-exclude': opts.minReleaseAgeExclude!.push(value); break;
       case '--flow':
         // The name joins `mcp__NAME__tool`: a slug with no double underscore, so the tool part stays unambiguous.
         if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(value) || value.includes('__')) throw new Error('--flow must be a server name (letters, digits, ., _ or -, no "__")');

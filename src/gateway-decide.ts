@@ -24,6 +24,7 @@ import { displaySafe } from './index.js';
 import { secretPattern } from './flow-guard-fingerprints.js';
 import type { McpServerRef } from './types.js';
 import { Masker, MaskRefusal, USER_ORIGIN, maskSummary } from './mask.js';
+import { GatewayCallTraces, type CallTrace } from './gateway-trace.js';
 
 export type GatewayDecision = 'allow' | 'deny' | 'ask';
 
@@ -74,7 +75,7 @@ const TOOL = /^[A-Za-z0-9_.:-]{1,128}$/;
 const SERVER = /^[A-Za-z0-9_-]{1,64}$/;
 const ID = /^[A-Za-z0-9_.:@-]{1,200}$/;
 
-interface Grant { session: string; tool: string; args: string; expires: number; approved: boolean; chat: string; user: string; code: string; preview?: string }
+interface Grant { session: string; tool: string; args: string; expires: number; approved: boolean; chat: string; user: string; code: string; preview?: string; traceId?: string }
 
 /**
  * Approval codes on disk (`<stateDir>/gateway/approvals`), so a restart keeps them and several gateway processes on one
@@ -107,9 +108,9 @@ class GrantStore {
     this.drop(this.codePath(g.code));
     return g;
   }
-  pendingCode(key: string): string | undefined {
+  pending(key: string): Grant | undefined {
     const g = this.read(key);
-    return g && !g.approved && g.expires > this.now() && this.codeTarget(g.code) === key ? g.code : undefined;
+    return g && !g.approved && g.expires > this.now() && this.codeTarget(g.code) === key ? g : undefined;
   }
   private codeTarget(code: string): string | undefined {
     try { return readFileSync(this.codePath(code), 'utf8').trim(); } catch { return undefined; }
@@ -234,6 +235,7 @@ export function checkWho(who: Who): Who {
 }
 
 export class Decider {
+  readonly callTraces: GatewayCallTraces;
   readonly env: NodeJS.ProcessEnv;
   readonly cwd: string;
   private grants: GrantStore;
@@ -241,7 +243,8 @@ export class Decider {
   /** Placeholders per chat, in memory only (mask.ts). The header values the gateway sends its servers are masked too. */
   readonly masker: Masker;
 
-  constructor(readonly config: GatewayConfig, env: NodeJS.ProcessEnv = process.env, private now: () => number = Date.now) {
+  constructor(readonly config: GatewayConfig, env: NodeJS.ProcessEnv = process.env, private now: () => number = Date.now, reportError?: (message: string) => void) {
+    this.callTraces = new GatewayCallTraces(config.stateDir, reportError);
     this.env = flowEnv(config, env);
     // The flow guard resolves local paths against a project folder; the gateway has none, so it gets an empty one.
     this.cwd = join(config.stateDir, 'gateway', 'cwd');
@@ -369,10 +372,15 @@ export class Decider {
 
   /** Before a call. `allow` runs it; `deny` refuses it; `ask` refuses it until the code is approved. */
   /** `bind` replaces the argument digest an approval is tied to (the OpenAPI proxy binds the exact request). */
-  pre(who: Who, server: string, tool: string, args: Record<string, unknown>, bind?: string, terminalDocument = false): PreAnswer {
+  pre(who: Who, server: string, tool: string, args: Record<string, unknown>, bind?: string, terminalDocument = false, trace?: CallTrace): PreAnswer {
     const { name, input } = guardCall(server, tool, args);
     const hash = bind ?? argsHash(args);
-    const detail: FlowPreDetail = {};
+    const detail: FlowPreDetail = { recordPolicyRevision: trace !== undefined };
+    const finish = (answer: PreAnswer, approvalRequestId?: string): PreAnswer => {
+      trace?.record({ stage: 'decision', decision: answer.decision, mode: answer.mode, reason: answer.reason,
+        resolution: answer.resolution, wouldRefuse: answer.wouldRefuse, policyRevision: detail.policyRevision, approvalRequestId });
+      return answer;
+    };
     let session: string | undefined;
     let d;
     const terminal = server === 'builtin' && tool.startsWith('terminal:') ? { terminal_user_id: who.user || '' } : {};
@@ -388,41 +396,43 @@ export class Decider {
       if (session) this.note(session, who, { tool: safeToolName(name), decision: 'deny', reason, resolution: 'guard_error' });
       // Runtime errors may contain the arguments being checked. Return a fixed diagnostic for them.
       const message = e instanceof FlowPolicyError ? e.message : 'WARDEN flow guard could not check this call. Refused (guard_error).';
-      return { decision: 'deny', reason, mode: detail.mode ?? 'unavailable', message };
+      return finish({ decision: 'deny', reason, mode: detail.mode ?? 'unavailable', message });
     }
     const mode = detail.mode ?? 'unavailable';
     if (!d) {
       // In audit the flow guard still names the rule that would have refused the call: say so, the pilot counts these.
       const would = mode === 'audit' && detail.reason ? { wouldRefuse: detail.reason } : {};
       this.note(session, who, { tool: safeToolName(name), decision: 'allow', ...(mode === 'audit' ? { resolution: 'audit' } : {}), ...would });
-      return { decision: 'allow', mode, ...(mode === 'audit' ? { resolution: 'audit' as const } : {}), ...would,
-        ...(detail.terminalDocument ? { terminalDocument: true as const } : {}) };
+      return finish({ decision: 'allow', mode, ...(mode === 'audit' ? { resolution: 'audit' as const } : {}), ...would,
+        ...(detail.terminalDocument ? { terminalDocument: true as const } : {}) });
     }
     const reason = detail.reason;
     if (d.permissionDecision === 'deny') {
       this.note(session, who, { tool: safeToolName(name), decision: 'deny', reason });
-      return { decision: 'deny', reason, mode, message: d.permissionDecisionReason };
+      return finish({ decision: 'deny', reason, mode, message: d.permissionDecisionReason });
     }
     if (!who.chat) {
       // A code issued here could never be redeemed (no chat to answer from); a fresh one per retry would only fill the store.
       this.note(session, who, { tool: safeToolName(name), decision: 'deny', reason, resolution: 'no_chat' });
-      return { decision: 'deny', reason, mode, message: `${d.permissionDecisionReason}\nThe calling chat is unknown, so this call cannot be approved.` };
+      return finish({ decision: 'deny', reason, mode, message: `${d.permissionDecisionReason}\nThe calling chat is unknown, so this call cannot be approved.` });
     }
     this.sweep();
     const key = GrantStore.key(session, name, hash);
-    if (this.grants.claim(key)) {
+    const claimed = this.grants.claim(key);
+    if (claimed) {
       flowApproval({ session_id: session, tool_name: name }, 'approved', this.env);
       this.note(session, who, { tool: safeToolName(name), decision: 'allow', reason, resolution: 'approved' });
-      return { decision: 'allow', reason, mode, resolution: 'approved' };
+      return finish({ decision: 'allow', reason, mode, resolution: 'approved' }, claimed.traceId);
     }
     // The same pending call keeps its code: a retry before the person answers must not hand out new ones.
-    let code = this.grants.pendingCode(key);
+    const pending = this.grants.pending(key);
+    let code = pending?.code;
     if (!code) {
       if (this.grants.count() >= MAX_GRANTS) throw new GatewayError(503, 'too many pending approvals');
-      code = this.grants.create(key, { session, tool: name, args: hash, expires: this.now() + this.config.approvalTtlSeconds * 1000, approved: false, chat: who.chat, user: who.user, preview: previewArgs(args) });
+      code = this.grants.create(key, { session, tool: name, args: hash, expires: this.now() + this.config.approvalTtlSeconds * 1000, approved: false, chat: who.chat, user: who.user, preview: previewArgs(args), traceId: trace?.id });
     }
     this.note(session, who, { tool: safeToolName(name), decision: 'ask', reason });
-    return { decision: 'ask', reason, mode, code, message: d.permissionDecisionReason, preview: previewArgs(args) };
+    return finish({ decision: 'ask', reason, mode, code, message: d.permissionDecisionReason, preview: previewArgs(args) }, pending?.traceId);
   }
 
   /** What the person answered. Only the adapter calls this, on the person's own message or dialog answer. */
@@ -440,6 +450,7 @@ export class Decider {
     // A code from another chat or user, an expired one or one already answered is refused alike.
     const g = this.grants.answer(code.toUpperCase(), who, approved);
     if (!g) return { ok: false };
+    if (g.traceId) this.callTraces.record(g.traceId, { stage: 'approval', outcome: approved ? 'granted' : 'declined', source: 'platform_adapter' });
     if (!approved) {
       flowApproval({ session_id: g.session, tool_name: g.tool }, 'declined', this.env);
       this.note(g.session, who, { tool: safeToolName(g.tool), resolution: 'declined' });

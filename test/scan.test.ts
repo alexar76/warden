@@ -470,7 +470,7 @@ describe('scan: HISTOR, privacy first', () => {
     expect(quiet.historAvailable).toBe(2); // the private registry and the local file are not counted
     expect(quiet.servers.every(s => s.histor === undefined)).toBe(true);
     for (const text of [toTable(quiet, dir, false), toMarkdown(quiet, dir)]) {
-      expect(text).toMatch(/2 of these servers are public .*Add --histor.*Nothing was sent to it in this run\./);
+      expect(text).toMatch(/2 of these servers are public .*Add --histor.*Nothing about your servers was sent to it in this run\./);
     }
     expect(JSON.parse(toJson(quiet)).historAvailable).toBe(2);
     expect(historHint(1)).toMatch(/^1 of these servers is public /);
@@ -674,7 +674,7 @@ describe('scan: HISTOR, privacy first', () => {
       ['npx', ['-y', './local-dir'], undefined],
       ['uvx', ['--from', 'git+https://github.com/o/r', 'x'], undefined],
       ['uvx', ['--index-url', 'https://pypi.corp.example.com/simple', 'x'], undefined],
-      ['npx', ['-y', 'Not_Lowercase'], undefined],
+      ['npx', ['-y', 'JSONStream'], undefined], // the log takes no capitals; the malware list and the registry do
       ['python', ['-m', 'mcp_server_time'], undefined],
       ['docker', ['run', '-i', 'mcp/time'], undefined],
     ];

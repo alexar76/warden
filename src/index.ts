@@ -40,6 +40,11 @@ export { MalwareList, MalwareListGate, matchPackage, matchEntry, compareVersions
 export type { MalwareEntry, MalwareListSource, MalwareListStatus, MalwareMatch, MalwareMatchKind, MalwareRange, MalwareSource } from "./malware-list.js";
 export { launchPackage } from "./launch-package.js";
 export type { LaunchPackage, LaunchEcosystem } from "./launch-package.js";
+// These two ask the network, unlike the gates: which release a launch line would get and how old it is, and today's malware list.
+export { checkLaunch } from "./launch-check.js";
+export type { LaunchCheck, LaunchCheckOptions } from "./launch-check.js";
+export { currentMalwareList, parseMalwareFeed } from "./malware-feed.js";
+export type { MalwareFeed, MalwareFeedOptions, MalwareListInUse } from "./malware-feed.js";
 export { EgressGuard, isSensitiveTool, classifyTools } from "./sandbox.js";
 export { canonicalize, parseJsonStrict, CanonicalizationError, MAX_SAFE_JSON_INTEGER } from "./jcs.js";
 export type { CanonicalizationCode } from "./jcs.js";

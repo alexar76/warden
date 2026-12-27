@@ -20,6 +20,7 @@ import { packageVersion } from './mcp-rpc.js';
 import { displaySafe } from './index.js';
 import { MaskRefusal, USER_ORIGIN } from './mask.js';
 import { portkeyVerdict } from './gateway-portkey.js';
+import { GatewayCallTraces, isCallId, isChangeId, linkedApproval, publicTraceEvidence } from './gateway-trace.js';
 
 export { operationsOf };
 
@@ -53,7 +54,7 @@ function send(res: ServerResponse, status: number, body: unknown): void {
 export interface Gateway { server: Server; decider: Decider; config: GatewayConfig; close(): Promise<void> }
 
 export function createGateway(config: GatewayConfig, env: NodeJS.ProcessEnv = process.env, logLine: (m: string) => void = m => stderr.write(`warden-gateway: ${displaySafe(m, 4000)}\n`)): Gateway {
-  const decider = new Decider(config, env);
+  const decider = new Decider(config, env, Date.now, logLine);
   const mcp = new Map(config.servers.filter(s => s.type === 'mcp-http').map(s => [s.name, new McpProxy(s, config, decider, logLine)]));
   const openapi = new Map(config.servers.filter(s => s.type === 'openapi').map(s => [s.name, new OpenApiProxy(s, config, decider, logLine)]));
   const mcpTokens = new Map(config.servers.filter(s => s.openwebuiUserEmailToken).map(s => [s.name, s.openwebuiUserEmailToken!]));
@@ -162,7 +163,11 @@ export function createGateway(config: GatewayConfig, env: NodeJS.ProcessEnv = pr
   });
   server.requestTimeout = 0; // the MCP GET stream is long-lived; upstream requests carry their own timeout
   server.headersTimeout = 30_000;
-  const purge = () => { const n = decider.purge(); if (n) logLine(`removed ${n} chat state files older than ${config.retentionDays} days`); };
+  const purge = () => {
+    const n = decider.purge();
+    if (n) logLine(`removed ${n} chat state files older than ${config.retentionDays} days`);
+    if (config.traceMcpCalls) decider.callTraces.purge(config.retentionDays);
+  };
   purge();
   const timer = setInterval(purge, 6 * 3_600_000);
   timer.unref();
@@ -174,6 +179,7 @@ export function createGateway(config: GatewayConfig, env: NodeJS.ProcessEnv = pr
 
 const USAGE = `Usage: warden-mcp gateway --config gateway.json
        warden-mcp gateway labels --config gateway.json
+       warden-mcp gateway trace --state-dir DIR [--call-id UUID [--histor-change ID]]
 
 Runs the HTTP proxy for MCP (Streamable HTTP) and OpenAPI tool servers and the flow-guard decision service for
 platforms without agent hooks, such as OpenWebUI. See docs/gateway.md and docs/openwebui.md.
@@ -182,13 +188,46 @@ platforms without agent hooks, such as OpenWebUI. See docs/gateway.md and docs/o
 export async function runGatewayCli(argv: string[]): Promise<number> {
   const args = [...argv];
   const labels = args[0] === 'labels';
-  if (labels) args.shift();
+  const trace = args[0] === 'trace';
+  if (labels || trace) args.shift();
   let configPath: string | undefined;
+  let traceDir: string | undefined;
+  let callId: string | undefined;
+  let historChange: string | undefined;
   while (args.length) {
     const a = args.shift()!;
     if (a === '--config') configPath = args.shift();
+    else if (trace && a === '--state-dir') traceDir = args.shift();
+    else if (trace && a === '--call-id') callId = args.shift() ?? '';
+    else if (trace && a === '--histor-change') historChange = args.shift() ?? '';
     else if (a === '--help' || a === '-h') { stdout.write(USAGE); return 0; }
     else { stderr.write(`warden-mcp gateway: unknown argument ${displaySafe(a, 100)}\n${USAGE}`); return 2; }
+  }
+  if (trace) {
+    if ((!traceDir && !configPath) || (traceDir && configPath) || (callId !== undefined && !isCallId(callId)) ||
+        (historChange !== undefined && (!callId || !isChangeId(historChange)))) {
+      stderr.write(USAGE);
+      return 2;
+    }
+    try {
+      const traces = new GatewayCallTraces(traceDir ?? loadGatewayConfig(configPath!).stateDir);
+      if (!callId) {
+        stdout.write(JSON.stringify({ recent: traces.recent() }, null, 2) + '\n');
+        return 0;
+      }
+      const events = traces.read(callId);
+      const approvalRequest = linkedApproval(events, traces);
+      let histor: Awaited<ReturnType<typeof publicTraceEvidence>> | undefined;
+      if (historChange) {
+        try { histor = await publicTraceEvidence(events, historChange); }
+        catch { histor = { status: 'unavailable' }; }
+      }
+      stdout.write(JSON.stringify({ callId, events, approvalRequest, histor }, null, 2) + '\n');
+      return 0;
+    } catch (error) {
+      stderr.write(`warden-mcp gateway trace: ${displaySafe(error instanceof Error ? error.message : String(error), 2000)}\n`);
+      return 2;
+    }
   }
   if (!configPath) { stderr.write(USAGE); return 2; }
   let config: GatewayConfig;

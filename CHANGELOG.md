@@ -1,7 +1,51 @@
 # Changelog
 
-## 0.44.0 — 2026-12-26 (HISTOR upgrade briefs and offline comparison)
+## 0.45.0 — 2026-12-27 (the package is checked before the server starts)
 
+0.44.0 was not published to npm; its changes, listed below, come with this release.
+
+- **`scan` and `wrap` look at the release before anything starts.** `npx -y some-mcp` runs whatever was published last,
+  so a hijacked release did its work before WARDEN could read a tool description: 0.44.0 started the pulled release
+  0.18.1 of `zotero-mcp-server` and answered allow. Now a release younger than three days waits (`RELEASE_TOO_NEW`), and
+  one that was taken down (`RELEASE_REMOVED`), or whose project PyPI has quarantined or npm has replaced with an empty
+  placeholder (`RELEASE_QUARANTINED`), does not start. A name nobody has registered is reported (`PACKAGE_NOT_FOUND`),
+  and so is a line from which WARDEN cannot tell what starts, code from a git repository without a commit included
+  (`RELEASE_NOT_CHECKED`). `--min-release-age 7`, `12h` or `0`,
+  `--min-release-age-exclude NAME`. Of 46 npm packages with `mcp` in the name that look hijacked, OpenSSF listed 35
+  within three days (`docs/evidence/before-start-2026-12-26`).
+- `wrap` starts the exact release it checked: the newest one that is old enough, with a date that holds its dependencies
+  (`npx --before`, `uvx --exclude-newer`). It remembers the choice, so the next start gets the same packages, also when
+  the registry does not answer: about 4 seconds in our runs. Pins and approvals still belong to the configured line.
+- **Today's list of malicious packages.** HISTOR rebuilds the list every hour and publishes it as one signed file.
+  `scan`, `wrap` and `protect` download it at most every six hours, check signature, size and hash, and fall back to
+  the list in the package; the report then says `(not today's)`. Everybody gets the same bytes, so the server does not
+  learn which packages you run.
+  `--no-malware-update` keeps to the list in the package, which is now of 26 December 2026 (239,742 records).
+- **`warden-mcp protect`** writes the checked releases and dates into the configs of Claude Code, Claude Desktop, Cursor,
+  VS Code and Windsurf. It shows the plan first, writes with `--apply`, changes only the launch lines (comments and
+  formatting stay), moves forward with `--update` and goes back with `--undo`, one `--apply` per call. `--wrap` puts
+  `warden-mcp wrap` in front of each server instead, and moves a line with an older WARDEN to this version. Where npm
+  already waits by itself (`min-release-age`) no date is written: npm 11.11 to 11.15 refuses the two together.
+  Guide in five languages: `docs/protect.md`.
+- The same in the browser, with nothing installed: https://warden.modelmarket.dev/pin/
+- `scan --no-launch` and the GitHub Action start nothing, so a line without an exact version gets a note there when its
+  newest release is too new; an exact version that is too new fails the check. New Action inputs: `min-release-age`,
+  `min-release-age-exclude`. For the Claude Code session check: `WARDEN_MIN_RELEASE_AGE`,
+  `WARDEN_MIN_RELEASE_AGE_EXCLUDE`; its message now names the command that repairs the config.
+- `WARDEN_OFFLINE=1` turns off the release lookup and the list download. A package that `.npmrc`, `uv.toml` or the
+  entry's environment takes from another registry is never asked about at the public one.
+- `scan` says that a first install may be what took too long, instead of only "no answer within 30000 ms".
+- **The launch line is read as the launcher reads it**, by the malware list as well: options before the subcommand and
+  with a value of their own (`npx --omit dev pkg`), `--tag`, `env …`, `sh -c "…"`, `uv run --with`, and the entry's
+  `npm_config_…` and `UV_…` settings. An option WARDEN does not know is said to be one, where the word after it was
+  taken for the package. npm names with capital letters are read too: 103 names in the malware list have them.
+- A `cmd /c npx … @aimarket/warden wrap -- …` line, the form Windows configs use, is recognised as a wrapped server.
+- The library exports `checkLaunch`, `currentMalwareList` and `parseMalwareFeed`. The gates themselves still open no socket.
+
+- `openwebui setup --trace-mcp-calls` records a local timeline for proxied MCP calls. `gateway trace`
+  joins the definition, policy decision, approval and retry to the response observed at the gateway.
+  Supply a public HISTOR change ID to link the call to a matching recorded contract. The timeline
+  stores metadata and fingerprints. We verified the full path in OpenWebUI with a live Formguide call.
 - `scan --histor --lock FILE --histor-upgrade-brief WORKFLOWS.json` reports which workflows to retest
   when the reviewed MCP tool definitions drift. WARDEN verifies the exact change with HISTOR before
   submitting public tool names. Workflow names stay local, and the checklist appears in the terminal,

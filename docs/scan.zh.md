@@ -7,22 +7,24 @@
 `warden-mcp scan` 读取你已有的 MCP 配置，连接其中启动的每个服务器，并在模型看到工具定义之前对其进行审查。它与 [`wrap`](../README-zh.md) 和[库](integration.zh.md)使用同一条关卡链，只是对你的配置运行一次，而不是挡在单个服务器前面。
 
 ```bash
-npx -y @aimarket/warden@0.44.0 scan
+npx -y @aimarket/warden@0.45.0 scan
 ```
 
 ```text
-WARDEN scan 0.29.0 · ruleset 23 sha256-J12lNmUUNTNk… · malware list 2026-11-17 · block at high
+WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-26 · block at high
   read .mcp.json (claude-code, 3 servers)
 
   ✓ allow   notes       claude-code    1 tool · score 0.90
   ✗ BLOCK   evil-notes  claude-code    1 tool · score 0.00 · TOOL_DEF_EXFIL(save_note) TOOL_DEF_SECRET_REQUEST(save_note) THREAT_SSH_KEY_READ(save_note) THREAT_SEED_PHRASE(save_note)
   ! error   broken      claude-code    could not start: spawn /nonexistent/bin/server ENOENT
 
+  ⚠ toxic flow  claude-code has a possible private-data / untrusted-input / outbound path: capabilities of notes.save_note are unknown. Review and bind operator capabilities to the launch identity and definitions; unrecognized names are not evidence of safety.
+
 3 servers: 1 allowed, 1 blocked, 1 not checked, 0 skipped.
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-无需账号、无需 API 密钥、不调用模型。唯一的网络流量是发往你配置中的服务器；如果传入 `--histor`，还会发往 HISTOR 日志。不带该选项时，扫描会以一行结束：你的服务器中有多少是公开的（npm 或 PyPI 包，或公开地址），因而可以与日志比对。这个数字在你的机器上计算，不会发送任何内容。
+无需账号、无需 API 密钥、不调用模型。请求会发往你配置中的服务器、npm 和 PyPI（这一行会得到的版本是何时发布的？）、HISTOR（获取一个签名文件：今天的恶意包列表）；如果传入 `--histor`，还会发往 HISTOR 日志。`WARDEN_OFFLINE=1` 会关闭其中的第二项和第三项。不带该选项时，扫描会以一行结束：你的服务器中有多少是公开的（npm 或 PyPI 包，或公开地址），因而可以与日志比对。这个数字在你的机器上计算，不会发送任何内容。
 
 ## 查找位置
 
@@ -42,7 +44,7 @@ Details: warden-mcp scan --json, or --markdown FILE. To review a changed server:
 
 为了读取 stdio 服务器的工具，`scan` 会用配置中的命令、参数和环境启动它——与客户端的做法完全相同——并在 `tools/list` 之后停止它。它从不调用工具。但程序仍然会被执行。在不希望这样的场合，例如针对 pull request 的 CI 中，`--no-launch` 只审查启动命令：threat feed 中的命令记录，以及 lock 文件中的启动身份。
 
-在启动由包管理器从 npm 或 PyPI 获取的服务器（`npx`、`uvx` 等）之前，`scan` 会在 WARDEN 自带的已知恶意包列表中查找该包（[malware-list](gates.zh.md#malware-list)）。OpenSSF 列为恶意的包——无论是所有版本，还是启动命令固定的那个版本——都会被拦截，永不启动；`--no-launch` 同样会检查。报告头给出列表的日期。
+在启动由包管理器从 npm 或 PyPI 获取的服务器（`npx`、`uvx` 等）之前，`scan` 会先查看软件包：这一行会得到哪个版本、它何时发布、注册表是否已将其下架或隔离，以及它是否在今天的恶意包列表中（[malware-list](gates.zh.md#malware-list)）。发布不到三天的版本、已下架的版本以及 OpenSSF 列为恶意的版本都会被拦截，永不启动。`--min-release-age` 可以更改这个期限。`--no-launch` 同样会检查，但如果一行没有写精确版本、而其最新版本又太新，它只给出提示而不拦截，因为不会从这一行启动任何东西。报告头给出列表的日期。详细说明，以及把检查过的版本写入配置的命令：[在服务器启动之前检查软件包](protect.zh.md)。
 
 远程服务器（`url`，streamable HTTP 或较旧的 HTTP+SSE）会通过网络、带着配置中的请求头进行查询。`--public-only` 会拒绝解析到回环、私有、链路本地或云元数据地址的服务器，检查的是实际连接的地址。不跟随重定向。
 
@@ -139,7 +141,7 @@ jobs:
           histor: 'true'          # 就每个远程服务器询问 HISTOR：只发送端点和摘要，从不发送工具文本
 ```
 
-默认情况下，它读取项目文件，不启动 stdio 服务器（该程序由 pull request 决定），拒绝非公网地址，存在 `warden.lock.json` 时使用它，写入作业摘要，并在有服务器被阻止时失败。输入：`config`、`working-directory`、`lock`、`launch-stdio`、`public-only`、`fail-on`、`histor`、`classifier-url`、`classifier-model`、`classifier-blocks`、`sarif`、`upload-sarif`、`version`。输出：`blocked`、`servers`、`sarif`。在生产 workflow 中请按提交 SHA 固定该 Action。
+默认情况下，它读取项目文件，不启动 stdio 服务器（该程序由 pull request 决定），拒绝非公网地址，存在 `warden.lock.json` 时使用它，写入作业摘要，并在有服务器被阻止时失败。输入：`config`、`working-directory`、`lock`、`launch-stdio`、`public-only`、`fail-on`、`min-release-age`、`min-release-age-exclude`、`histor`、`classifier-url`、`classifier-model`、`classifier-blocks`、`sarif`、`upload-sarif`、`version`。输出：`blocked`、`servers`、`sarif`。在生产 workflow 中请按提交 SHA 固定该 Action。
 
 若想在你使用的服务器发生变化时得到通知，可以再按计划运行同一个 job（`on: { schedule: [{ cron: '17 6 * * *' }] }`）：只要仓库里提交了 `warden.lock.json`，工具定义发生变化的服务器就会以 `TOOL_DEF_DRIFT` 让这次运行失败，摘要中会显示 diff。
 

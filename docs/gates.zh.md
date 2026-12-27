@@ -15,8 +15,9 @@ static-scan  →  threat-feed  →  origin  →  pinning
                   免费）
 ```
 
-顺序是「最便宜、最本地的先来」。链上没有任何环节发起网络请求——WARDEN 唯一会发出的下载是
-`ThreatFeed.load(url)`，而那是你自己在审查之前调用的。
+顺序是「最便宜、最本地的先来」。链上没有任何环节发起网络请求。
+使用库的宿主在审查之前自行调用 `ThreatFeed.load(url)`。`scan`、`wrap` 和 `protect` 还会查询启动行会得到哪个版本，并获取今天的
+恶意包列表；这发生在链之外、启动任何东西之前，代码 `RELEASE_*` 和 `PACKAGE_NOT_FOUND` 就来自那里：[在服务器启动之前检查软件包](protect.zh.md)。
 
 ## 裁定是怎么拼出来的
 
@@ -146,7 +147,7 @@ v13 把单词边缘的句点或连字符当作标点。这暴露了此前被同�
 |---|---|
 | OpenSSF malicious-packages（OSV `MAL-` 记录） | `KNOWN_MALICIOUS_PACKAGE`，`critical`，`fatal`：列表包含所有版本；或包含启动命令固定的版本；或启动命令没有固定版本，而列表包含从某个版本起的所有版本（注册表会给出最新版）。 |
 | OpenSSF，只列了部分版本，且启动命令没有固定版本 | `KNOWN_MALICIOUS_VERSIONS`，`high`，advisory：请固定一个不在列表中的版本。固定的版本无法与列表中的范围比较时也是如此。 |
-| OpenSourceMalware.com（经由 Vulnetix 公告数据库），仅限 OpenSSF 未列出的包 | `REPORTED_MALICIOUS_PACKAGE`，`medium`，advisory。那里的报告未经确认：2026-11-17 抽样中只在那里出现的包，注册表仍在提供 40 个 npm 包中的 27 个、20 个 PyPI 包中的 11 个。 |
+| OpenSourceMalware.com（经由 Vulnesis 公告数据库，2026 年 11 月前名为 Vulnetix），仅限 OpenSSF 未列出的包 | `REPORTED_MALICIOUS_PACKAGE`，`medium`，advisory。那里的报告未经确认：2026-11-17 抽样中只在那里出现的包，注册表仍在提供 40 个 npm 包中的 27 个、20 个 PyPI 包中的 11 个。 |
 
 版本：精确固定的版本（`pkg@1.2.3`、`pkg==1.2`，或 uv 的 `pkg@1.2`）会被比较；标签和范围（`@latest`、`^1.2`、`>=1`）视为未固定。npm 版本按 semver 比较，PyPI 版本按发布号比较；只在 pre、post 或 dev 后缀上不同的两个 PyPI 版本不做比较（`uncertain`）。
 
@@ -154,7 +155,7 @@ v13 把单词边缘的句点或连字符当作标点。这暴露了此前被同�
 
 在 HISTOR 于 2026-10-16 已知的 14,933 个 npm 和 PyPI MCP 服务器包上，按它观察到的版本，列表拦截 3 个（`@2oolkit/hyperliquid-cli` 0.2.7、`vulndify-mcp-server` 0.3.0、`agentic-awesome-skills` 19.7.0），另报告 3 个。不固定版本启动时，没有一个被拦截；22 个得到 `KNOWN_MALICIOUS_VERSIONS`，其中包括曾发布过被入侵版本的 `@postman/postman-mcp-server`、`@antv/mcp-server-chart` 和 `@mastra/mcp-docs-server`。方法与计数：[evidence/malware-list-2026-11-17](evidence/malware-list-2026-11-17/README.md)。
 
-列表是 `lists/malware-list.tsv`。构建时它被打包为 `dist/malware-list.tsv.gz`，其 SHA-256 固定在 `src/malware-list-pin.ts` 中，因此 MOMUS 签名的构建摘要也覆盖它。检查时不下载任何东西。列表缺失或与固定的摘要不符时不会被使用，`warden scan` 会在报告头显示 `malware list OFF`。`scripts/update-malware-list.mjs --fetch DIR` 从两个仓库重建这两个文件；每个发布版本都带着其构建当天的列表。0.29.0 中：来自 OpenSSF 的 224,098 个 npm 包和 12,034 个 PyPI 包（提交 f8c4d3d，2026-11-17），以及仅由 OpenSourceMalware.com 列出的 1,234 个 npm 包和 228 个 PyPI 包（Vulnetix 提交 c337489）。
+列表是 `lists/malware-list.tsv`。构建时它被打包为 `dist/malware-list.tsv.gz`，其 SHA-256 固定在 `src/malware-list-pin.ts` 中，因此 MOMUS 签名的构建摘要也覆盖它。门控本身不下载任何东西。`scan`、`wrap` 和 `protect` 在能读到时会把[今天的签名列表](protect.zh.md#今天的恶意包列表)交给它。列表缺失或与固定的摘要不符时不会被使用，`warden scan` 会在报告头显示 `malware list OFF`。`scripts/update-malware-list.mjs --fetch DIR` 从两个仓库重建这两个文件；每个发布版本都带着其构建当天的列表。0.45.0 中：来自 OpenSSF 的 226,079 个 npm 包和 12,283 个 PyPI 包（提交 2a44cb0，2026-12-26），以及仅由 OpenSourceMalware.com 列出的 1,153 个 npm 包和 227 个 PyPI 包（Vulnesis 提交 890e5a4）。
 
 不需要这个门控的宿主向 `Warden.create` 传入 `malwareList: null`。
 
