@@ -34,6 +34,15 @@ describe('release rhythm', () => {
     expect(rhythmProblems(log('## 0.42.1 — 2026-12-02 (security: wrap bypass reported by a user)', '## 0.42.0 — 2026-12-01'), '0.42.1')).toEqual([]);
   });
 
+  it('limits the approved early Open WebUI pilot release to its exact version and dates', () => {
+    const pilot = '## 0.45.1 — 2026-12-28 (Open WebUI pilot labels)';
+    const previous = '## 0.45.0 — 2026-12-27';
+    expect(rhythmProblems(log(pilot, previous), '0.45.1')).toEqual([]);
+    expect(rhythmProblems(log(pilot.replace('12-28', '12-29'), previous), '0.45.1')).toHaveLength(1);
+    expect(rhythmProblems(log(pilot, previous.replace('0.45.0', '0.44.9')), '0.45.1')).toHaveLength(1);
+    expect(rhythmProblems(log(pilot.replace('0.45.1', '0.45.2'), previous), '0.45.2')).toHaveLength(1);
+  });
+
   it('needs a heading for the version being published', () => {
     expect(rhythmProblems(log('## 0.42.0 — 2026-12-01'), '0.43.0')[0]).toContain('no "## 0.43.0');
   });

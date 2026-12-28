@@ -7,7 +7,7 @@
 // (0.28.0 → 0.42.0). Each release makes the npm mirrors download the package again, so the download count
 // stopped meaning people, and a user who pinned a version saw it go stale within days. This check makes the
 // rule hold at publish time: the version being published must be at least MIN_DAYS after the previous one,
-// unless its CHANGELOG heading says it is a security release (a fix for a reported bypass).
+// except for security releases (fixes for reported bypasses) and the approved 0.45.1 pilot release.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +30,9 @@ export function rhythmProblems(changelog, version) {
   const previous = list[i + 1];
   if (!previous) return [];
   if (/\bsecurity\b/i.test(current.title)) return [];
+  // The maintainer approved this one early release for the Open WebUI pilot on 28 December 2026.
+  if (current.version === '0.45.1' && current.date === '2026-12-28' &&
+      previous.version === '0.45.0' && previous.date === '2026-12-27') return [];
   const days = (Date.parse(current.date) - Date.parse(previous.date)) / 86_400_000;
   if (days >= MIN_DAYS) return [];
   return [`${version} is dated ${current.date}, ${days} day(s) after ${previous.version} (${previous.date}); ` +

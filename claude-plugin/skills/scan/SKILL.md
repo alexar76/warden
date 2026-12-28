@@ -10,7 +10,7 @@ Run WARDEN against the MCP servers Claude Code starts for this project and repor
 1. Run, from the project root:
 
    ```bash
-   npx --yes @aimarket/warden@0.45.0 scan --client claude-code --json
+   npx --yes @aimarket/warden@0.45.1 scan --client claude-code --json
    ```
 
    Add `--lock warden.lock.json` when that file exists in the project root.
@@ -21,6 +21,6 @@ Run WARDEN against the MCP servers Claude Code starts for this project and repor
 
 4. If a server is blocked, explain the finding codes in plain words using the table at https://github.com/alexar76/warden/blob/main/docs/gates.md. Suggest one of: remove the server from the config, pin a reviewed version with `scan --lock warden.lock.json --update-lock` after the user has read the diff, or run it behind `warden-mcp wrap` for per-call checks.
 
-   For `RELEASE_TOO_NEW` or `RELEASE_REMOVED` the way out is another release, not a review of the tools: offer to run `npx --yes @aimarket/warden@0.45.0 protect --client claude-code`, show its plan, and add `--apply` only after the user agrees.
+   For `RELEASE_TOO_NEW` or `RELEASE_REMOVED` the way out is another release, not a review of the tools: offer to run `npx --yes @aimarket/warden@0.45.1 protect --client claude-code`, show its plan, and add `--apply` only after the user agrees.
 
 5. If `status` is `error`, say the server could not be checked and give its `error` text; it was not vetted.

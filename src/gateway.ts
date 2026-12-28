@@ -24,6 +24,16 @@ import { GatewayCallTraces, isCallId, isChangeId, linkedApproval, publicTraceEvi
 
 export { operationsOf };
 
+const INTERNAL_LABEL_SOURCES = {
+  mcp__openwebui__file: 'Attached file or uploaded document.',
+  mcp__openwebui__document: 'Document supplied as context.',
+  mcp__openwebui__knowledge: 'Knowledge base supplied as context.',
+  mcp__openwebui__other: 'Prior chat history or unguarded built-in sources.',
+  mcp__gateway__no_adapter_report: 'The Filter did not record a prompt for the chat. Check adapter coverage.',
+  mcp__gateway__unknown_chat: 'The call did not identify a chat.',
+  mcp__gateway__expired_state: 'Earlier chat state expired.',
+};
+
 function same(a: string, b: string): boolean {
   const x = Buffer.from(a), y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x, y);
@@ -234,7 +244,10 @@ export async function runGatewayCli(argv: string[]): Promise<number> {
   try { config = loadGatewayConfig(configPath); }
   catch (e) { stderr.write(`warden-mcp gateway: ${displaySafe(e instanceof Error ? e.message : String(e), 2000)}\n`); return 2; }
   if (labels) {
-    stdout.write((await import('./flow-guard.js')).flowLabelsReport(flowEnv(config)));
+    // Keep an ambiguous name in the operator list when an upstream can emit that same name.
+    const sources = new Map(Object.entries(INTERNAL_LABEL_SOURCES).filter(([tool]) =>
+      !config.servers.some(server => tool.startsWith(`mcp__${server.name}__`))));
+    stdout.write((await import('./flow-guard.js')).flowLabelsReport(flowEnv(config), sources));
     return 0;
   }
   const g = createGateway(config);

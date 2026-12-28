@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { createGateway, type Gateway } from '../src/gateway.js';
+import { createGateway, runGatewayCli, type Gateway } from '../src/gateway.js';
 import { parseGatewayConfig } from '../src/gateway-config.js';
 import { parseSse } from '../src/gateway-mcp.js';
 import { operationsOf, upstreamUrl } from '../src/gateway-openapi.js';
@@ -119,6 +119,47 @@ async function v1(base: string, path: string, body: any, token = TOKEN): Promise
   const r = await fetch(`${base}/v1/${path}`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
   return { status: r.status, body: await r.json() };
 }
+
+it('reports pending tool labels separately from gateway sources, including in older sessions', async () => {
+  const { g, dir } = setup([]);
+  const base = await start(g);
+  const who = { chat_id: 'labels-test', user_id: 'u1' };
+  for (const kind of ['file', 'other']) {
+    expect(await v1(base, 'source', { ...who, kind, name: 'test source' })).toMatchObject({ status: 200, body: { tainted: true } });
+  }
+  expect((await v1(base, 'pre', { ...who, server: 'builtin', tool_name: 'view_chat', tool_input: {} })).status).toBe(200);
+  for (const tool_name of ['view_chat', 'list_memories', 'create_tasks']) {
+    expect((await v1(base, 'post', { ...who, server: 'builtin', tool_name, tool_input: {}, tool_response: 'test result' })).status).toBe(200);
+  }
+
+  writeFileSync(join(dir, 'flow-policy.json'), JSON.stringify({ mode: 'ask', labels: {
+    mcp__owui__view_chat: ['private', 'untrusted'], 'mcp__owui__list_*': ['private'],
+  } }));
+  const configPath = join(dir, 'gateway.json');
+  const report = async (servers: unknown[]) => {
+    writeFileSync(configPath, JSON.stringify({ stateDir: dir, servers, tokenEnv: 'WARDEN_LABEL_TEST_TOKEN' }));
+    expect(await runGatewayCli(['labels', '--config', configPath])).toBe(0);
+    return output.mock.calls.at(-1)![0] as string;
+  };
+  vi.stubEnv('WARDEN_LABEL_TEST_TOKEN', TOKEN);
+  const output = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+  try {
+    const text = await report([]);
+    expect(text).toContain('Internal gateway sources and diagnostics');
+    expect(text).toContain('mcp__openwebui__file');
+    expect(text).toContain('mcp__openwebui__other');
+    expect(text).toContain('mcp__gateway__no_adapter_report');
+    expect(text).not.toContain('mcp__owui__view_chat');
+    expect(text).not.toContain('mcp__owui__list_memories');
+    expect(Object.keys(JSON.parse(text.slice(text.lastIndexOf('\n{'))).labels)).toEqual(['mcp__owui__create_tasks']);
+
+    const ambiguous = await report([{ name: 'openwebui', type: 'mcp-http', url: 'http://127.0.0.1:8765/mcp' }]);
+    expect(JSON.parse(ambiguous.slice(ambiguous.lastIndexOf('\n{'))).labels).toHaveProperty('mcp__openwebui__file');
+  } finally {
+    output.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});
 
 it('attests credential checks only when masking covers the requested origin', async () => {
   const args = { chat_id: 'edit', user_id: 'u1', server: 'openwebui-chat', value: ['Plain document'], require_credentials: true };

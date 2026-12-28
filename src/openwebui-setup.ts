@@ -47,6 +47,8 @@ export const BUILTIN_LABELS: Record<string, string[]> = {
   mcp__owui__view_note: ['private'], mcp__owui__search_notes: ['private'],
   mcp__owui__add_memory: ['destructive'], mcp__owui__update_memory: ['destructive'],
   mcp__owui__replace_memory_content: ['destructive'], mcp__owui__delete_memory: ['destructive'],
+  mcp__owui__create_tasks: ['destructive'], mcp__owui__update_task: ['private', 'untrusted', 'destructive'],
+  mcp__owui__view_chat: ['private', 'untrusted'],
   mcp__owui__execute_code: ['outbound', 'destructive'], mcp__owui__notify: ['outbound'],
   mcp__owui__create_calendar_event: ['destructive'], mcp__owui__update_calendar_event: ['destructive'],
   mcp__owui__delete_calendar_event: ['destructive'], mcp__owui__search_calendar_events: ['private'],

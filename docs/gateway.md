@@ -171,8 +171,11 @@ follow a policy `allow`. Use `--since` and `--until` with ISO timestamps for an 
 and `--json` for machine-readable output. Measure latency and unavailability from the client or monitoring data.
 
 `warden-mcp gateway labels --config gateway.json` lists the tools chats used without an operator label, with the
-guard's guess and a `labels` block to correct and paste into the flow policy. A tool without a label is treated as an
-unknown MCP tool: its result is outside text, and it counts as a send when its name or arguments say so.
+guard's guess and a `labels` block to correct and paste into the flow policy. It omits tools already covered by the
+current policy, even if an earlier session recorded them without a label. Internal sources and diagnostics, such as
+an attachment or a chat for which the Filter did not record a prompt, appear separately from tool labels. A tool
+without a label is treated as an unknown MCP tool: its result is outside text, and it counts as a send when its name
+or arguments say so.
 
 ### Inspect one MCP call
 

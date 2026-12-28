@@ -295,7 +295,11 @@ describe('warden-mcp openwebui setup', () => {
     for (const f of ['.env', 'backup/connections-before.json']) expect(statSync(join(dir, f)).mode & 0o077).toBe(0);
     const cfg = readFileSync(join(dir, 'config', 'gateway.json'), 'utf8');
     expect(cfg).not.toMatch(/up-secret|notes-key|[0-9a-f]{48}/);
-    expect(JSON.parse(readFileSync(join(dir, 'state', 'flow-policy.json'), 'utf8')).mode).toBe('audit');
+    expect(JSON.parse(readFileSync(join(dir, 'state', 'flow-policy.json'), 'utf8'))).toMatchObject({ mode: 'audit', labels: {
+      mcp__owui__create_tasks: ['destructive'],
+      mcp__owui__update_task: ['private', 'untrusted', 'destructive'],
+      mcp__owui__view_chat: ['private', 'untrusted'],
+    } });
 
     // The Filter is installed, on, and wired to the gateway.
     expect(owui.fn).toMatchObject({ is_active: true, is_global: true, valves: { gateway_url: gw, token: env.WARDEN_GATEWAY_TOKEN, approve_token: env.WARDEN_APPROVE_TOKEN } });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.45.1 — 2026-12-28 (Open WebUI pilot labels)
+
+- `gateway labels` reports internal sources and missing Filter prompts separately from tools that need labels.
+  Tools already covered by the current policy disappear from the review list, even if older sessions saw them unlabeled.
+- New Open WebUI setups label checklist creation and updates, and chat-history reads. For an existing installation,
+  add `mcp__owui__create_tasks` (`destructive`), `mcp__owui__update_task` (`private`, `untrusted`, `destructive`) and
+  `mcp__owui__view_chat` (`private`, `untrusted`) to its flow policy.
+
 ## 0.45.0 — 2026-12-27 (the package is checked before the server starts)
 
 0.44.0 was not published to npm; its changes, listed below, come with this release.
