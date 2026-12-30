@@ -3,6 +3,7 @@
 #
 #   scripts/openwebui-local-deploy.sh [--dir DIR] [--port 3000] [--fixtures-port 19101] [--tag v0.11.4-slim]
 #                                     [--project warden-openwebui] [--openrouter-key-file FILE] [--models a,b]
+#                                     [--warden-version X.Y.Z]
 #
 # DIR (default ~/warden-openwebui-local) gets the gateway build, the demo tool servers, state/ (gateway.json,
 # flow-policy.json in "audit", chat state) and .env with fresh tokens (kept on later runs). Then `docker compose up`
@@ -11,18 +12,23 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DIR="${WARDEN_OWUI_DIR:-$HOME/warden-openwebui-local}"; PORT=3000; FXPORT=19101; TAG=v0.11.4-slim
-PROJECT=warden-openwebui; KEYFILE=""; MODELS="qwen/qwen3.8-27b,minimax/minimax-m3"
+PROJECT=warden-openwebui; KEYFILE=""; MODELS="qwen/qwen3.8-27b,minimax/minimax-m3"; WARDEN_VERSION=
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dir) DIR="$2"; shift 2 ;; --port) PORT="$2"; shift 2 ;; --fixtures-port) FXPORT="$2"; shift 2 ;;
     --tag) TAG="$2"; shift 2 ;; --project) PROJECT="$2"; shift 2 ;; --openrouter-key-file) KEYFILE="$2"; shift 2 ;;
+    --warden-version) WARDEN_VERSION="${2:?expected X.Y.Z}"; shift 2 ;;
     --models) MODELS="$2"; shift 2 ;; *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
 done
-[[ -f dist/mcp-server.js ]] || npm run build >/dev/null
+RELEASE="$(mktemp -d "${TMPDIR:-/tmp}/warden-owui-release.XXXXXX")"
+trap 'rm -rf "$RELEASE"' EXIT
+bash scripts/openwebui-live/published.sh "$RELEASE" "$WARDEN_VERSION"
 mkdir -p "$DIR"/warden/integrations "$DIR"/fixtures "$DIR"/state; chmod 700 "$DIR"
-rsync -a --delete dist "$DIR/warden/"; cp package.json "$DIR/warden/"
-rsync -a --delete integrations/openwebui "$DIR/warden/integrations/"
+# npm tarballs share a fixed mtime. A new release may change bytes without changing the file size.
+rsync -ac --delete "$RELEASE/package/dist" "$DIR/warden/"
+cp "$RELEASE/package/package.json" "$DIR/warden/"
+rsync -ac --delete "$RELEASE/package/integrations/openwebui" "$DIR/warden/integrations/"
 cp scripts/openwebui-live/fixtures.mjs scripts/openwebui-live/mail_tool.py "$DIR/fixtures/"
 cp examples/openwebui/docker-compose.yml "$DIR/docker-compose.yml"
 
@@ -75,5 +81,6 @@ echo "waiting for OpenWebUI ($TAG) on 127.0.0.1:$PORT …"
 for _ in $(seq 1 150); do curl -fsS "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && break; sleep 2; done
 curl -fsS "http://127.0.0.1:$PORT/health" >/dev/null
 python3 scripts/openwebui-live/drive.py bootstrap --owui "http://127.0.0.1:$PORT" --state "$DIR/state" --env "$DIR/.env" \
+  --integration "$DIR/warden/integrations/openwebui" \
   --admin "$DIR/admin.json" --fixtures "http://127.0.0.1:$FXPORT" --models "$MODELS"
 echo "OpenWebUI: http://localhost:$PORT  (admin credentials: $DIR/admin.json)  gateway state: $DIR/state  mode: $(python3 -c "import json;print(json.load(open('$DIR/state/flow-policy.json'))['mode'])")"

@@ -216,7 +216,7 @@ desechable (lo que mostró cada prueba está en [Comprobado](#comprobado)).
 ### Hermes
 
 ```bash
-npm install -g @aimarket/warden@0.45.1
+npm install -g @aimarket/warden@0.45.2
 cp -r "$(npm root -g)/@aimarket/warden/integrations/hermes/warden" ~/.hermes/plugins/warden
 hermes plugins enable warden
 systemctl restart hermes-gateway     # o vuelva a iniciar hermes
@@ -250,7 +250,7 @@ Lo propio de Hermes:
 ### OpenClaw
 
 ```bash
-npm install -g @aimarket/warden@0.45.1
+npm install -g @aimarket/warden@0.45.2
 cp -r "$(npm root -g)/@aimarket/warden/integrations/openclaw/warden" ~/openclaw-warden
 cd ~/openclaw-warden && npm install --omit=dev
 sudo chown -R root:root .

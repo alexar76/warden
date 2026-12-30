@@ -213,7 +213,7 @@ warden-mcp wrap --id notes --mask-credentials off -- node notes.js
 ### Hermes
 
 ```bash
-npm install -g @aimarket/warden@0.45.1
+npm install -g @aimarket/warden@0.45.2
 cp -r "$(npm root -g)/@aimarket/warden/integrations/hermes/warden" ~/.hermes/plugins/warden
 hermes plugins enable warden
 systemctl restart hermes-gateway     # или запустите hermes заново
@@ -246,7 +246,7 @@ systemctl restart hermes-gateway     # или запустите hermes зано
 ### OpenClaw
 
 ```bash
-npm install -g @aimarket/warden@0.45.1
+npm install -g @aimarket/warden@0.45.2
 cp -r "$(npm root -g)/@aimarket/warden/integrations/openclaw/warden" ~/openclaw-warden
 cd ~/openclaw-warden && npm install --omit=dev
 sudo chown -R root:root .

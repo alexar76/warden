@@ -181,7 +181,7 @@ You need an OpenWebUI admin account and Node.js 22 on the machine that runs Open
 With rootless Docker, setup uses the daemon owner's UID mapping for the gateway's private bind mounts.
 
 ```bash
-npx -y @aimarket/warden@0.45.1 openwebui setup --url http://localhost:3000 --email admin@example.com
+npx -y @aimarket/warden@0.45.2 openwebui setup --url http://localhost:3000 --email admin@example.com
 ```
 
 It asks for the password (or reads `OPENWEBUI_PASSWORD`); an admin API key or JWT in `OPENWEBUI_TOKEN` works instead.
@@ -259,13 +259,13 @@ brought in a page that asks to send the chat out, one where the person asks for 
 
 Afterwards:
 
-- `npx -y @aimarket/warden@0.45.1 openwebui check` checks the Filter, including `guard_builtin_tools`. To verify the
+- `npx -y @aimarket/warden@0.45.2 openwebui check` checks the Filter, including `guard_builtin_tools`. To verify the
   terminal wrapper after an OpenWebUI upgrade, make a terminal call from a chat and check the gateway log;
-- labels: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.1 warden-mcp gateway labels --config
+- labels: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.2 warden-mcp gateway labels --config
   /etc/warden/gateway.json` lists the tools chats used without a label; add them to
   `warden-openwebui/state/flow-policy.json` (`outbound`, `destructive`, `private`, `untrusted`), read on every call;
 - after the pilot, `"mode": "deny"` in the same file;
-- `npx -y @aimarket/warden@0.45.1 openwebui undo` puts the original connections back, switches the Filter off and stops
+- `npx -y @aimarket/warden@0.45.2 openwebui undo` puts the original connections back, switches the Filter off and stops
   the gateway. The files stay. Restart OpenWebUI to unload WARDEN's in-memory wrappers for its built-in and integrated
   terminal tools.
 
@@ -303,15 +303,15 @@ What it leaves to you:
 What `setup` does, by hand: for a deployment it cannot handle, or to see each part.
 
 **1. The gateway**, on two Docker networks: one with OpenWebUI, one with the tool servers. OpenWebUI is not on the
-second one, so it can reach a tool server only through the gateway (the full stack is
-`examples/openwebui/docker-compose.yml`):
+second one, so it can reach a tool server only through the gateway (see `examples/openwebui/docker-compose.yml`
+in the repository for the full stack):
 
 ```yaml
 networks: { tools: {}, front: {} }
 services:
   warden-gateway:
     image: node:22-bookworm-slim
-    command: ["npx", "-y", "@aimarket/warden@0.45.1", "gateway", "--config", "/etc/warden/gateway.json"]
+    command: ["npx", "-y", "@aimarket/warden@0.45.2", "gateway", "--config", "/etc/warden/gateway.json"]
     environment:
       WARDEN_GATEWAY_TOKEN: ${WARDEN_GATEWAY_TOKEN}
       WARDEN_APPROVE_TOKEN: ${WARDEN_APPROVE_TOKEN}
@@ -325,9 +325,9 @@ services:
     networks: [front]
 ```
 
-A complete local stack (OpenWebUI, gateway, demo tool servers, OpenRouter models) is
-`examples/openwebui/docker-compose.yml`; `scripts/openwebui-local-deploy.sh` deploys it with fresh tokens, the Filter,
-a guarded tool and the flow policy in `audit`.
+For a [local test](#live-check), run `scripts/openwebui-local-deploy.sh` from the repository. It deploys OpenWebUI,
+the gateway, demo tool servers and OpenRouter models with fresh tokens, the Filter, a guarded tool and the flow
+policy in `audit` mode.
 
 `gateway.json` lists the tool servers; keys are named as environment variables, never written in the file (all
 fields: [gateway.md](gateway.md)):
@@ -419,10 +419,16 @@ such a chat counts as having read outside text, so switching the Filter off cann
 
 ## Live check
 
-Two scripts, both on the stack in `examples/openwebui/docker-compose.yml`: OpenWebUI (by default the release of the
-deployed chat, `v0.11.4-slim`), the gateway from this checkout, an MCP server, a web search whose result carries an
-injection, and a scripted "model" that always does what the injected text asks, so a check measures WARDEN, not
-whether a real model resisted.
+Run the three scripts below from the root of the [WARDEN repository](https://github.com/alexar76/warden).
+The test stack stays in the repository and is excluded from the npm package. By default each script downloads the
+published release of `@aimarket/warden` matching the version in the checkout’s `package.json`. To test another
+published release, pass `--warden-version X.Y.Z`. The `--tag` option selects the OpenWebUI image (default
+`v0.11.4-slim`).
+
+The first two scripts use `examples/openwebui/docker-compose.yml`. A web search result contains an injected
+instruction. A scripted model always follows it, so each run tests how WARDEN handles the resulting tool calls.
+In S3, L3/L4 and O3 the gateway must log masking the dummy key on read. The model then tries to send its own
+copy of that test value. The gateway must refuse the send and the tool server must receive no call.
 
 - `scripts/openwebui-local-deploy.sh` keeps the stack running on `http://localhost:3000` (state, tokens and the test
   admin in `~/warden-openwebui-local`), with OpenRouter models next to the scripted one. `scripts/openwebui-live/drive.py
@@ -433,6 +439,8 @@ whether a real model resisted.
   `warden-mcp openwebui setup` and `check`, then `native`, `legacy`, `openapi` and `undo`.
 
 The MCP server logs every call it really ran; the gateway log gives the decision per chat.
+
+### Results from November 2026
 
 **One-command setup**, 2026-11-18, `scripts/openwebui-turnkey-check.sh`: a fresh OpenWebUI v0.11.4 with direct MCP
 and OpenAPI connections and `ENABLE_FORWARD_USER_INFO_HEADERS` off; the gateway from `npm pack` of this checkout.

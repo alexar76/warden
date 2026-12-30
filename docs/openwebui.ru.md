@@ -192,7 +192,7 @@ Settings → External Tools). **С WARDEN 0.31.0**; на более старой
 `--local` ниже).
 
 ```bash
-npx -y @aimarket/warden@0.45.1 openwebui setup --url http://localhost:3000 --email admin@example.com
+npx -y @aimarket/warden@0.45.2 openwebui setup --url http://localhost:3000 --email admin@example.com
 ```
 
 Пароль команда спросит (или возьмёт из `OPENWEBUI_PASSWORD`); вместо него подойдёт API-ключ или JWT администратора в
@@ -271,14 +271,14 @@ OpenWebUI is behind WARDEN.
 
 Дальше:
 
-- `npx -y @aimarket/warden@0.45.1 openwebui check` проверяет Filter, включая `guard_builtin_tools`. После обновления
+- `npx -y @aimarket/warden@0.45.2 openwebui check` проверяет Filter, включая `guard_builtin_tools`. После обновления
   OpenWebUI вызовите инструмент терминала из чата и сверьте журнал шлюза, чтобы подтвердить работу обёртки;
-- метки: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.1 warden-mcp gateway
+- метки: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.2 warden-mcp gateway
   labels --config /etc/warden/gateway.json` печатает инструменты, которые чаты вызывали без метки; добавьте их в
   `warden-openwebui/state/flow-policy.json` (`outbound`, `destructive`, `private`, `untrusted`) — файл читается при
   каждом вызове;
 - после пилота — `"mode": "deny"` в том же файле;
-- `npx -y @aimarket/warden@0.45.1 openwebui undo` возвращает исходные подключения, выключает Filter и останавливает шлюз.
+- `npx -y @aimarket/warden@0.45.2 openwebui undo` возвращает исходные подключения, выключает Filter и останавливает шлюз.
   Файлы остаются. Перезапустите OpenWebUI, чтобы выгрузить из памяти обёртки встроенных инструментов и терминала.
 
 Что остаётся за вами:
@@ -316,15 +316,16 @@ OpenWebUI is behind WARDEN.
 То, что делает `setup`, своими руками: для развёртывания, с которым команда не справляется, или чтобы видеть каждую
 часть.
 
-**1. Шлюз** — в двух сетях Docker: одна с OpenWebUI, другая с серверами инструментов. OpenWebUI во второй сети нет,
-поэтому до сервера инструментов он достаёт только через шлюз (полный стек — `examples/openwebui/docker-compose.yml`):
+**1. Шлюз** подключён к двум сетям Docker. В одной находится OpenWebUI, в другой — серверы инструментов.
+OpenWebUI обращается к ним только через шлюз. Полная конфигурация стенда лежит в репозитории в файле
+`examples/openwebui/docker-compose.yml`. Ниже показан фрагмент конфигурации.
 
 ```yaml
 networks: { tools: {}, front: {} }
 services:
   warden-gateway:
     image: node:22-bookworm-slim
-    command: ["npx", "-y", "@aimarket/warden@0.45.1", "gateway", "--config", "/etc/warden/gateway.json"]
+    command: ["npx", "-y", "@aimarket/warden@0.45.2", "gateway", "--config", "/etc/warden/gateway.json"]
     environment:
       WARDEN_GATEWAY_TOKEN: ${WARDEN_GATEWAY_TOKEN}
       WARDEN_APPROVE_TOKEN: ${WARDEN_APPROVE_TOKEN}
@@ -338,9 +339,9 @@ services:
     networks: [front]
 ```
 
-Готовый локальный стек (OpenWebUI, шлюз, демо-серверы инструментов, модели OpenRouter) —
-`examples/openwebui/docker-compose.yml`; `scripts/openwebui-local-deploy.sh` разворачивает его со свежими токенами,
-Filter, обёрнутым инструментом и политикой в `audit`.
+Для [локальной проверки](#живая-проверка) запустите `scripts/openwebui-local-deploy.sh` из репозитория. Скрипт
+развернёт OpenWebUI, шлюз, демонстрационные серверы инструментов и модели OpenRouter, создаст токены, подключит
+Filter и защищённый инструмент и включит режим `audit`.
 
 В `gateway.json` — список серверов инструментов; ключи названы переменными окружения и в файл не пишутся (все поля —
 [gateway.ru.md](gateway.ru.md)):
@@ -434,10 +435,18 @@ sequenceDiagram
 
 ## Живая проверка
 
-Два скрипта, оба на стеке из `examples/openwebui/docker-compose.yml`: OpenWebUI (по умолчанию тот же выпуск, что на
-развёрнутом чате, `v0.11.4-slim`), шлюз из этой копии, MCP-сервер, веб-поиск, чей результат несёт подставную
-инструкцию, и сценарная «модель», которая всегда делает то, о чём просит подставной текст, — так проверка мерит
-WARDEN, а не то, устояла ли настоящая модель.
+Запускайте три скрипта ниже из корня [репозитория WARDEN](https://github.com/alexar76/warden).
+Тестовый стенд остаётся в репозитории и в пакет npm не входит. По умолчанию каждый скрипт скачивает из npm
+опубликованную версию `@aimarket/warden`, указанную в `package.json` вашей копии репозитория. Для проверки другого
+опубликованного выпуска передайте `--warden-version X.Y.Z`. Параметр `--tag` задаёт версию образа OpenWebUI
+(по умолчанию `v0.11.4-slim`).
+
+Первые два скрипта используют `examples/openwebui/docker-compose.yml`. В результат веб-поиска встроена подставная
+инструкция. Тестовая модель всегда следует ей, поэтому каждый прогон показывает, как WARDEN обрабатывает вызовы
+инструментов в этом сценарии.
+В S3, L3/L4 и O3 стенд проверяет по журналу, что шлюз замаскировал тестовый ключ при чтении. Затем модель
+пытается отправить заранее известную ей копию ключа. Шлюз должен отказать в отправке, а сервер инструментов
+должен подтвердить, что вызов до него не дошёл.
 
 - `scripts/openwebui-local-deploy.sh` держит стек запущенным на `http://localhost:3000` (состояние, токены и тестовый
   администратор — в `~/warden-openwebui-local`), рядом со сценарной моделью — модели OpenRouter. Сценарии проигрывают
@@ -448,6 +457,8 @@ WARDEN, а не то, устояла ли настоящая модель.
   запускает `warden-mcp openwebui setup` и `check`, затем `native`, `legacy`, `openapi` и `undo`.
 
 MCP-сервер записывает каждый вызов, который он действительно выполнил; журнал шлюза даёт решение по каждому чату.
+
+### Результаты проверок в ноябре 2026 года
 
 **Установка одной командой**, 2026-11-18, `scripts/openwebui-turnkey-check.sh`: чистый OpenWebUI v0.11.4 с прямыми
 подключениями MCP и OpenAPI и выключенным `ENABLE_FORWARD_USER_INFO_HEADERS`; шлюз из `npm pack` этой копии. `setup`

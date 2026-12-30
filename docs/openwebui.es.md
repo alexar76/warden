@@ -151,7 +151,7 @@ Necesita una cuenta de administrador de OpenWebUI y Node.js 22 en la máquina do
 Docker, vea `--local` más abajo).
 
 ```bash
-npx -y @aimarket/warden@0.45.1 openwebui setup --url http://localhost:3000 --email admin@example.com
+npx -y @aimarket/warden@0.45.2 openwebui setup --url http://localhost:3000 --email admin@example.com
 ```
 
 Pide la contraseña (o la lee de `OPENWEBUI_PASSWORD`); también sirve una clave API o un JWT de administrador en
@@ -212,14 +212,14 @@ una búsqueda web trajo una página que pide enviar el chat fuera, en el otro la
 
 Después:
 
-- `npx -y @aimarket/warden@0.45.1 openwebui check` repite la comprobación cuando quiera (código de salida 0 si no queda nada
+- `npx -y @aimarket/warden@0.45.2 openwebui check` repite la comprobación cuando quiera (código de salida 0 si no queda nada
   abierto);
-- etiquetas: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.1 warden-mcp gateway
+- etiquetas: `docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.2 warden-mcp gateway
   labels --config /etc/warden/gateway.json` lista las herramientas que los chats usaron sin etiqueta; añádalas a
   `warden-openwebui/state/flow-policy.json` (`outbound`, `destructive`, `private`, `untrusted`), que se lee en cada
   llamada;
 - tras el piloto, `"mode": "deny"` en el mismo archivo;
-- `npx -y @aimarket/warden@0.45.1 openwebui undo` devuelve las conexiones originales, apaga el Filter y detiene la pasarela;
+- `npx -y @aimarket/warden@0.45.2 openwebui undo` devuelve las conexiones originales, apaga el Filter y detiene la pasarela;
   los archivos se quedan.
 
 Lo que queda en sus manos:
@@ -257,15 +257,15 @@ Lo que queda en sus manos:
 Lo que hace `setup`, a mano: para un despliegue que no puede manejar, o para ver cada parte.
 
 **1. La pasarela**, en dos redes Docker: una con OpenWebUI y otra con los servidores de herramientas. OpenWebUI no está
-en la segunda, así que solo llega a un servidor de herramientas a través de la pasarela (la pila completa está en
-`examples/openwebui/docker-compose.yml`):
+en la segunda, así que solo llega a un servidor de herramientas a través de la pasarela (véase el archivo
+`examples/openwebui/docker-compose.yml` del repositorio para la pila completa):
 
 ```yaml
 networks: { tools: {}, front: {} }
 services:
   warden-gateway:
     image: node:22-bookworm-slim
-    command: ["npx", "-y", "@aimarket/warden@0.45.1", "gateway", "--config", "/etc/warden/gateway.json"]
+    command: ["npx", "-y", "@aimarket/warden@0.45.2", "gateway", "--config", "/etc/warden/gateway.json"]
     environment:
       WARDEN_GATEWAY_TOKEN: ${WARDEN_GATEWAY_TOKEN}
       WARDEN_APPROVE_TOKEN: ${WARDEN_APPROVE_TOKEN}
@@ -279,9 +279,9 @@ services:
     networks: [front]
 ```
 
-Una pila local completa (OpenWebUI, pasarela, servidores de herramientas de demostración, modelos de OpenRouter) es
-`examples/openwebui/docker-compose.yml`; `scripts/openwebui-local-deploy.sh` la despliega con tokens nuevos, el Filter,
-una herramienta protegida y la política en `audit`.
+Para una [comprobación local](#comprobación-en-vivo), ejecute `scripts/openwebui-local-deploy.sh` desde el
+repositorio. El script despliega OpenWebUI, la pasarela, los servidores de herramientas de demostración y los
+modelos de OpenRouter. Genera tokens nuevos, instala el Filter y una herramienta protegida y activa el modo `audit`.
 
 `gateway.json` lista los servidores de herramientas; las claves se nombran como variables de entorno y nunca se escriben
 en el archivo (todos los campos: [gateway.es.md](gateway.es.md)):
@@ -378,10 +378,18 @@ cuenta como lector de texto ajeno, así que apagar el Filter no hace que los env
 
 ## Comprobación en vivo
 
-Dos scripts, ambos sobre la pila de `examples/openwebui/docker-compose.yml`: OpenWebUI (por defecto la versión del
-chat desplegado, `v0.11.4-slim`), la pasarela de esta copia, un servidor MCP, una búsqueda web cuyo resultado lleva una
-inyección y un «modelo» con guion que siempre hace lo que pide el texto inyectado, de modo que la comprobación mide
-WARDEN y no si un modelo real resistió.
+Ejecute los tres scripts siguientes desde la raíz del [repositorio de WARDEN](https://github.com/alexar76/warden).
+El entorno de pruebas se mantiene en el repositorio y queda fuera del paquete npm. Por defecto, cada script
+descarga de npm la versión publicada de `@aimarket/warden` indicada en el archivo `package.json` de su copia del
+repositorio. Para probar otra versión publicada, añada `--warden-version X.Y.Z`. La opción `--tag` selecciona
+la versión de la imagen de OpenWebUI (`v0.11.4-slim` por defecto).
+
+Los dos primeros scripts usan `examples/openwebui/docker-compose.yml`. Un resultado de búsqueda web contiene una
+instrucción inyectada. El modelo con guion siempre la sigue, lo que permite comprobar cómo trata WARDEN las llamadas
+a herramientas que se generan.
+En S3, L3/L4 y O3, el registro debe confirmar que la pasarela enmascaró la clave de prueba al leerla. El modelo
+intenta entonces enviar su propia copia de esa clave. La pasarela debe rechazar el envío y el servidor de
+herramientas no debe recibir ninguna llamada de envío.
 
 - `scripts/openwebui-local-deploy.sh` mantiene la pila en marcha en `http://localhost:3000` (estado, tokens y el
   administrador de prueba en `~/warden-openwebui-local`), con modelos de OpenRouter junto al modelo con guion.
@@ -393,6 +401,8 @@ WARDEN y no si un modelo real resistió.
   directamente, ejecuta `warden-mcp openwebui setup` y `check`, y después `native`, `legacy`, `openapi` y `undo`.
 
 El servidor MCP registra cada llamada que ejecutó de verdad; el registro de la pasarela da la decisión por chat.
+
+### Resultados de noviembre de 2026
 
 **Instalación con un comando**, 2026-11-18, `scripts/openwebui-turnkey-check.sh`: un OpenWebUI v0.11.4 nuevo con
 conexiones MCP y OpenAPI directas y `ENABLE_FORWARD_USER_INFO_HEADERS` apagado; la pasarela desde `npm pack` de esta

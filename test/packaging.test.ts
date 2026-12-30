@@ -47,6 +47,15 @@ describe("packaging — the standalone claim", () => {
     expect(pkg.bin["warden-mcp"]).toBe("dist/mcp-server.js");
   });
 
+  it("ships the Open WebUI adapters while keeping the live test stack in the repository", () => {
+    expect(pkg.files).toEqual(expect.arrayContaining([
+      "integrations/openwebui/warden_filter.py",
+      "integrations/openwebui/warden_guard.py",
+      "docs/openwebui*.md",
+    ]));
+    expect(pkg.files.filter((p: string) => /^(scripts\/openwebui-|examples\/openwebui)/.test(p))).toEqual([]);
+  });
+
   it("ships the Canari export, declarations and usage guide without its fixtures", () => {
     const canari = pkg.exports["./canari"];
     expect(canari.import).toBe("./dist/canari.js");

@@ -129,7 +129,7 @@ Code 中一样生效；其他内置工具为 `mcp__owui__<tool>`（标签见下�
 需要一个 OpenWebUI 管理员账号，以及运行 OpenWebUI 的 Docker 所在机器上的 Node.js 22（不用 Docker 时见下文 `--local`）。
 
 ```bash
-npx -y @aimarket/warden@0.45.1 openwebui setup --url http://localhost:3000 --email admin@example.com
+npx -y @aimarket/warden@0.45.2 openwebui setup --url http://localhost:3000 --email admin@example.com
 ```
 
 命令会询问密码（或读取 `OPENWEBUI_PASSWORD`）；也可以把管理员 API 密钥或 JWT 放在 `OPENWEBUI_TOKEN` 中。管理员令牌只在安装期间
@@ -188,12 +188,12 @@ OpenWebUI is behind WARDEN.
 
 之后：
 
-- `npx -y @aimarket/warden@0.45.1 openwebui check` 随时重做同样的检查（没有遗留问题时退出码为 0）；
-- 标签：`docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.1 warden-mcp gateway
+- `npx -y @aimarket/warden@0.45.2 openwebui check` 随时重做同样的检查（没有遗留问题时退出码为 0）；
+- 标签：`docker compose -p warden-gateway exec warden-gateway npx -y --package=@aimarket/warden@0.45.2 warden-mcp gateway
   labels --config /etc/warden/gateway.json` 列出对话用过但没有标签的工具；把它们加到
   `warden-openwebui/state/flow-policy.json`（`outbound`、`destructive`、`private`、`untrusted`），每次调用都会读取该文件；
 - 试点结束后，在同一文件中设为 `"mode": "deny"`；
-- `npx -y @aimarket/warden@0.45.1 openwebui undo` 恢复原来的连接、关闭 Filter 并停止网关；文件保留。
+- `npx -y @aimarket/warden@0.45.2 openwebui undo` 恢复原来的连接、关闭 Filter 并停止网关；文件保留。
 
 需要你自己处理的：
 
@@ -227,14 +227,14 @@ OpenWebUI is behind WARDEN.
 `setup` 所做的事，手动完成：用于它处理不了的部署，或想看清每个部分时。
 
 **1. 网关**，接入两个 Docker 网络：一个有 OpenWebUI，另一个有工具服务器。OpenWebUI 不在第二个网络上，因此只能经由网关访问
-工具服务器（完整的栈见 `examples/openwebui/docker-compose.yml`）：
+工具服务器（完整的栈见代码仓库中的 `examples/openwebui/docker-compose.yml`）：
 
 ```yaml
 networks: { tools: {}, front: {} }
 services:
   warden-gateway:
     image: node:22-bookworm-slim
-    command: ["npx", "-y", "@aimarket/warden@0.45.1", "gateway", "--config", "/etc/warden/gateway.json"]
+    command: ["npx", "-y", "@aimarket/warden@0.45.2", "gateway", "--config", "/etc/warden/gateway.json"]
     environment:
       WARDEN_GATEWAY_TOKEN: ${WARDEN_GATEWAY_TOKEN}
       WARDEN_APPROVE_TOKEN: ${WARDEN_APPROVE_TOKEN}
@@ -248,8 +248,8 @@ services:
     networks: [front]
 ```
 
-完整的本地栈（OpenWebUI、网关、演示用工具服务器、OpenRouter 模型）见 `examples/openwebui/docker-compose.yml`；
-`scripts/openwebui-local-deploy.sh` 用新生成的令牌、Filter、一个受保护的工具和 `audit` 模式的策略部署它。
+要在本地进行[实机检查](#实机检查)，请从代码仓库运行 `scripts/openwebui-local-deploy.sh`。该脚本部署 OpenWebUI、网关、
+演示用工具服务器和 OpenRouter 模型，生成新令牌，安装 Filter 和一个受保护的工具，并启用 `audit` 模式。
 
 `gateway.json` 列出工具服务器；密钥以环境变量名出现，从不写进文件（全部字段见 [gateway.zh.md](gateway.zh.md)）：
 
@@ -334,9 +334,15 @@ sequenceDiagram
 
 ## 实机检查
 
-两个脚本，都基于 `examples/openwebui/docker-compose.yml` 中的栈：OpenWebUI（默认使用已部署对话的版本 `v0.11.4-slim`）、本副本
-中的网关、一个 MCP 服务器、一个结果中带注入内容的网页搜索，以及一个总是照注入文本行事的脚本化“模型”——这样检查衡量的是
-WARDEN，而不是真实模型能否抵抗。
+请在 [WARDEN 代码仓库](https://github.com/alexar76/warden)的根目录下运行以下三个脚本。测试环境保留在仓库中，
+不随 npm 包分发。默认情况下，每个脚本都会读取本地仓库的 `package.json`，从 npm 下载其中指定的
+`@aimarket/warden` 已发布版本。要测试其他已发布版本，请传入 `--warden-version X.Y.Z`。
+`--tag` 用于选择 OpenWebUI 镜像的版本，默认为 `v0.11.4-slim`。
+
+前两个脚本使用 `examples/openwebui/docker-compose.yml`。网页搜索结果中包含一条注入的指令。脚本化模型每次都遵循
+这条指令，因此每次检查都能观察到 WARDEN 如何处理由此产生的工具调用。
+在 S3、L3/L4 和 O3 中，日志必须确认网关在读取时已遮蔽测试密钥。随后模型尝试发送自己预先持有的同一密钥副本。
+网关必须拒绝发送，工具服务器也不应收到发送请求。
 
 - `scripts/openwebui-local-deploy.sh` 让栈在 `http://localhost:3000` 上持续运行（状态、令牌和测试管理员在
   `~/warden-openwebui-local`），脚本化模型旁边还有 OpenRouter 模型。`scripts/openwebui-live/drive.py native|legacy|openapi|real`
@@ -347,6 +353,8 @@ WARDEN，而不是真实模型能否抵抗。
   `check`，然后运行 `native`、`legacy`、`openapi` 和 `undo`。
 
 MCP 服务器记录它真正执行的每次调用；网关日志给出每个对话的决定。
+
+### 2026 年 11 月的检查结果
 
 **一条命令安装**，2026-11-18，`scripts/openwebui-turnkey-check.sh`：一个全新的 OpenWebUI v0.11.4，MCP 和 OpenAPI 直连，
 `ENABLE_FORWARD_USER_INFO_HEADERS` 关闭；网关来自本副本的 `npm pack`。`setup` 找到了容器及其网络，OpenWebUI 经网关验证了全部

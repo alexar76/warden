@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- **The re-approval review says which changes an SDK wrote.** An install resolves a server's SDK anew each time. In a
+  study of 30 December 2026 the same package version, installed with the dependencies of its release day and with
+  today's, served another tool list in 38 of 150 packages (28 of 46 on PyPI) while the tool names stayed. The review
+  now marks those parts: a `title` made from the tool's or a parameter's name, FastMCP's own `_meta` key, an `execution`
+  member that only forbids tasks, and parameter notes that moved out of the description into the parameters' own
+  `description` with the same words. A tool with nothing else changed is listed as "SDK-written parts only", the first
+  line counts such tools (`generatedOnly`), and when the reported version did not change the review says where such a
+  change can come from. It marks and never approves. A title that is not the name, a note with a new word, text that
+  left the description with the notes, and every constraint (`additionalProperties`, a type, a required name) stay
+  unmarked for the reviewer.
+
+## 0.45.2 — 2026-12-31 (Open WebUI test stack)
+
+- The Open WebUI test stack, demo servers and check scripts stay in the repository. The npm package
+  still includes the gateway, Python adapters and setup guide. The scanner rules and gateway behavior
+  are unchanged.
+- Run the live checks from the repository. The CLI, gateway and Python adapters come from the published
+  npm archive matching the checkout version. Pass `--warden-version X.Y.Z` to check a different release.
+  The checks verify masking on read and refusal of a separate send of the same synthetic key.
+
 ## 0.45.1 — 2026-12-28 (Open WebUI pilot labels)
 
 - `gateway labels` reports internal sources and missing Filter prompts separately from tools that need labels.

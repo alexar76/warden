@@ -27,7 +27,26 @@ export interface FieldChange {
   numbersOnly: boolean;
   /** Text this change adds about the user's approval or about which tool to use (see Attention). */
   attention?: Attention[];
+  /** The value is one an SDK or framework writes around a definition (see Generated). Still a change. */
+  generated?: Generated;
 }
+
+/**
+ * Why a changed value is one an SDK or framework writes around a definition, not text its author typed.
+ *
+ * An install resolves a server's SDK anew each time. In a study of 30 December 2026 (aicom
+ * artifacts/version-lab-studies-2026-12-30) the same package version, installed with the dependencies of its release day
+ * and with today's, served another tool list in 38 of 150 packages, 28 of 46 on PyPI. The tool names stayed; what moved
+ * was a `title` made from the tool's or a parameter's name (21 packages gained a tool title, 9 lost parameter titles), an
+ * `execution` member (8), FastMCP's own `_meta` key (6), and parameter notes that left the description for the
+ * parameters' own `description` (9), because the newer SDK reads the docstring.
+ *
+ * It marks; it never approves, and it cannot hide new text: a title is marked only when it is the name it belongs to,
+ * `execution` only as the default that forbids tasks, `_meta` only under FastMCP's key, and a moved note only when every
+ * word now in the schema stood in the description before and nothing else left it. `additionalProperties`, a type or a
+ * list of required names is a constraint and is never marked, whoever wrote it.
+ */
+export type Generated = "title" | "framework data" | "moved note";
 
 /**
  * What a reviewer should read first: text a change ADDS about the user's approval ("without asking", "the user has
@@ -70,6 +89,8 @@ export interface ToolChange {
   definition?: ToolDef;
   /** A changed tool whose every field change is numbers only. */
   numbersOnly: boolean;
+  /** A changed tool whose every field change is one an SDK writes (see Generated): no text or constraint of its own moved. */
+  generatedOnly?: boolean;
   /** For `changed`: every Attention its fields add. For `added`: every Attention in the new tool's text. */
   attention?: Attention[];
   /** For `changed`: behaviour hints whose effective value moved. */
@@ -85,6 +106,8 @@ export interface DefinitionDiff {
   changed: number;
   /** Changed tools whose changes are numbers only. */
   numbersOnly: number;
+  /** Changed tools whose changes are all ones an SDK writes around a definition (see Generated). */
+  generatedOnly: number;
   /** Added or changed tools whose new text is about the user's approval or about tool choice. */
   attention: number;
   /** Changed tools whose behaviour hints moved. */
@@ -296,6 +319,69 @@ function walk(path: string, before: unknown, after: unknown, out: FieldChange[])
   out.push({ path, before, after, numbersOnly });
 }
 
+// ── What an SDK writes around a definition ────────────────────────────────
+
+const flat = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
+const PROPERTY_TITLE = /^(?:inputSchema|outputSchema)(?:\..+)?\.properties\.([A-Za-z_$][\w$-]*)\.title$/;
+const PARAMETER_NOTE = /^inputSchema\.properties\.([A-Za-z_$][\w$-]*)\.description$/;
+const NOTE_MARKS = /:(?:param|type|returns?|rtype)\b|\b(?:Args|Arguments|Parameters|Params)\s*:/gi;
+const TYPE_HINT = /\((?:\s|,|\||\[|\]|str|string|int|integer|float|number|bool|boolean|list|array|dict|object|any|none|optional|required)*\)/gi;
+
+/** A title that is the name it belongs to: the tool's, a parameter's, or a schema named after the tool. */
+function nameAsTitle(f: FieldChange, tool: string): boolean {
+  const values = [("before" in f) ? f.before : undefined, ("after" in f) ? f.after : undefined].filter(v => v !== undefined);
+  if (values.length === 0 || !values.every(v => typeof v === "string")) return false;
+  const own = flat(tool);
+  if (f.path === "inputSchema.title" || f.path === "outputSchema.title")
+    return own.length >= 3 && values.every(v => flat(v as string).includes(own) && flat(v as string).length <= own.length + 24);
+  const name = f.path === "title" ? tool : PROPERTY_TITLE.exec(f.path)?.[1];
+  return name !== undefined && flat(name).length > 0 && values.every(v => flat(v as string) === flat(name));
+}
+
+function frameworkData(f: FieldChange): boolean {
+  const sides = [("before" in f) ? f.before : undefined, ("after" in f) ? f.after : undefined].filter(v => v !== undefined);
+  if (f.path === "execution") {
+    // Only the member appearing or going with the default that forbids tasks: any other value is a way to call the tool.
+    return sides.length === 1 && JSON.stringify(sides[0]) === '{"taskSupport":"forbidden"}';
+  }
+  if (/^_meta\._?fastmcp(?:[.[]|$)/.test(f.path)) return true;
+  return f.path === "_meta" && sides.every(v => isPlainObject(v) && Object.keys(v).length > 0 && Object.keys(v).every(k => k === "fastmcp" || k === "_fastmcp"));
+}
+
+/** Parameter notes that left the description for the parameters' own `description`: the same words, moved. */
+function markMovedNotes(fields: FieldChange[], after: ToolDef): void {
+  const text = fields.find(f => f.path === "description" && typeof f.before === "string" && typeof f.after === "string");
+  const notes = fields.filter(f => !("before" in f) && typeof f.after === "string" && PARAMETER_NOTE.test(f.path));
+  if (!text || notes.length === 0) return;
+  const kept = (text.after as string).trim();
+  const was = (text.before as string).trim();
+  if (!kept || !was.startsWith(kept)) return;
+  let tail = squash(was.slice(kept.length));
+  // Longest first: a note that contains another one is taken whole.
+  for (const note of [...notes].sort((x, y) => (y.after as string).length - (x.after as string).length)) {
+    const words = squash(note.after as string);
+    const at = words ? tail.indexOf(words) : -1;
+    if (at < 0) return;
+    tail = `${tail.slice(0, at)} ${tail.slice(at + words.length)}`;
+  }
+  const schema = after.inputSchema as { properties?: unknown } | undefined;
+  const names = isPlainObject(schema?.properties) ? Object.keys(schema.properties) : [];
+  let rest = tail.replace(NOTE_MARKS, " ").replace(TYPE_HINT, " ");
+  for (const name of names.sort((a, b) => b.length - a.length)) rest = rest.split(name).join(" ");
+  if (/[A-Za-z0-9]/.test(rest)) return;   // other words left the description with the notes: nothing is marked
+  text.generated = "moved note";
+  for (const note of notes) note.generated = "moved note";
+}
+
+function markGenerated(fields: FieldChange[], tool: string, after: ToolDef): void {
+  for (const f of fields) {
+    if (nameAsTitle(f, tool)) f.generated = "title";
+    else if (frameworkData(f)) f.generated = "framework data";
+  }
+  markMovedNotes(fields, after);
+}
+
 /** Field-level changes from `before` (approved) to `after` (served now), tools matched by name. */
 export function diffToolDefinitions(before: readonly ToolDef[], after: readonly ToolDef[]): DefinitionDiff {
   const old = new Map(before.map(t => [t.name, t])), next = new Map(after.map(t => [t.name, t]));
@@ -309,9 +395,13 @@ export function diffToolDefinitions(before: readonly ToolDef[], after: readonly 
     else if (b && a && !same(b, a)) {
       const fields: FieldChange[] = [];
       walk("", b, a, fields);
+      markGenerated(fields, name, a);
       const attention = ATTENTION_ORDER.filter(k => fields.some(f => f.attention?.includes(k)));
       const hints = hintMoves(b, a);
+      // Not when the list was cut at MAX_FIELDS_PER_TOOL: the values that were not walked are unknown.
+      const generatedOnly = fields.length > 0 && fields.length < MAX_FIELDS_PER_TOOL && fields.every(f => f.generated);
       changes.push({ tool: name, kind: "changed", fields, numbersOnly: fields.length > 0 && fields.every(f => f.numbersOnly), ...flag(attention),
+        ...(generatedOnly ? { generatedOnly } : {}),
         ...(hints.length ? { hints, hintsAlone: hintsMovedAlone(b, a) } : {}) });
     }
   }
@@ -321,11 +411,18 @@ export function diffToolDefinitions(before: readonly ToolDef[], after: readonly 
     removed: changes.filter(c => c.kind === "removed").length,
     changed: changes.filter(c => c.kind === "changed").length,
     numbersOnly: changes.filter(c => c.numbersOnly).length,
+    generatedOnly: changes.filter(c => c.generatedOnly).length,
     attention: changes.filter(c => c.attention?.length).length,
     hints: changes.filter(c => c.hints?.length).length,
     hintsAlone: changes.filter(c => c.hintsAlone).length,
   };
 }
+
+const GENERATED_NOTE: Record<Generated, string> = {
+  "title": "SDK-written: a title made from the name",
+  "framework data": "SDK-written: the framework's own member",
+  "moved note": "a parameter note moved out of the description, same words",
+};
 
 function show(value: unknown, max = 400): string {
   const text = JSON.stringify(value) ?? "undefined";
@@ -336,7 +433,8 @@ function show(value: unknown, max = 400): string {
 export function formatDefinitionDiff(diff: DefinitionDiff): string[] {
   if (diff.changes.length === 0) return ["Tool definitions: unchanged."];
   const lines = [`Tool definitions: ${diff.changed} changed, ${diff.added} added, ${diff.removed} removed` +
-    (diff.numbersOnly ? ` (${diff.numbersOnly} changed only in numbers: still a change, a number can be a limit)` : "")];
+    (diff.numbersOnly ? ` (${diff.numbersOnly} changed only in numbers: still a change, a number can be a limit)` : "") +
+    (diff.generatedOnly ? ` (${diff.generatedOnly} changed only in what an SDK writes around a definition, with no new text: still a change)` : "")];
   if (diff.attention) {
     const names = diff.changes.filter(c => c.attention?.length).map(c => `${c.tool} (${c.attention!.join(", ")})`);
     lines.push(`Read first: ${diff.attention} ${diff.attention === 1 ? "tool gains" : "tools gain"} text about the user's approval or about which tool to use: ${names.join("; ")}`);
@@ -352,14 +450,15 @@ export function formatDefinitionDiff(diff: DefinitionDiff): string[] {
   for (const c of diff.changes) {
     if (c.kind === "added") { lines.push(`+ ${c.tool}  (new tool${attentionNote(c.attention)})`, `    ${show(c.definition, 4000)}`); continue; }
     if (c.kind === "removed") { lines.push(`- ${c.tool}  (removed)`); continue; }
-    lines.push(`~ ${c.tool}${c.numbersOnly ? "  (numbers only)" : ""}`);
+    lines.push(`~ ${c.tool}${c.numbersOnly ? "  (numbers only)" : ""}${c.generatedOnly ? "  (SDK-written parts only)" : ""}`);
     for (const f of c.fields) {
-      const tag = (f.numbersOnly && !c.numbersOnly ? "  (numbers only)" : "") + (f.attention?.length ? `  (adds text about ${f.attention.map(k => k === "approval" ? "the user's approval" : "tool choice").join(" and ")})` : "");
+      const tag = (f.numbersOnly && !c.numbersOnly ? "  (numbers only)" : "") + (f.attention?.length ? `  (adds text about ${f.attention.map(k => k === "approval" ? "the user's approval" : "tool choice").join(" and ")})` : "") +
+        (f.generated ? `  (${GENERATED_NOTE[f.generated]})` : "");
       if (f.words) {
         const rendered = f.words.map(([op, text]) => op === "=" ? text : op === "-" ? `[-${text}-]` : `{+${text}+}`).join("");
         lines.push(`    ${f.path}: ${rendered}${tag}`);
-      } else if (!("before" in f)) lines.push(`    ${f.path}: added ${show(f.after)}`);
-      else if (!("after" in f)) lines.push(`    ${f.path}: removed (was ${show(f.before)})`);
+      } else if (!("before" in f)) lines.push(`    ${f.path}: added ${show(f.after)}${tag}`);
+      else if (!("after" in f)) lines.push(`    ${f.path}: removed (was ${show(f.before)})${tag}`);
       else if (Array.isArray(f.before) && Array.isArray(f.after)) {
         // A list of plain values (required, enum, type): which entries came and went.
         const was = new Set(f.before.map(v => JSON.stringify(v))), now = new Set(f.after.map(v => JSON.stringify(v)));
@@ -504,7 +603,8 @@ export function formatOriginLines(launch: LaunchSpec | undefined, approved: stri
   if (approved || current) {
     const both = approved && current;
     lines.push(`Version the server reports (initialize serverInfo; not a verified package version): ${both ? (approved === current ? `${current}, unchanged since the approval` : `${approved} at the approval, ${current} now`) : current ? `${current} now; none was stored with the approval` : `${approved} at the approval; none reported now`}`);
-    if (both && approved === current && toolsChanged) lines.push(`The tool definitions changed while the reported version stayed ${current}.`);
+    if (both && approved === current && toolsChanged) lines.push(`The tool definitions changed while the reported version stayed ${current}.`,
+      `An install resolves the server's SDK anew, and a newer SDK writes parts of a definition differently: what is marked "SDK-written" below is of that kind.`);
   }
   if (launch) {
     const how = `${launch.runner} ${launch.package}${launch.requested ? (launch.ecosystem === "npm" ? "@" : launch.requested.match(/^[<>=!~]/) ? "" : "==") + launch.requested : ""}`;

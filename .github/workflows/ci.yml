@@ -61,6 +61,14 @@ jobs:
           cd /tmp/consumer
           npm init -y >/dev/null
           npm install "./$TARBALL"
+          package=node_modules/@aimarket/warden
+          test -f "$package/dist/mcp-server.js"
+          test -f "$package/integrations/openwebui/warden_filter.py"
+          test -f "$package/integrations/openwebui/warden_guard.py"
+          if compgen -G "$package/scripts/openwebui-*" || test -e "$package/examples/openwebui"; then
+            echo "Open WebUI test stack leaked into the npm package" >&2
+            exit 1
+          fi
           test "$(ls node_modules | grep -vc '^\.' || true)" -eq 1 \
             || { echo "installing the package pulled in more than itself:"; ls node_modules; exit 1; }
           node --input-type=module -e "

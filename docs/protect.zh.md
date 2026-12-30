@@ -40,7 +40,7 @@ flowchart TD
 ## 一条命令：`protect`
 
 ```bash
-npx -y @aimarket/warden@0.45.1 protect
+npx -y @aimarket/warden@0.45.2 protect
 ```
 
 它读取 Claude Code、Claude Desktop、Cursor、VS Code 和 Windsurf 的配置，并显示将要写入的内容。在你加上 `--apply` 之前什么都不会改动。下面是它在 2026 年 12 月 26 日为参考服务器写入的内容，当时 2.5.1 版本才发布 19 小时：

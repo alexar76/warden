@@ -2,12 +2,12 @@
 # Live check of `warden-mcp openwebui setup` as a stranger would meet it: a plain OpenWebUI that already talks to its
 # tool servers directly, no WARDEN anywhere. Then one setup command, check, the attack scenarios, undo.
 #
-#   scripts/openwebui-turnkey-check.sh [--keep] [--tag v0.11.4-slim]
+#   scripts/openwebui-turnkey-check.sh [--keep] [--tag v0.11.4-slim] [--warden-version X.Y.Z]
 #
 # Throw-away stack (project warden-turnkey, OpenWebUI on 127.0.0.1:18090, one Docker network): OpenWebUI + the demo
 # tool servers and scripted model of scripts/openwebui-live/fixtures.mjs, with OpenWebUI's MCP and OpenAPI
 # connections pointing straight at them and ENABLE_FORWARD_USER_INFO_HEADERS left off. The gateway runs from
-# `npm pack` of this checkout. Steps:
+# the same published npm tarball as the setup CLI and adapters. Steps:
 #   1. setup (finds the container and its network, starts the gateway, verifies, installs the Filter, switches over)
 #   2. check (exit 0 expected)
 #   3. labels for the demo tools, as a person would add them after `gateway labels`; drive.py bootstrap adds only
@@ -16,9 +16,16 @@
 #   5. undo: connections direct again, Filter off, gateway stopped
 set -euo pipefail
 cd "$(dirname "$0")/.."
-KEEP=0; TAG=v0.11.4-slim
-while [[ $# -gt 0 ]]; do case "$1" in --keep) KEEP=1; shift ;; --tag) TAG="$2"; shift 2 ;; *) echo "unknown argument $1" >&2; exit 2 ;; esac; done
+KEEP=0; TAG=v0.11.4-slim; WARDEN_VERSION=
+while [[ $# -gt 0 ]]; do case "$1" in
+  --keep) KEEP=1; shift ;;
+  --tag) TAG="$2"; shift 2 ;;
+  --warden-version) WARDEN_VERSION="${2:?expected X.Y.Z}"; shift 2 ;;
+  *) echo "unknown argument $1" >&2; exit 2 ;;
+esac; done
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/warden-turnkey.XXXXXX")"; chmod 700 "$WORK"
+bash scripts/openwebui-live/published.sh "$WORK" "$WARDEN_VERSION"
+CLI="$WORK/package/dist/mcp-server.js"
 STACK="$WORK/stack"; DIR="$WORK/warden-openwebui"; mkdir -p "$STACK/fixtures"
 OWUI=http://127.0.0.1:18090; FX=http://127.0.0.1:19105
 cleanup() {
@@ -28,8 +35,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-npm run build >/dev/null
-TGZ="$(npm pack --pack-destination "$WORK" --silent 2>/dev/null | tail -1)"
 cp scripts/openwebui-live/fixtures.mjs scripts/openwebui-live/mail_tool.py "$STACK/fixtures/"
 cat > "$STACK/docker-compose.yml" <<YAML
 name: warden-turnkey
@@ -82,10 +87,10 @@ export OPENWEBUI_PASSWORD="$(python3 -c "import json,sys;print(json.load(open(sy
 
 status=0
 echo; echo "== 1. setup"
-node dist/mcp-server.js openwebui setup --url "$OWUI" --email "$EMAIL" --container warden-turnkey-open-webui-1 \
-  --dir "$DIR" --package "$WORK/$TGZ" --project warden-turnkey-gw --port 18788 || { echo "turnkey check: setup FAILED"; exit 1; }
+node "$CLI" openwebui setup --url "$OWUI" --email "$EMAIL" --container warden-turnkey-open-webui-1 \
+  --dir "$DIR" --package "$WORK/warden.tgz" --project warden-turnkey-gw --port 18788 || { echo "turnkey check: setup FAILED"; exit 1; }
 echo; echo "== 2. check"
-node dist/mcp-server.js openwebui check --dir "$DIR" --email "$EMAIL" || status=1
+node "$CLI" openwebui check --dir "$DIR" --email "$EMAIL" || status=1
 
 echo; echo "== 3. labels for the demo tools + the guarded Python tool"
 python3 - "$DIR/state/flow-policy.json" <<'PY'
@@ -97,7 +102,8 @@ p["labels"].update({"mcp__chat__send_message": ["outbound"], "mcp__chat__delete_
 tmp = path + ".tmp"; json.dump(p, open(tmp, "w"), indent=1); os.replace(tmp, path)
 PY
 python3 scripts/openwebui-live/drive.py bootstrap --owui "$OWUI" --state "$DIR/state" --env "$DIR/.env" --admin "$WORK/admin.json" \
-  --fixtures "$FX" --models "" >/dev/null
+  --integration "$WORK/package/integrations/openwebui" \
+  --mail-only
 
 echo; echo "== 4. scenarios"
 for suite in native legacy openapi; do
@@ -107,7 +113,7 @@ for suite in native legacy openapi; do
 done
 
 echo; echo "== 5. undo"
-node dist/mcp-server.js openwebui undo --dir "$DIR" --email "$EMAIL" || status=1
+node "$CLI" openwebui undo --dir "$DIR" --email "$EMAIL" || status=1
 python3 - "$OWUI" "$WORK/admin.json" <<'PY' || status=1
 import json, sys, urllib.request
 owui, cred = sys.argv[1], json.load(open(sys.argv[2]))

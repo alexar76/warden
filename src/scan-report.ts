@@ -369,9 +369,17 @@ export function toMarkdown(report: ScanReport, cwd: string): string {
       for (const ch of [...moved].sort((x, y) => first(x) - first(y)).slice(0, 40)) out.push(`- ${mdCode(ch.tool, 80)}: ${describeHintMoves('', ch.hints!, ch.hintsAlone).slice(2)}`);
       out.push('');
     }
+    // What an SDK writes around a definition moves when an install resolves a newer SDK, with no release of the package.
+    const written = s.lock!.changes!.filter(ch => ch.generatedOnly);
+    if (written.length) {
+      out.push(`**SDK-written parts only** in ${written.length} of ${s.lock!.changes!.length} changed tool${s.lock!.changes!.length === 1 ? '' : 's'}: a title made from the name, the framework's own member, or a parameter note moved out of the description with the same words. No new text; still a change.`);
+      out.push('');
+      out.push(written.slice(0, 40).map(ch => mdCode(ch.tool, 80)).join(', ') + (written.length > 40 ? `, … ${written.length - 40} more` : ''));
+      out.push('');
+    }
     const diff: string[] = [];
     for (const ch of s.lock!.changes!.slice(0, 40)) {
-      diff.push(`@@ ${ch.kind} ${displaySafe(ch.tool, 120)} @@`);
+      diff.push(`@@ ${ch.kind} ${displaySafe(ch.tool, 120)}${ch.generatedOnly ? ' (SDK-written parts only)' : ''} @@`);
       diff.push(...lineDiff(toolText(ch.before), toolText(ch.after)));
     }
     if (s.lock!.changes!.length > 40) diff.push(`… ${s.lock!.changes!.length - 40} more tools`);

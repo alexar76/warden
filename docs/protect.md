@@ -40,7 +40,7 @@ flowchart TD
 ## One command: `protect`
 
 ```bash
-npx -y @aimarket/warden@0.45.1 protect
+npx -y @aimarket/warden@0.45.2 protect
 ```
 
 It reads the configs of Claude Code, Claude Desktop, Cursor, VS Code and Windsurf and prints what it would write. Nothing changes until you add `--apply`. This is what it wrote for the reference server on 26 December 2026, when release 2.5.1 was 19 hours old:

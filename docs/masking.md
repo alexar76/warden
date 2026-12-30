@@ -213,7 +213,7 @@ on a production host and OpenClaw 2026.11.6 in a throwaway container (what each 
 ### Hermes
 
 ```bash
-npm install -g @aimarket/warden@0.45.1
+npm install -g @aimarket/warden@0.45.2
 cp -r "$(npm root -g)/@aimarket/warden/integrations/hermes/warden" ~/.hermes/plugins/warden
 hermes plugins enable warden
 systemctl restart hermes-gateway     # or start hermes again
@@ -246,7 +246,7 @@ What is specific to Hermes:
 ### OpenClaw
 
 ```bash
-npm install -g @aimarket/warden@0.45.1
+npm install -g @aimarket/warden@0.45.2
 cp -r "$(npm root -g)/@aimarket/warden/integrations/openclaw/warden" ~/openclaw-warden
 cd ~/openclaw-warden && npm install --omit=dev
 sudo chown -R root:root .

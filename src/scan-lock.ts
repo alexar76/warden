@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { legacyPinToolsHash, pinToolsHash, serverIdentityHash } from './pinning.js';
-import { hintMoves, hintsMovedAlone, type HintMove } from './review-diff.js';
+import { diffToolDefinitions, hintMoves, hintsMovedAlone, type HintMove } from './review-diff.js';
 import { displaySafe } from './sanitize.js';
 import { signPin, validApprovalShape, type ApproverSigner } from './approver.js';
 import { skillDigest, validSkillEntry, type SkillLockEntry } from './scan-skills.js';
@@ -147,7 +147,9 @@ export async function writeLock(path: string, lock: LockFile): Promise<void> {
   finally { await unlink(temp).catch(() => {}); }
 }
 
-export interface ToolChange { tool: string; kind: 'added' | 'removed' | 'changed'; before?: ToolDef; after?: ToolDef; hints?: HintMove[]; hintsAlone?: boolean }
+export interface ToolChange { tool: string; kind: 'added' | 'removed' | 'changed'; before?: ToolDef; after?: ToolDef; hints?: HintMove[]; hintsAlone?: boolean;
+  /** Every changed value is one an SDK writes around a definition, with no new text (review-diff.ts, Generated). Still a change. */
+  generatedOnly?: boolean }
 
 /** What changed between the reviewed tools and the ones served now, tool by tool. */
 export function diffTools(before: readonly ToolDef[] | undefined, after: readonly ToolDef[]): ToolChange[] {
@@ -160,7 +162,9 @@ export function diffTools(before: readonly ToolDef[] | undefined, after: readonl
     else if (a && !b) changes.push({ tool: name, kind: 'removed', before: a });
     else if (a && b && pinToolsHash([a]) !== pinToolsHash([b])) {
       const hints = hintMoves(a, b);
-      changes.push({ tool: name, kind: 'changed', before: a, after: b, ...(hints.length ? { hints, hintsAlone: hintsMovedAlone(a, b) } : {}) });
+      const generatedOnly = diffToolDefinitions([a], [b]).generatedOnly === 1;
+      changes.push({ tool: name, kind: 'changed', before: a, after: b, ...(hints.length ? { hints, hintsAlone: hintsMovedAlone(a, b) } : {}),
+        ...(generatedOnly ? { generatedOnly } : {}) });
     }
   }
   return changes;

@@ -69,7 +69,7 @@ inputs:
   version:
     description: '@aimarket/warden version to run.'
     required: false
-    default: 0.45.1
+    default: 0.45.2
 
 outputs:
   blocked:
