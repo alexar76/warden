@@ -10,6 +10,7 @@ import { malwareListLabel } from './malware-list.js';
 import { RELEASE_GATE } from './launch-check.js';
 import { describeAge, HOUR_MS } from './release-age.js';
 import type { HistorSummary, ScanReport, ScanServerResult } from './scan.js';
+import type { ClientKind } from './scan-config.js';
 import type { Severity, ToolDef, WardenFinding } from './types.js';
 
 const SEVERITY_ORDER: Severity[] = ['info', 'low', 'medium', 'high', 'critical'];
@@ -73,6 +74,11 @@ export function toJson(report: ScanReport): string {
     ...(report.skills ? { skills: report.skills.map(({ files: _files, ...rest }) => rest) } : {}) }, null, 2);
 }
 
+/** How a reader knows each client: the names in "Looked in" when a scan finds no config. */
+const CLIENT_NAMES: Record<ClientKind, string> = {
+  'claude-code': 'Claude Code', 'claude-desktop': 'Claude Desktop', cursor: 'Cursor', vscode: 'VS Code', windsurf: 'Windsurf', file: 'file',
+};
+
 function displayPath(path: string, cwd: string): string {
   const rel = relative(cwd, path);
   if (rel && !rel.startsWith('..') && !isAbsolute(rel)) return rel;
@@ -90,7 +96,14 @@ export function toTable(report: ScanReport, cwd: string, color: boolean): string
   const lines: string[] = [];
   const r = report.ruleset;
   lines.push(`WARDEN scan ${report.version} · ruleset ${r.version} ${r.digest.slice(0, 19)}… · ${malwareListLabel(report.malwareList)} · block at ${report.policy.blockAtSeverity}`);
-  if (!report.sources.length) lines.push('No MCP client config found. Pass a file, or run where .mcp.json lives.');
+  if (report.demo) lines.push('Demo: three example servers shipped with WARDEN, one honest, one with a poisoned description, one that cannot start. Nothing of yours was read.');
+  if (!report.sources.length) {
+    // A first run on a machine with no MCP client set up ended here with one line and nothing to do next.
+    lines.push(report.looked?.length ? 'No MCP client config found. Looked in:' : 'No MCP client config found.');
+    for (const l of report.looked ?? []) lines.push(`  ${CLIENT_NAMES[l.client]} (${l.scope}): ${displayPath(l.path, cwd)}`);
+    lines.push('Pass a config file (scan path/to/mcp.json) or run where .mcp.json lives.');
+    lines.push('To see a scan before you set a client up: npx -y @aimarket/warden scan --demo');
+  }
   for (const s of report.sources) lines.push(`  ${s.error ? c('31', 'unreadable') : 'read'} ${displayPath(s.path, cwd)} (${s.client}, ${s.servers} server${s.servers === 1 ? '' : 's'})${s.error ? ': ' + displaySafe(s.error, 200) : ''}`);
   lines.push('');
   const width = Math.min(28, Math.max(6, ...report.servers.map(s => displaySafe(s.key, 28).length)));

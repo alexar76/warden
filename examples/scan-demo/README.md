@@ -39,5 +39,8 @@ anything: the attack in `evil-notes` is the *description*, the text a model woul
 which is exactly the surface `scan` vets. Nothing here contacts the network; `scan` starts each
 server, reads its tool list, and stops it.
 
+From the next release these files ship inside the package: `scan --demo` runs the same three servers
+from any directory, with no checkout, and reads nothing of yours.
+
 What to try next: `--json` for the full findings, `--lock warden.lock.json --update-lock` to pin
 the allowed set and be told when a server changes, and the [scan guide](../../docs/scan.md).

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A first scan on a machine with no MCP client set up is no longer a dead end.** `scan` answered "No MCP client
+  config found. Pass a file, or run where .mcp.json lives." and stopped: it did not say where it had looked, and there
+  was nothing to try (seen on 30 December 2026 in an empty container, the first command of the profile README). It now
+  lists every file it looked for, by client and scope (`looked` in the JSON report; with `--project` or `--client`,
+  only those), and offers `scan --demo`.
+- **`scan --demo`** scans the three example servers of `examples/scan-demo`, which now ship in the package: an honest
+  one, one with a poisoned description, one that cannot start. It reads no config, skill folder or lock of the user's
+  and refuses to be combined with `CONFIG`, `--project`, `--cwd`, `--client`, `--skills` or `--lock`. The exit code is
+  that of a real scan: 1, because a server is blocked. `protect` with nothing found points to `scan` for the list.
 - **The re-approval review says which changes an SDK wrote.** An install resolves a server's SDK anew each time. In a
   study of 30 December 2026 the same package version, installed with the dependencies of its release day and with
   today's, served another tool list in 38 of 150 packages (28 of 46 on PyPI) while the tool names stayed. The review

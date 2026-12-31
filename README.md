@@ -23,7 +23,7 @@ WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-That is the real output of 0.45.0 on [`examples/scan-demo/`](examples/scan-demo/): three tiny stdio servers, one of them poisoned. `cd examples/scan-demo && npx -y @aimarket/warden@0.45.2 scan --project` reproduces it with nothing installed. [Scan guide](docs/scan.md).
+That is the real output of 0.45.0 on [`examples/scan-demo/`](examples/scan-demo/): three tiny stdio servers, one of them poisoned. `cd examples/scan-demo && npx -y @aimarket/warden@0.45.2 scan --project` reproduces it with nothing installed. From the next release the package carries those three servers, and `scan --demo` runs them with no checkout and no client set up; a scan that finds no config says where it looked and offers it. [Scan guide](docs/scan.md).
 
 **The package is checked before the server starts.** `npx -y some-mcp` runs whatever was published last, and a hijacked release has done its work before there is a tool description to read. So `scan` and `wrap` first look at the release the line would get: one younger than three days waits, one that is listed as malware, taken down or quarantined does not start. `npx -y @aimarket/warden@0.45.2 protect` writes the checked releases into your client configs, with a date that holds their dependencies; it shows the plan first and can undo it. [How it works](docs/protect.md) · [the same in the browser, nothing installed](https://warden.modelmarket.dev/pin/)
 

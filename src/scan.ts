@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Warden, StaticScanGate, ThreatFeed, staticScanRulesetRef, displaySafe, FilePinStore } from './index.js';
 import { asPolicy } from './mcp-tools.js';
 import { defaultStateDir } from './state.js';
@@ -10,7 +12,7 @@ import { malwareListRef, type MalwareListRef } from './malware-list.js';
 import { currentMalwareList, type MalwareListInUse } from './malware-feed.js';
 import { checkLaunch, RELEASE_GATE, startsPackage } from './launch-check.js';
 import { DEFAULT_MIN_AGE_MS, HOUR_MS, parseAge, type PackageReleases, type ReleaseCheck } from './release-age.js';
-import { discoverServers, CLIENT_KINDS, type ClientKind, type ConfiguredServer, type DiscoveryEnv, type SourceResult } from './scan-config.js';
+import { discoverServers, knownConfigSources, guessClient, CLIENT_KINDS, type ClientKind, type ConfiguredServer, type DiscoveryEnv, type SourceResult } from './scan-config.js';
 import { fetchServer, McpClientError, type FetchedServer } from './mcp-client.js';
 import { mtlToolSetDigest, MtlError } from './mtl.js';
 import { digestBytes } from './tool-set-digest.js';
@@ -27,9 +29,16 @@ import type { PinStore, Severity, ToolDef, WardenFinding, WardenPolicy, WardenVe
 
 export const SEVERITIES: Severity[] = ['info', 'low', 'medium', 'high', 'critical'];
 
+/** The three example servers shipped with the package (examples/scan-demo): what `scan --demo` reads. */
+export function demoDir(): string {
+  return join(dirname(fileURLToPath(import.meta.url)), '..', 'examples', 'scan-demo');
+}
+
 export interface ScanOptions {
   configs: string[];
   project: boolean;
+  /** `--demo`: the run reads the shipped example project and nothing of the user's. */
+  demo?: boolean;
   clients?: ClientKind[];
   cwd: string;
   launch: boolean;
@@ -145,6 +154,10 @@ export interface ScanReport {
   /** The age below which a release was not started, in hours; absent when ages were not checked. */
   minReleaseAgeHours?: number;
   sources: Array<{ path: string; client: ClientKind; scope: 'user' | 'project'; servers: number; error?: string }>;
+  /** Only when no config was found: every file the run looked for, so "nothing found" says where it looked. */
+  looked?: Array<{ path: string; client: ClientKind; scope: 'user' | 'project' }>;
+  /** `--demo`: the servers are the examples shipped with WARDEN, not the user's. */
+  demo?: true;
   servers: ScanServerResult[];
   lock?: { path: string; stale: string[]; written: boolean; staleSkills?: string[]; skillsNotInLock?: number };
   /** Agent skills found next to the servers: files hashed and compared with the lock; text findings are notes only. */
@@ -180,6 +193,8 @@ Where to look (default: every known client file that exists)
   CONFIG...              client config files (.mcp.json, claude_desktop_config.json, mcp.json …)
   --project              only project files in --cwd (.mcp.json, .cursor/mcp.json, .vscode/mcp.json)
   --client NAME          only this client: ${CLIENT_KINDS.join(', ')} (repeatable)
+  --demo                 no client set up yet? Scan the three example servers shipped with WARDEN instead:
+                         an honest one, one with a poisoned description, one that cannot start. Reads nothing of yours
   --skills DIR           also read agent skills in DIR (repeatable); the known skill folders are read anyway
   --no-skills            do not read agent skills (.claude/skills, .agents/skills, .cursor/skills, …)
   --cwd DIR              project directory (default: current directory)
@@ -252,6 +267,7 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
   let classifierUrl: string | undefined, classifierModel: string | undefined, classifierBlocks = false;
   let classifierReasoning: string | undefined;
   let historUrlGiven = false;
+  let cwdGiven = false, projectGiven = false;
   const clients: ClientKind[] = [];
   const value = (flag: string) => {
     const v = argv.shift();
@@ -262,13 +278,14 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     const arg = argv.shift()!;
     if (!arg.startsWith('--')) { opts.configs.push(arg); continue; }
     switch (arg) {
-      case '--project': opts.project = true; break;
+      case '--project': opts.project = true; projectGiven = true; break;
+      case '--demo': opts.demo = true; break;
       case '--client': {
         const c = value(arg) as ClientKind;
         if (!CLIENT_KINDS.includes(c)) throw new Error(`--client must be one of ${CLIENT_KINDS.join(', ')}`);
         clients.push(c); break;
       }
-      case '--cwd': opts.cwd = resolve(value(arg)); break;
+      case '--cwd': opts.cwd = resolve(value(arg)); cwdGiven = true; break;
       case '--no-launch': opts.launch = false; break;
       case '--skills': opts.skillDirs!.push(value(arg)); break;
       case '--no-skills': opts.skills = false; break;
@@ -335,6 +352,14 @@ export async function parseScanArgs(argv: string[], env: NodeJS.ProcessEnv = pro
   if (opts.updateLock && !opts.lock) throw new Error('--update-lock needs --lock FILE');
   if (opts.updateLock && !opts.launch) throw new Error('--update-lock needs the tool definitions, so it cannot be combined with --no-launch');
   if (opts.project && opts.configs.length) throw new Error('--project and explicit CONFIG files are alternatives');
+  if (opts.demo) {
+    // The demo is the shipped example project and nothing else: no file, folder, client or lock of the user's.
+    if (opts.configs.length || projectGiven || cwdGiven || clients.length || opts.lock || opts.updateLock || opts.skillDirs!.length)
+      throw new Error('--demo scans the example servers shipped with WARDEN; it takes no CONFIG, --project, --cwd, --client, --skills or --lock');
+    const dir = demoDir();
+    if (!existsSync(join(dir, '.mcp.json'))) throw new Error(`the demo files are not in this installation (${dir})`);
+    opts.project = true; opts.cwd = dir; opts.skills = false;
+  }
   if (!opts.skills && opts.skillDirs!.length) throw new Error('--skills DIR and --no-skills are alternatives');
   if (policyFile) {
     // Same strict reading as `wrap --policy`: a typo must stop the run, not silently relax it.
@@ -572,9 +597,11 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
   const workflowMap = opts.historUpgradeBrief ? await readUpgradeWorkflows(opts.historUpgradeBrief) : undefined;
   const d: DiscoveryEnv = { home: homedir(), cwd: opts.cwd, platform: process.platform, env: process.env, ...deps.discovery };
   let results: SourceResult[];
+  // What the run looks for, kept for the report of a run that finds nothing.
+  let looked: NonNullable<ScanReport['looked']> = [];
   if (opts.project) {
     const files = ['.mcp.json', join('.cursor', 'mcp.json'), join('.vscode', 'mcp.json')].map(f => join(opts.cwd, f));
-    const { existsSync } = await import('node:fs');
+    looked = files.map(path => ({ path, client: guessClient(path), scope: 'project' as const }));
     // With no project file there is nothing to read: an empty list would make discoverServers fall back to
     // every known client file, and --project would start the servers of the user's own configs.
     const present = files.filter(f => existsSync(f));
@@ -583,6 +610,8 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
     for (const r of results) { r.source.scope = 'project'; for (const s of r.servers) s.scope = 'project'; }
   } else {
     results = await discoverServers(opts.configs.length ? opts.configs : undefined, d, opts.clients);
+    if (!opts.configs.length) looked = knownConfigSources(d).filter(s => !opts.clients || opts.clients.includes(s.client))
+      .map(s => ({ path: s.path, client: s.client, scope: s.scope }));
   }
 
   const feed = new ThreatFeed({ feedPublicKey: opts.feedKey, stateDir: opts.stateDir });
@@ -923,6 +952,8 @@ export async function runScan(opts: ScanOptions, deps: ScanDeps = {}): Promise<S
     tool: 'warden-scan', version, scannedAt: now, ruleset: staticScanRulesetRef(), malwareList: malwareListRef(malware), policy: opts.policy, launch: opts.launch,
     ...(minAgeMs > 0 && fromRegistry ? { minReleaseAgeHours: minAgeMs / HOUR_MS } : {}),
     sources: results.map(r => ({ path: r.source.path, client: r.source.client, scope: r.source.scope, servers: r.servers.length, ...(r.error ? { error: displaySafe(r.error, 300) } : {}) })),
+    ...(!results.length && looked.length ? { looked } : {}),
+    ...(opts.demo ? { demo: true as const } : {}),
     servers, lock: lockSummary,
     flows: toxicFlows(servers.filter(s => s.status === 'scanned' && s.allow === true).map(s => ({ client: s.client, key: s.key, tools: s.tools?.filter(t => s.allowedTools.includes(t.name)), capabilities: s.tools ? boundCapabilities(serverRef(s, all), s.tools, opts.policy.capabilityBindings) : undefined }))),
     ...historWatchUrl(opts, servers),

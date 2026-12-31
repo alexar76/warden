@@ -80,6 +80,7 @@
     "docs/opencode*.md",
     "examples/atomic-screen-server.mjs",
     "examples/answer-gate-host.mjs",
+    "examples/scan-demo",
     "native/macos/Package.swift",
     "native/macos/Sources",
     "scripts/build-macos.mjs",

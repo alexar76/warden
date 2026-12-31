@@ -40,6 +40,8 @@ Sin argumentos, cada archivo de la tabla que exista. Pasa archivos para analizar
 
 Un servidor que la configuración inicia mediante `warden-mcp wrap` se analiza como el servidor que hay detrás del envoltorio, con el id de pin que usa `wrap`, de modo que la deriva respecto de la instantánea aprobada aparece en el informe. Las entradas desactivadas, las que necesitan un valor `${input:…}` que el cliente pide al usuario y las que no tienen ni `command` ni `url` se listan como omitidas; nunca desaparecen en silencio.
 
+**Nada encontrado.** Si no existe ninguno de estos archivos, `scan` enumera todos los lugares donde buscó y termina con 0. Para ver un análisis antes de configurar un cliente, `scan --demo` (a partir de la próxima versión) lee los tres servidores de ejemplo incluidos en el paquete: uno honesto, uno con la descripción envenenada y uno que no arranca. No lee nada suyo y no admite otras opciones de ubicación.
+
 ## Iniciar servidores
 
 Para leer las herramientas de un servidor stdio, `scan` lo inicia con el comando, los argumentos y el entorno de la configuración, igual que lo haría tu cliente, y lo detiene después de `tools/list`. Nunca llama a una herramienta. Aun así, el programa se ejecuta. Donde no lo quieras, por ejemplo en CI sobre un pull request, `--no-launch` revisa solo la línea de arranque: los registros de comandos del threat feed y la identidad de arranque del lock.

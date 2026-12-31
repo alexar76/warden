@@ -367,7 +367,7 @@ export function protectText(r: ProtectReport, o: ProtectOptions, now = Date.now(
   }
   const all = r.files.flatMap(f => f.servers), count = (v: LinePlan['verdict']) => all.filter(s => s.verdict === v).length;
   const n = r.applied ? r.files.filter(f => f.written).flatMap(f => f.servers).filter(s => s.verdict === 'change').length : count('change');
-  if (!r.files.length) return 'No MCP client config found. Pass a file, or run where .mcp.json lives.';
+  if (!r.files.length) return 'No MCP client config found. Pass a file, or run where .mcp.json lives. `scan` lists every place that is looked in.';
   for (const f of r.files) {
     out.push(`${displayPath(f.path, o)}${f.error ? `: ${displaySafe(f.error, 300)}` : f.servers.length ? '' : ': no server is started as a program here'}`);
     for (const s of f.servers) {

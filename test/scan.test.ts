@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseScanArgs, runScan, exitCode, redactLaunch, redactUrl, historEndpoint, historPackage, behaviourFindings, packageFindings, looksSecret, UsageRequested, type ScanOptions } from '../src/scan.js';
+import { parseScanArgs, runScan, exitCode, demoDir, redactLaunch, redactUrl, historEndpoint, historPackage, behaviourFindings, packageFindings, looksSecret, UsageRequested, type ScanOptions } from '../src/scan.js';
 import { toSarif, toMarkdown, toTable, toJson, mdCode, mdBlock, historHint } from '../src/scan-report.js';
 import { FilePinStore } from '../src/pin-store.js';
 import type { ConfiguredServer } from '../src/scan-config.js';
@@ -49,6 +49,83 @@ describe('scan: arguments', () => {
   it('--fail-on sets the block threshold over a policy file', async () => {
     const dir = tmp(); writeFileSync(join(dir, 'p.json'), JSON.stringify({ blockAtSeverity: 'critical' }));
     expect((await parseScanArgs(['--policy', join(dir, 'p.json'), '--fail-on', 'medium'])).policy.blockAtSeverity).toBe('medium');
+  });
+});
+
+describe('scan: a first run with no client set up', () => {
+  // 30 December 2026, a fresh machine: `npx -y @aimarket/warden scan` answered "No MCP client config found. Pass a
+  // file, or run where .mcp.json lives." and stopped. It did not say where it had looked, and there was nothing to try.
+  const nowhere = () => { const home = tmp(), cwd = tmp(); return { home, cwd, platform: 'linux' as const, env: {} }; };
+
+  it('says where it looked and what to try', async () => {
+    const d = nowhere();
+    const o = await parseScanArgs(['--cwd', d.cwd, '--state-dir', join(d.cwd, 'state'), '--no-color'], {});
+    const report = await runScan(o, { discovery: d });
+    expect(report.sources).toEqual([]);
+    expect(report.looked!.map(l => `${l.client} ${l.scope} ${l.path}`)).toEqual([
+      `claude-code project ${join(d.cwd, '.mcp.json')}`,
+      `claude-code user ${join(d.home, '.claude.json')}`,
+      `claude-desktop user ${join(d.home, '.config', 'Claude', 'claude_desktop_config.json')}`,
+      `cursor project ${join(d.cwd, '.cursor', 'mcp.json')}`,
+      `cursor user ${join(d.home, '.cursor', 'mcp.json')}`,
+      `vscode project ${join(d.cwd, '.vscode', 'mcp.json')}`,
+      `vscode user ${join(d.home, '.config', 'Code', 'User', 'mcp.json')}`,
+      `windsurf user ${join(d.home, '.codeium', 'windsurf', 'mcp_config.json')}`,
+    ]);
+    const table = toTable(report, d.cwd, false);
+    expect(table).toContain('No MCP client config found. Looked in:');
+    expect(table).toContain('  Claude Code (project): .mcp.json');
+    expect(table).toContain('  Cursor (project): ' + join('.cursor', 'mcp.json'));
+    expect(table).toContain('  Windsurf (user): ');
+    expect(table).toContain('Pass a config file (scan path/to/mcp.json) or run where .mcp.json lives.');
+    expect(table).toContain('To see a scan before you set a client up: npx -y @aimarket/warden scan --demo');
+    expect(JSON.parse(toJson(report)).looked).toHaveLength(8);
+    expect(exitCode(report, { failOnError: true })).toBe(0);
+  });
+
+  it('lists only what the run was asked to look at', async () => {
+    const d = nowhere();
+    const project = await runScan(await parseScanArgs(['--project', '--cwd', d.cwd, '--state-dir', join(d.cwd, 'state')], {}), { discovery: d });
+    expect(project.looked!.map(l => l.path)).toEqual(['.mcp.json', join('.cursor', 'mcp.json'), join('.vscode', 'mcp.json')].map(f => join(d.cwd, f)));
+    expect(project.looked!.every(l => l.scope === 'project')).toBe(true);
+    const cursor = await runScan(await parseScanArgs(['--client', 'cursor', '--cwd', d.cwd, '--state-dir', join(d.cwd, 'state')], {}), { discovery: d });
+    expect(cursor.looked!.map(l => l.client)).toEqual(['cursor', 'cursor']);
+  });
+
+  it('says nothing of the kind when a config was found or a file was named', async () => {
+    const dir = project({ notes: {} });
+    const found = await runScan(await opts(dir));
+    expect(found.looked).toBeUndefined();
+    expect(toTable(found, dir, false)).not.toContain('--demo');
+    const d = nowhere();
+    const named = await runScan(await parseScanArgs([join(d.cwd, 'absent.json'), '--state-dir', join(d.cwd, 'state')], {}), { discovery: d });
+    expect(named.looked).toBeUndefined();
+    expect(named.sources).toHaveLength(1);
+  });
+
+  it('--demo scans the three shipped example servers and nothing of the user\'s', async () => {
+    const o = await parseScanArgs(['--demo', '--state-dir', join(tmp(), 'state'), '--no-color', '--timeout', '10000'], {});
+    expect(o).toMatchObject({ demo: true, project: true, cwd: demoDir(), skills: false });
+    const report = await runScan(o);
+    const s = byKey(report);
+    expect(s.notes).toMatchObject({ status: 'scanned', allow: true, toolCount: 1 });
+    expect(s['evil-notes']).toMatchObject({ status: 'scanned', allow: false });
+    expect(s['evil-notes']!.findings.map(f => f.code)).toEqual(expect.arrayContaining(['TOOL_DEF_EXFIL', 'TOOL_DEF_SECRET_REQUEST']));
+    expect(s.broken).toMatchObject({ status: 'error', allow: null });
+    expect(report.demo).toBe(true);
+    expect(report.sources.map(x => x.path)).toEqual([join(demoDir(), '.mcp.json')]);
+    expect(report.skills).toBeUndefined();
+    const table = toTable(report, o.cwd, false);
+    expect(table.split('\n')[1]).toBe('Demo: three example servers shipped with WARDEN, one honest, one with a poisoned description, one that cannot start. Nothing of yours was read.');
+    expect(table).toContain('  read .mcp.json (claude-code, 3 servers)');
+    expect(table).toMatch(/BLOCK\s+evil-notes/);
+    // A blocked server ends the run with 1 here too: the demo shows a real scan, exit code included.
+    expect(exitCode(report, { failOnError: false })).toBe(1);
+  });
+
+  it('--demo takes nothing of the user\'s', async () => {
+    for (const extra of [['a.json'], ['--project'], ['--cwd', '.'], ['--client', 'cursor'], ['--lock', 'l.json'], ['--skills', 'x']])
+      await expect(parseScanArgs(['--demo', ...extra], {})).rejects.toThrow(/--demo scans the example servers shipped with WARDEN/);
   });
 });
 

@@ -35,6 +35,12 @@ describe("packaging — the standalone claim", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("ships the three example servers that `scan --demo` reads", () => {
+    expect(pkg.files).toContain("examples/scan-demo");
+    const shipped = readdirSync(join(root, "examples", "scan-demo")).sort();
+    expect(shipped).toEqual([".mcp.json", "README.md", "notes.mjs", "package.json", "poisoned-notes.mjs", "stdio-server.mjs"]);
+  });
+
   it("publishes only built output and docs", () => {
     expect(pkg.files).toContain("dist");
     expect(pkg.main).toBe("./dist/index.js");
