@@ -7,8 +7,9 @@ import { MalwareList } from '../src/malware-list.js';
 import { NOW, registry } from './helpers/registry.js';
 
 const LIST = MalwareList.fromText(['#warden-malware-list/1', '#source\tossf\tO\thttps://o\tc\t2026-12-01T00:00:00Z', '#source\tosm\tM\thttps://m\tc\t2026-12-01T00:00:00Z',
+  '#source\tdatadog\tD\thttps://d\tc\t2026-12-01T00:00:00Z', 'npm\taside\tdatadog\t*\t-\t-', 'npm\thit\tdatadog\t1.1.0\t-\t-',
   'npm\thot\tossf\t1.2.0\t-\tMAL-1', 'npm\tsteady\tosm\t1.1.0\t-\tGCVE-1', 'pypi\ttool\tossf\t1.2\t-\tMAL-2'].join('\n') + '\n');
-const npm = { steady: { versions: { '1.0.0': 200, '1.1.0': 40 } }, hot: { versions: { '1.0.0': 200, '1.1.0': 40, '1.2.0': 10 } },
+const npm = { aside: { versions: { '1.0.0': 200 } }, hit: { versions: { '1.0.0': 200, '1.1.0': 40 } }, steady: { versions: { '1.0.0': 200, '1.1.0': 40 } }, hot: { versions: { '1.0.0': 200, '1.1.0': 40, '1.2.0': 10 } },
   young: { versions: { '1.0.0': 200, '1.1.0': 1 } }, gone: { versions: { '1.0.0': 200 }, gone: { '1.0.1': 4 } } };
 const pypi = { tool: { versions: { '1.0': 200, '1.1': 40 } }, shut: { versions: { '1.0': 200 }, status: 'quarantined' } };
 
@@ -38,6 +39,15 @@ describe('before a server starts: the release its launch line gets', () => {
     expect(r!.findings.map(f => f.code)).toEqual(['KNOWN_MALICIOUS_PACKAGE']);
     expect(r!.findings[0]!.message).toMatch(/gets 1\.2\.0, which OpenSSF .*MAL-1.*not listed: hot@1\.1\.0/);
     expect(await codes('npx', ['-y', 'steady'])).toEqual([]);
+  });
+
+  it('says that a line gets a release only Datadog names, and which one to use; a mark on the whole package is the gate\'s to report', async () => {
+    const r = await check('npx', ['-y', 'hit']);
+    expect(r!.findings.map(f => [f.code, f.severity, f.advisory])).toEqual([['REPORTED_MALICIOUS_PACKAGE', 'high', true]]);
+    expect(r!.findings[0]!.message).toMatch(/gets 1\.1\.0, a compromised release according to Datadog; OpenSSF malicious-packages does not name it, so it is not blocked\. The newest release .*: hit@1\.0\.0\./);
+    expect(r!.checked[0]!.check).toMatchObject({ state: 'ok', version: '1.1.0', use: '1.0.0' });
+    expect(await codes('npx', ['-y', 'hit@1.0.0'])).toEqual([]);
+    expect(await codes('npx', ['-y', 'aside'])).toEqual([]);
   });
 
   it('finds a malicious release in a launcher cache, also when today’s release is clean', async () => {

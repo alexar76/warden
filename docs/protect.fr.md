@@ -40,7 +40,7 @@ flowchart TD
 ## Une seule commande : `protect`
 
 ```bash
-npx -y @aimarket/warden@0.45.2 protect
+npx -y @aimarket/warden@0.46.0 protect
 ```
 
 Elle lit les configurations de Claude Code, Claude Desktop, Cursor, VS Code et Windsurf et affiche ce qu'elle écrirait. Rien ne change tant que vous n'ajoutez pas `--apply`. Voici ce qu'elle a écrit pour le serveur de référence le 26 décembre 2026, quand la version 2.5.1 avait 19 heures :
@@ -80,13 +80,13 @@ Code de sortie `0` : fait, ou rien à faire. `1` : un serveur ne devrait pas êt
 
 ## La liste du jour des paquets malveillants
 
-WARDEN est livré avec une liste, et cette liste a l'âge de la version publiée. HISTOR la reconstruit toutes les heures à partir d'[OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) et d'OpenSourceMalware.com et la publie sous forme d'[un seul fichier signé](https://histor.modelmarket.dev/datasets/malware/). WARDEN la télécharge au plus toutes les six heures (environ 2,4 Mo) et en garde une copie dans son répertoire d'état.
+WARDEN est livré avec une liste, et cette liste a l'âge de la version publiée. HISTOR la reconstruit toutes les heures à partir d'[OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) et du [jeu de paquets malveillants de Datadog](https://github.com/DataDog/malicious-software-packages-dataset) et la publie sous forme d'[un seul fichier signé](https://histor.modelmarket.dev/datasets/malware/). WARDEN la télécharge au plus toutes les six heures (environ 2,4 Mo) et en garde une copie dans son répertoire d'état.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 340}}}%%
 flowchart TD
   A["OpenSSF malicious-packages<br/>une correspondance bloque"] --> H["HISTOR reconstruit la liste<br/>et la signe toutes les heures"]
-  B["OpenSourceMalware.com<br/>une correspondance est seulement signalée"] --> H
+  B["jeu de Datadog<br/>une correspondance est seulement signalée"] --> H
   H --> F["un fichier, les mêmes octets pour tous"]
   F -- "au plus toutes les 6 heures" --> V["WARDEN vérifie la signature,<br/>la taille, le SHA-256 et la date"]
   V -- "tout est bon" --> U["cette liste est utilisée"]
@@ -96,6 +96,7 @@ flowchart TD
 - Tout le monde télécharge les mêmes octets : le serveur n'apprend pas quels paquets vous exécutez.
 - La signature (Ed25519, la clé du journal HISTOR), la taille et le SHA-256 sont vérifiés. Un fichier non signé, altéré, plus ancien que celui déjà présent, ou auquel manque une grande partie des paquets connus n'est pas utilisé.
 - Sans lui, la liste du paquet sert, et le rapport le dit : `malware list 2026-12-26 (not today's)`. Il en va de même d'une liste signée qui n'a pas été renouvelée depuis trois jours.
+- Les enregistrements de Datadog sont dans la liste depuis le 31 décembre 2026. Jusqu'au 30 décembre, la seconde source était OpenSourceMalware.com, dont les conditions demandent une licence pour redistribuer ses enregistrements. Quand il manque à la liste du jour les enregistrements d'une source que la liste du paquet contient, le rapport la nomme : `(nothing from Datadog)`.
 
 `--no-malware-update` s'en tient à la liste du paquet.
 

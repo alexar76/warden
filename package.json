@@ -1,6 +1,6 @@
 {
   "name": "@aimarket/warden",
-  "version": "0.45.2",
+  "version": "0.46.0",
   "description": "MCP security scanner that checks the package before the server starts: release age, known malware, takedowns. Vets tool definitions, pins them in warden.lock.json, fails CI when a tool changes. Also a stdio firewall proxy and a library. Zero runtime dependencies.",
   "type": "module",
   "license": "MIT",

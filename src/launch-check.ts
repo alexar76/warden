@@ -2,7 +2,7 @@ import { npmFromEnv, withSettings } from './launch-env.js';
 import { launchLine, type LaunchLine, type LaunchSpec } from './launch-package.js';
 import { limitAt, lineCutoff } from './launch-pin.js';
 import { MalwareList } from './malware-list.js';
-import { confirmedMalware } from './malware-match.js';
+import { confirmedMalware, namedRelease } from './malware-match.js';
 import { cachedCopies, installedCopy, type Copy, type DiskContext } from './package-cache.js';
 import { npmChoice, privateRegistry, uvChoice } from './registry-config.js';
 import { checkRelease, describeAge, registrySpecs, releasesOf, DEFAULT_MIN_AGE_MS, HOUR_MS, type ReleaseCheck, type ReleaseCheckOptions } from './release-age.js';
@@ -103,6 +103,11 @@ export async function checkLaunch(server: McpServerRef, opts: LaunchCheckOptions
     const id = confirmedMalware(list, spec.ecosystem!, spec.name!, version);
     return id === undefined ? undefined : displaySafe(id, 60);
   };
+  // One source names this release as compromised and OpenSSF does not (yet): said, and not chosen while there is another.
+  const reported = (spec: LaunchSpec, version: string): string | undefined => {
+    const by = confirmed(spec, version) === undefined ? namedRelease(list, spec.ecosystem!, spec.name!, version) : undefined;
+    return by === undefined ? undefined : displaySafe(by, 60);
+  };
   const disk: DiskContext = { ...opts.registry, env: { ...(opts.registry?.env ?? process.env), ...server.env, ...line.env } };
   // Settings outside the line that change what it gets: npm's `tag` and `before`, uv's `prerelease` and `exclude-newer`.
   const pypi = specs[0]!.ecosystem === 'pypi', now = (opts.now ?? (() => new Date()))().getTime();
@@ -118,9 +123,9 @@ export async function checkLaunch(server: McpServerRef, opts: LaunchCheckOptions
     else if (minAgeMs > 0) {
       const elsewhere = await privateRegistry(spec, disk, line.manager);
       check = elsewhere ? { ...base, state: 'private', note: `${elsewhere}; the package name was not sent anywhere` }
-        : await checkRelease(withSettings(spec, { tag: npm.tag, prerelease: uv.prerelease }), { ...asking, avoid: (_e, _n, v) => !!confirmed(spec, v) });
+        : await checkRelease(withSettings(spec, { tag: npm.tag, prerelease: uv.prerelease }), { ...asking, avoid: (_e, _n, v) => !!(confirmed(spec, v) ?? reported(spec, v)) });
     }
-    return { spec, check, findings: [...copyFindings(spec, cached, confirmed), ...await strayCopies(line, spec, cached, check, asking, confirmed), ...listedFindings(spec, check, confirmed)] };
+    return { spec, check, findings: [...copyFindings(spec, cached, confirmed), ...await strayCopies(line, spec, cached, check, asking, confirmed), ...listedFindings(spec, check, confirmed, reported)] };
   }));
   return {
     line, ...(npm.waits ? { npmWaits: npm.waits } : {}), ...(set !== undefined ? { limit: set } : {}),
@@ -132,11 +137,15 @@ export async function checkLaunch(server: McpServerRef, opts: LaunchCheckOptions
 const advisoryUrl = (id: string) => `https://osv.dev/vulnerability/${encodeURIComponent(id)}`;
 
 /** The gate that reads the launch line alone cannot tell which release an unpinned launch gets. Here it is known. */
-function listedFindings(spec: LaunchSpec, check: ReleaseCheck | undefined, confirmed: (s: LaunchSpec, v: string) => string | undefined): WardenFinding[] {
-  const id = check?.version && (spec.version === undefined || check.state === 'installed') ? confirmed(spec, check.version) : undefined;
-  if (!id) return [];
-  return [finding('critical', 'KNOWN_MALICIOUS_PACKAGE', `${label(spec.ecosystem!, spec.name!)}: this launch ${check!.state === 'installed' ? `runs the installed copy of` : 'gets'} ${displaySafe(check!.version!, 60)}, which OpenSSF malicious-packages lists as malware (${id}).`
-    + `${check!.use ? ` The newest release that is old enough and not listed: ${pinnedName(spec.ecosystem!, spec.name!, check!.use)}.` : ''} Details: ${advisoryUrl(id)}`)];
+type Named = (s: LaunchSpec, v: string) => string | undefined;
+function listedFindings(spec: LaunchSpec, check: ReleaseCheck | undefined, confirmed: Named, reported: Named): WardenFinding[] {
+  if (!check?.version || (spec.version !== undefined && check.state !== 'installed')) return [];
+  const id = confirmed(spec, check.version), by = id ? undefined : reported(spec, check.version);
+  if (!id && !by) return [];
+  const gets = `${label(spec.ecosystem!, spec.name!)}: this launch ${check.state === 'installed' ? `runs the installed copy of` : 'gets'} ${displaySafe(check.version, 60)}`;
+  const instead = check.use ? ` The newest release that is old enough and not listed: ${pinnedName(spec.ecosystem!, spec.name!, check.use)}.` : '';
+  return [id ? finding('critical', 'KNOWN_MALICIOUS_PACKAGE', `${gets}, which OpenSSF malicious-packages lists as malware (${id}).${instead} Details: ${advisoryUrl(id)}`)
+    : finding('high', 'REPORTED_MALICIOUS_PACKAGE', `${gets}, a compromised release according to ${by}; OpenSSF malicious-packages does not name it, so it is not blocked.${instead}`, true)];
 }
 
 /** A malicious release in a launcher's cache got there by being started. */

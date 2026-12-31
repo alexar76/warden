@@ -40,7 +40,7 @@ flowchart TD
 ## 一条命令：`protect`
 
 ```bash
-npx -y @aimarket/warden@0.45.2 protect
+npx -y @aimarket/warden@0.46.0 protect
 ```
 
 它读取 Claude Code、Claude Desktop、Cursor、VS Code 和 Windsurf 的配置，并显示将要写入的内容。在你加上 `--apply` 之前什么都不会改动。下面是它在 2026 年 12 月 26 日为参考服务器写入的内容，当时 2.5.1 版本才发布 19 小时：
@@ -80,13 +80,13 @@ npx -y @aimarket/warden@0.45.2 protect
 
 ## 今天的恶意包列表
 
-WARDEN 自带一份列表，而它和发布版本一样旧。HISTOR 每小时根据 [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) 和 OpenSourceMalware.com 重建这份列表，并以[一个签名文件](https://histor.modelmarket.dev/datasets/malware/)发布。WARDEN 最多每六小时下载一次（约 2.4 MB），并在状态目录中保留一份副本。
+WARDEN 自带一份列表，而它和发布版本一样旧。HISTOR 每小时根据 [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) 和 [Datadog 的恶意包数据集](https://github.com/DataDog/malicious-software-packages-dataset)重建这份列表，并以[一个签名文件](https://histor.modelmarket.dev/datasets/malware/)发布。WARDEN 最多每六小时下载一次（约 2.4 MB），并在状态目录中保留一份副本。
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 340}}}%%
 flowchart TD
   A["OpenSSF malicious-packages<br/>匹配即拦截"] --> H["HISTOR 每小时<br/>重新生成并签名"]
-  B["OpenSourceMalware.com<br/>匹配只提示"] --> H
+  B["Datadog 数据集<br/>匹配只提示"] --> H
   H --> F["一个文件，所有人得到相同的字节"]
   F -- "最多每 6 小时一次" --> V["WARDEN 检查签名、<br/>大小、SHA-256 和日期"]
   V -- "全部正确" --> U["使用这份列表"]
@@ -96,6 +96,7 @@ flowchart TD
 - 所有人下载的字节都相同，所以服务器不会知道你运行哪些包。
 - 会检查签名（Ed25519，HISTOR 日志的密钥）、大小和 SHA-256。未签名、被改动、比手头的更旧，或缺失大部分已知包的文件都不会被使用。
 - 没有它时使用包内的列表，报告会写明：`malware list 2026-12-26 (not today's)`。签名列表超过三天没有更新时也是如此。
+- Datadog 的记录自 2026 年 12 月 31 日起收入列表。12 月 30 日之前，第二个来源是 OpenSourceMalware.com，其条款要求取得许可才能再分发它的记录。如果今天的列表缺少包内列表所含的某个来源的记录，报告会写出它的名字：`(nothing from Datadog)`。
 
 `--no-malware-update` 只使用包内的列表。
 

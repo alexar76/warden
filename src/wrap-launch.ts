@@ -118,8 +118,10 @@ function replaceFinding(findings: WardenFinding[], check: ReleaseCheck, choice: 
     return;
   }
   const why = findings.some(f => f.code === 'KNOWN_MALICIOUS_PACKAGE' && about(f)) ? 'is listed as malware by OpenSSF'
+    : findings.some(f => f.gate === RELEASE_GATE && f.code === 'REPORTED_MALICIOUS_PACKAGE' && about(f)) ? 'is reported as a compromised release'
     : `was published ${describeAge(check.ageHours! * HOUR_MS)} ago (WARDEN waits ${describeAge(minAgeMs)})`;
   drop('RELEASE_TOO_NEW');
   drop('KNOWN_MALICIOUS_PACKAGE');
+  drop('REPORTED_MALICIOUS_PACKAGE');
   findings.push(finding('medium', 'RELEASE_HELD_BACK', `${label(ecosystem, name)}: the newest release ${displaySafe(check.version!, 60)} ${why}; started ${displaySafe(choice, 60)} instead.`, true));
 }

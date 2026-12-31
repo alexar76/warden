@@ -6,10 +6,10 @@ import { MalwareList } from '../src/malware-list.js';
 import { prepareLaunch, type WrapLaunchOptions } from '../src/wrap-launch.js';
 import { NOW, registry } from './helpers/registry.js';
 
-const LIST = MalwareList.fromText('#warden-malware-list/1\nnpm\tbad\tossf\t1.1.0\t-\tMAL-1\n');
+const LIST = MalwareList.fromText('#warden-malware-list/1\nnpm\tbad\tossf\t1.1.0\t-\tMAL-1\nnpm\thit\tdatadog\t1.1.0\t-\t-\n');
 const world = () => ({
   npm: { steady: { versions: { '1.0.0': 200, '1.1.0': 40 } }, hot: { versions: { '1.0.0': 200, '1.1.0': 40, '1.2.0': 1 } }, only: { versions: { '0.0.1': 1 } },
-    bad: { versions: { '1.0.0': 200, '1.1.0': 40 } }, gone: { versions: { '1.0.0': 200 }, gone: { '1.0.1': 4 } } } as Record<string, { versions: Record<string, number>; gone?: Record<string, number> }>,
+    bad: { versions: { '1.0.0': 200, '1.1.0': 40 } }, hit: { versions: { '1.0.0': 200, '1.1.0': 40 } }, gone: { versions: { '1.0.0': 200 }, gone: { '1.0.1': 4 } } } as Record<string, { versions: Record<string, number>; gone?: Record<string, number> }>,
   pypi: { tool: { versions: { '1.0': 200, '1.1': 40, '1.2': 1 } } } as Record<string, { versions: Record<string, number> }>,
 });
 let dir: string, w: ReturnType<typeof world>, net: ReturnType<typeof registry>;
@@ -35,6 +35,11 @@ describe('wrap: the release that is started', () => {
     const b = await go('npx', ['-y', 'bad']);
     expect([b.args.at(-1), b.findings.map(f => f.code)]).toEqual(['bad@1.0.0', ['RELEASE_HELD_BACK']]);
     expect(b.findings[0]!.message).toContain('is listed as malware by OpenSSF');
+    // One source names 1.1.0: an unpinned line gets the release before it, a line that pins it starts what it says.
+    const h = await go('npx', ['-y', 'hit']);
+    expect([h.args.at(-1), h.findings.map(f => [f.code, f.advisory])]).toEqual(['hit@1.0.0', [['RELEASE_HELD_BACK', true]]]);
+    expect(h.findings[0]!.message).toContain('the newest release 1.1.0 is reported as a compromised release; started 1.0.0 instead');
+    expect((await go('npx', ['-y', 'hit@1.1.0'], {}, 'pinned')).args.at(-1)).toBe('hit@1.1.0');
   });
 
   it('leaves the finding in force when there is no release to start instead', async () => {

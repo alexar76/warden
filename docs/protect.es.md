@@ -40,7 +40,7 @@ flowchart TD
 ## Un solo comando: `protect`
 
 ```bash
-npx -y @aimarket/warden@0.45.2 protect
+npx -y @aimarket/warden@0.46.0 protect
 ```
 
 Lee las configuraciones de Claude Code, Claude Desktop, Cursor, VS Code y Windsurf y muestra lo que escribiría. Nada cambia hasta que añades `--apply`. Esto escribió para el servidor de referencia el 26 de diciembre de 2026, cuando la versión 2.5.1 tenía 19 horas:
@@ -80,13 +80,13 @@ Código de salida `0`: hecho, o nada que hacer. `1`: un servidor no debería ini
 
 ## La lista de paquetes maliciosos de hoy
 
-WARDEN trae una lista, y esa lista es tan vieja como la versión publicada. HISTOR la reconstruye cada hora a partir de [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) y OpenSourceMalware.com y la publica como [un solo archivo firmado](https://histor.modelmarket.dev/datasets/malware/). WARDEN la descarga como mucho cada seis horas (unos 2,4 MB) y guarda una copia en su directorio de estado.
+WARDEN trae una lista, y esa lista es tan vieja como la versión publicada. HISTOR la reconstruye cada hora a partir de [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) y del [conjunto de paquetes maliciosos de Datadog](https://github.com/DataDog/malicious-software-packages-dataset) y la publica como [un solo archivo firmado](https://histor.modelmarket.dev/datasets/malware/). WARDEN la descarga como mucho cada seis horas (unos 2,4 MB) y guarda una copia en su directorio de estado.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 340}}}%%
 flowchart TD
   A["OpenSSF malicious-packages<br/>una coincidencia bloquea"] --> H["HISTOR reconstruye la lista<br/>y la firma cada hora"]
-  B["OpenSourceMalware.com<br/>una coincidencia solo se informa"] --> H
+  B["conjunto de Datadog<br/>una coincidencia solo se informa"] --> H
   H --> F["un archivo, los mismos bytes para todos"]
   F -- "como mucho cada 6 horas" --> V["WARDEN comprueba la firma,<br/>el tamaño, el SHA-256 y la fecha"]
   V -- "todo correcto" --> U["se usa esta lista"]
@@ -96,6 +96,7 @@ flowchart TD
 - Todos descargan los mismos bytes, así que el servidor no sabe qué paquetes ejecutas.
 - Se comprueban la firma (Ed25519, la clave del registro HISTOR), el tamaño y el SHA-256. No se usa un archivo sin firma, alterado, más viejo que el que ya hay o al que le falte gran parte de los paquetes conocidos.
 - Sin él se usa la lista del paquete, y el informe lo dice: `malware list 2026-12-26 (not today's)`. Lo mismo ocurre con una lista firmada que lleva tres días sin renovarse.
+- Los registros de Datadog están en la lista desde el 31 de diciembre de 2026. Hasta el 30 de diciembre la segunda fuente era OpenSourceMalware.com, cuyas condiciones piden una licencia para redistribuir sus registros. Cuando a la lista de hoy le faltan los registros de una fuente que la lista del paquete sí tiene, el informe la nombra: `(nothing from Datadog)`.
 
 `--no-malware-update` se queda con la lista del paquete.
 

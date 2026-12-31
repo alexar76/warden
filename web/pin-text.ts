@@ -23,7 +23,7 @@ export const TEXT: Record<Lang, Text> = {
     none: 'No server here is started by npx, uvx, bunx, pnpm, npm or pipx.', broken: 'This is not readable as JSON: {error}', toml: 'This looks like Codex’s config.toml, which the page does not read. Paste the launch line instead, for example: npx -y some-mcp-server', nothing: 'Nothing to change.',
     list: 'Malware list of {date}: {n} records.', noList: 'The malware list could not be read, so only ages were checked.',
     cliTitle: 'Every client on this computer', cli: 'The same check for the config files of Claude Code, Claude Desktop, Cursor, VS Code and Windsurf. It shows a plan, writes with --apply and goes back with --undo.',
-    back: 'WARDEN, the MCP tool firewall', footer: 'Sources: npm and PyPI for dates, OpenSSF malicious-packages and OpenSourceMalware.com (Vulnesis) for malware.',
+    back: 'WARDEN, the MCP tool firewall', footer: 'Sources: npm and PyPI for dates, OpenSSF malicious-packages and Datadog’s malicious-software-packages dataset (both Apache-2.0) for malware.',
     verdict: { change: 'Change', keep: 'Leave', stop: 'Do not start', ask: 'Decide' },
     said: {
       pinned: '{name} {v} was published {age} ago.', 'held-back': 'The newest release of {name}, {was}, came out {wasAge} ago. {v} has been out for {age}.',
@@ -54,7 +54,7 @@ export const TEXT: Record<Lang, Text> = {
     none: 'Здесь нет серверов, которые запускают npx, uvx, bunx, pnpm, npm или pipx.', broken: 'Текст не читается как JSON: {error}', toml: 'Похоже на config.toml от Codex, его страница не читает. Вставьте саму строку запуска, например: npx -y some-mcp-server', nothing: 'Менять нечего.',
     list: 'Список вредоносных от {date}, записей: {n}.', noList: 'Список вредоносных прочитать не удалось, проверен только возраст версий.',
     cliTitle: 'Все клиенты на этом компьютере', cli: 'Та же проверка для настроек Claude Code, Claude Desktop, Cursor, VS Code и Windsurf. Команда показывает план, записывает с --apply и возвращает прежнее с --undo.',
-    back: 'WARDEN, защита инструментов MCP', footer: 'Источники: даты — npm и PyPI; вредоносные пакеты — OpenSSF malicious-packages и OpenSourceMalware.com (Vulnesis).',
+    back: 'WARDEN, защита инструментов MCP', footer: 'Источники: даты — npm и PyPI; вредоносные пакеты — OpenSSF malicious-packages и набор Datadog malicious-software-packages (оба под Apache-2.0).',
     verdict: { change: 'Заменить', keep: 'Оставить', stop: 'Не запускать', ask: 'Решить вам' },
     said: {
       pinned: '{name} {v} вышла {age} назад.', 'held-back': 'Новейшая версия {name}, {was}, вышла {wasAge} назад. Версия {v} вышла {age} назад.',
@@ -85,7 +85,7 @@ export const TEXT: Record<Lang, Text> = {
     none: 'Aquí no hay ningún servidor iniciado con npx, uvx, bunx, pnpm, npm o pipx.', broken: 'El texto no se puede leer como JSON: {error}', toml: 'Parece el config.toml de Codex, que esta página no lee. Pegue la línea de arranque, por ejemplo: npx -y some-mcp-server', nothing: 'No hay nada que cambiar.',
     list: 'Lista de malware del {date}: {n} registros.', noList: 'No se pudo leer la lista de malware; solo se comprobó la antigüedad.',
     cliTitle: 'Todos los clientes de este equipo', cli: 'La misma comprobación para los archivos de Claude Code, Claude Desktop, Cursor, VS Code y Windsurf. Muestra un plan, escribe con --apply y vuelve atrás con --undo.',
-    back: 'WARDEN, el cortafuegos de herramientas MCP', footer: 'Fuentes: npm y PyPI para las fechas; OpenSSF malicious-packages y OpenSourceMalware.com (Vulnesis) para el malware.',
+    back: 'WARDEN, el cortafuegos de herramientas MCP', footer: 'Fuentes: npm y PyPI para las fechas; OpenSSF malicious-packages y el conjunto de datos malicious-software-packages de Datadog (ambos Apache-2.0) para el malware.',
     verdict: { change: 'Cambiar', keep: 'Dejar', stop: 'No iniciar', ask: 'Usted decide' },
     said: {
       pinned: '{name} {v} se publicó hace {age}.', 'held-back': 'La versión más reciente de {name}, {was}, salió hace {wasAge}. La {v} salió hace {age}.',
@@ -116,7 +116,7 @@ export const TEXT: Record<Lang, Text> = {
     none: 'Aucun serveur n’est lancé ici par npx, uvx, bunx, pnpm, npm ou pipx.', broken: 'Ce texte n’est pas lisible comme du JSON : {error}', toml: 'Cela ressemble au config.toml de Codex, que cette page ne lit pas. Collez plutôt la ligne de lancement, par exemple : npx -y some-mcp-server', nothing: 'Rien à changer.',
     list: 'Liste des paquets malveillants du {date} : {n} entrées.', noList: 'La liste des paquets malveillants n’a pas pu être lue ; seul l’âge a été vérifié.',
     cliTitle: 'Tous les clients de cet ordinateur', cli: 'La même vérification pour les fichiers de Claude Code, Claude Desktop, Cursor, VS Code et Windsurf. La commande montre un plan, écrit avec --apply et revient en arrière avec --undo.',
-    back: 'WARDEN, le pare-feu des outils MCP', footer: 'Sources : npm et PyPI pour les dates ; OpenSSF malicious-packages et OpenSourceMalware.com (Vulnesis) pour les paquets malveillants.',
+    back: 'WARDEN, le pare-feu des outils MCP', footer: 'Sources : npm et PyPI pour les dates ; OpenSSF malicious-packages et le jeu de données malicious-software-packages de Datadog (tous deux sous Apache-2.0) pour les paquets malveillants.',
     verdict: { change: 'Changer', keep: 'Garder', stop: 'Ne pas lancer', ask: 'À vous de voir' },
     said: {
       pinned: '{name} {v} est sortie il y a {age}.', 'held-back': 'La dernière version de {name}, {was}, est sortie il y a {wasAge}. La {v} est sortie il y a {age}.',
@@ -147,7 +147,7 @@ export const TEXT: Record<Lang, Text> = {
     none: '这里没有由 npx、uvx、bunx、pnpm、npm 或 pipx 启动的服务器。', broken: '无法按 JSON 读取：{error}', toml: '这看起来是 Codex 的 config.toml，本页无法读取。请改为粘贴启动命令，例如：npx -y some-mcp-server', nothing: '无需更改。',
     list: '恶意软件列表日期 {date}，共 {n} 条记录。', noList: '无法读取恶意软件列表，仅检查了发布时间。',
     cliTitle: '这台电脑上的所有客户端', cli: '对 Claude Code、Claude Desktop、Cursor、VS Code 和 Windsurf 的配置文件做同样的检查。命令先显示计划，加 --apply 写入，加 --undo 恢复。',
-    back: 'WARDEN，MCP 工具防火墙', footer: '来源：日期来自 npm 和 PyPI；恶意软件数据来自 OpenSSF malicious-packages 和 OpenSourceMalware.com（Vulnesis）。',
+    back: 'WARDEN，MCP 工具防火墙', footer: '来源：日期来自 npm 和 PyPI；恶意软件数据来自 OpenSSF malicious-packages 和 Datadog 的 malicious-software-packages 数据集（均为 Apache-2.0）。',
     verdict: { change: '更改', keep: '保留', stop: '不要启动', ask: '由您决定' },
     said: {
       pinned: '{name} {v} 发布于 {age}前。', 'held-back': '{name} 的最新版本 {was} 发布于 {wasAge}前。{v} 发布于 {age}前。',

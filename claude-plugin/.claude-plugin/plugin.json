@@ -1,7 +1,7 @@
 {
   "name": "warden",
   "displayName": "WARDEN by AIMarket \u2014 MCP tool firewall",
-  "version": "0.45.2",
+  "version": "0.46.0",
   "description": "Vets the MCP servers this project starts before the model sees their tools: blocks prompt injection, exfiltration and secret requests in tool descriptions, checks how old the package is and whether it is known malware, and denies calls to blocked servers. No account, no API key.",
   "author": {
     "name": "AICOM (alexar76)",

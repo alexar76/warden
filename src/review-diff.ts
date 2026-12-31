@@ -41,10 +41,11 @@ export interface FieldChange {
  * `execution` member (8), FastMCP's own `_meta` key (6), and parameter notes that left the description for the
  * parameters' own `description` (9), because the newer SDK reads the docstring.
  *
- * It marks; it never approves, and it cannot hide new text: a title is marked only when it is the name it belongs to,
- * `execution` only as the default that forbids tasks, `_meta` only under FastMCP's key, and a moved note only when every
- * word now in the schema stood in the description before and nothing else left it. `additionalProperties`, a type or a
- * list of required names is a constraint and is never marked, whoever wrote it.
+ * It marks; it never approves, and it cannot hide new text: a title is marked only when it is the name it belongs to, in
+ * plain ASCII (a schema's may add a word like "Arguments"), `execution` only as the default that forbids tasks, `_meta`
+ * only under FastMCP's key and only when no key or string there is new, and a moved note only when every word now in the
+ * schema stood in the description before, after the name of its own parameter, and nothing else left the description.
+ * `additionalProperties`, a type or a list of required names is a constraint and is never marked, whoever wrote it.
  */
 export type Generated = "title" | "framework data" | "moved note";
 
@@ -328,23 +329,47 @@ const PARAMETER_NOTE = /^inputSchema\.properties\.([A-Za-z_$][\w$-]*)\.descripti
 const NOTE_MARKS = /:(?:param|type|returns?|rtype)\b|\b(?:Args|Arguments|Parameters|Params)\s*:/gi;
 const TYPE_HINT = /\((?:\s|,|\||\[|\]|str|string|int|integer|float|number|bool|boolean|list|array|dict|object|any|none|optional|required)*\)/gi;
 
+/** What an SDK or a model class adds to a tool's name to name its schema: `searchArguments`, `SearchInput`, `searchDictOutput`. */
+const SCHEMA_WORDS = /^(?:arguments?|args|inputs?|outputs?|parameters?|params|request|response|results?|schema|model|dict|wrapped|tool)*$/;
+/** `flat` drops every other letter, so a title may hold only these: text in another script must not pass for the name. */
+const PLAIN_TITLE = /^[A-Za-z0-9 _.-]*$/;
+
 /** A title that is the name it belongs to: the tool's, a parameter's, or a schema named after the tool. */
 function nameAsTitle(f: FieldChange, tool: string): boolean {
   const values = [("before" in f) ? f.before : undefined, ("after" in f) ? f.after : undefined].filter(v => v !== undefined);
-  if (values.length === 0 || !values.every(v => typeof v === "string")) return false;
+  if (values.length === 0 || !values.every(v => typeof v === "string" && PLAIN_TITLE.test(v))) return false;
   const own = flat(tool);
   if (f.path === "inputSchema.title" || f.path === "outputSchema.title")
-    return own.length >= 3 && values.every(v => flat(v as string).includes(own) && flat(v as string).length <= own.length + 24);
+    return own.length >= 3 && values.every(v => flat(v as string).startsWith(own) && SCHEMA_WORDS.test(flat(v as string).slice(own.length)));
   const name = f.path === "title" ? tool : PROPERTY_TITLE.exec(f.path)?.[1];
   return name !== undefined && flat(name).length > 0 && values.every(v => flat(v as string) === flat(name));
 }
 
-function frameworkData(f: FieldChange): boolean {
+/** Every key and string under FastMCP's own `_meta` keys. */
+function frameworkTexts(tool: ToolDef): Set<string> {
+  const meta = (tool as { _meta?: unknown })._meta, out = new Set<string>();
+  const read = (v: unknown): void => {
+    if (typeof v === "string") out.add(v);
+    else if (Array.isArray(v)) v.forEach(read);
+    else if (isPlainObject(v)) for (const [k, x] of Object.entries(v)) { out.add(k); read(x); }
+  };
+  if (isPlainObject(meta)) { read(meta.fastmcp); read(meta._fastmcp); }
+  return out;
+}
+
+/** Whether FastMCP's keys hold a word the approved definition did not: a tag is typed by the author, a note by anyone. */
+function newFrameworkText(before: ToolDef, after: ToolDef): boolean {
+  const known = frameworkTexts(before).add("tags").add("version");
+  return [...frameworkTexts(after)].some(text => !known.has(text) && !/^\d{1,6}(?:\.\d{1,6}){0,3}$/.test(text));
+}
+
+function frameworkData(f: FieldChange, quiet: boolean): boolean {
   const sides = [("before" in f) ? f.before : undefined, ("after" in f) ? f.after : undefined].filter(v => v !== undefined);
   if (f.path === "execution") {
     // Only the member appearing or going with the default that forbids tasks: any other value is a way to call the tool.
     return sides.length === 1 && JSON.stringify(sides[0]) === '{"taskSupport":"forbidden"}';
   }
+  if (!quiet) return false;
   if (/^_meta\._?fastmcp(?:[.[]|$)/.test(f.path)) return true;
   return f.path === "_meta" && sides.every(v => isPlainObject(v) && Object.keys(v).length > 0 && Object.keys(v).every(k => k === "fastmcp" || k === "_fastmcp"));
 }
@@ -358,26 +383,33 @@ function markMovedNotes(fields: FieldChange[], after: ToolDef): void {
   const was = (text.before as string).trim();
   if (!kept || !was.startsWith(kept)) return;
   let tail = squash(was.slice(kept.length));
+  const schema = after.inputSchema as { properties?: unknown } | undefined;
+  const names = isPlainObject(schema?.properties) ? Object.keys(schema.properties) : [];
+  const params = new Set(names);
   // Longest first: a note that contains another one is taken whole.
   for (const note of [...notes].sort((x, y) => (y.after as string).length - (x.after as string).length)) {
     const words = squash(note.after as string);
     const at = words ? tail.indexOf(words) : -1;
     if (at < 0) return;
+    // The parameter named last before the note must be its own: two notes that changed places are not a move.
+    const before = tail.slice(0, at).match(/[\w$-]+/g) ?? [];
+    let last = before.length - 1;
+    while (last >= 0 && !params.has(before[last]!)) last--;
+    if (last < 0 || before[last] !== PARAMETER_NOTE.exec(note.path)![1]) return;
     tail = `${tail.slice(0, at)} ${tail.slice(at + words.length)}`;
   }
-  const schema = after.inputSchema as { properties?: unknown } | undefined;
-  const names = isPlainObject(schema?.properties) ? Object.keys(schema.properties) : [];
   let rest = tail.replace(NOTE_MARKS, " ").replace(TYPE_HINT, " ");
   for (const name of names.sort((a, b) => b.length - a.length)) rest = rest.split(name).join(" ");
-  if (/[A-Za-z0-9]/.test(rest)) return;   // other words left the description with the notes: nothing is marked
+  if (/[\p{L}\p{N}]/u.test(rest)) return;   // other words, in any script, left the description with the notes: nothing is marked
   text.generated = "moved note";
   for (const note of notes) note.generated = "moved note";
 }
 
-function markGenerated(fields: FieldChange[], tool: string, after: ToolDef): void {
+function markGenerated(fields: FieldChange[], tool: string, before: ToolDef, after: ToolDef): void {
+  const quiet = !newFrameworkText(before, after);
   for (const f of fields) {
     if (nameAsTitle(f, tool)) f.generated = "title";
-    else if (frameworkData(f)) f.generated = "framework data";
+    else if (frameworkData(f, quiet)) f.generated = "framework data";
   }
   markMovedNotes(fields, after);
 }
@@ -395,7 +427,7 @@ export function diffToolDefinitions(before: readonly ToolDef[], after: readonly 
     else if (b && a && !same(b, a)) {
       const fields: FieldChange[] = [];
       walk("", b, a, fields);
-      markGenerated(fields, name, a);
+      markGenerated(fields, name, b, a);
       const attention = ATTENTION_ORDER.filter(k => fields.some(f => f.attention?.includes(k)));
       const hints = hintMoves(b, a);
       // Not when the list was cut at MAX_FIELDS_PER_TOOL: the values that were not walked are unknown.

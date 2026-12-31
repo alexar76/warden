@@ -46,6 +46,13 @@ beforeEach(async () => {
 });
 
 describe('warden-mcp protect', () => {
+  it('says when the malware list in use lacks a source', async () => {
+    const { r } = await run('mcp.json'), o = { ...parseProtectArgs(['mcp.json'], {}) as ProtectOptions, cwd: dir, home: dir, env: {} };
+    const text = protectText({ ...r, malwareList: { from: 'today', date: '2026-12-31T10:00:00Z', missing: ['datadog'] } }, o, NOW.getTime());
+    expect(text).toContain('The malware list in use has no records from Datadog.');
+    expect(protectText({ ...r, malwareList: { from: 'today' } }, o, NOW.getTime())).not.toContain('no records from');
+  });
+
   it('shows a plan, writes nothing and prints no argument it does not change', async () => {
     const { r, text } = await run('mcp.json');
     expect(await read()).toBe(CONFIG);

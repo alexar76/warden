@@ -7,8 +7,8 @@ import { align, findLaunches, rewriteLaunch, type LaunchEntry } from './config-e
 import { checkLaunch, startsPackage } from './launch-check.js';
 import { launchLine } from './launch-package.js';
 import { currentMalwareList } from './malware-feed.js';
-import { MalwareList } from './malware-list.js';
-import { confirmedMalware } from './malware-match.js';
+import { MalwareList, missingSources, type MalwareSource } from './malware-list.js';
+import { namedRelease } from './malware-match.js';
 import { historUserAgent } from './histor.js';
 import { packageVersion } from './mcp-rpc.js';
 import { planLine, type LinePlan, type PlanNote } from './protect-plan.js';
@@ -97,7 +97,7 @@ export function parseProtectArgs(argv: readonly string[], env: Record<string, st
 export interface ServerPlan extends LinePlan { key: string; command: string; before: { command: string; args: string[] }; entry: LaunchEntry }
 export interface FilePlan { path: string; client: ClientKind; servers: ServerPlan[]; error?: string; written?: boolean }
 export interface ProtectReport {
-  files: FilePlan[]; applied: boolean; malwareList?: { from: string; date?: string; error?: string };
+  files: FilePlan[]; applied: boolean; malwareList?: { from: string; date?: string; error?: string; missing?: MalwareSource[] };
   undone?: UndoResult[]; undoneOf?: string; earlier?: number;
 }
 
@@ -177,7 +177,7 @@ export async function runProtect(o: ProtectOptions, deps: ProtectDeps = {}): Pro
       minAgeMs: o.minAgeMs, exclude: o.exclude, malwareList: list, cache, fetchImpl: deps.lookupFetch, now: deps.now, userAgent: `warden-protect/${version}`,
       registry: { env: o.env, cwd: folder, alsoCwd: o.cwd, home: o.home, ...(deps.globalNodeModules ? { globalNodeModules: deps.globalNodeModules } : {}) } });
     const plan = planLine(entry.args, line, result?.checked ?? [], { minAgeMs: o.minAgeMs, now: now.getTime(), dependencies: o.dependencies && !o.wrap, update: o.update && !o.wrap, repairOnly: o.wrap,
-      npmWaits: result?.npmWaits, limit: result?.limit, listed: (spec, v) => confirmedMalware(list, spec.ecosystem!, spec.name!, v) });
+      npmWaits: result?.npmWaits, limit: result?.limit, listed: (spec, v) => namedRelease(list, spec.ecosystem!, spec.name!, v) });
     // A malicious release in a launcher cache ran here before; no launch line mends that.
     for (const f of result?.findings ?? []) if (f.code === 'MALICIOUS_COPY_CACHED') { plan.notes.push({ code: 'malicious', detail: f.message }); plan.verdict = 'stop'; plan.args = [...entry.args]; }
     if (o.wrap && result && startsPackage(line) && plan.verdict !== 'stop') return { ...server, ...wrapLine(o, entry, plan.args, version), verdict: 'change', notes: plan.notes, ...(plan.person ? { person: true } : {}) };
@@ -185,7 +185,7 @@ export async function runProtect(o: ProtectOptions, deps: ProtectDeps = {}): Pro
   }));
   plans.forEach((plan, i) => found[i]!.file.servers.push(plan));
   if (o.apply) await apply(o, files, now);
-  return { files, applied: o.apply, ...(malware ? { malwareList: { from: malware.from, ...(malware.createdAt ?? list?.sources.length ? { date: malware.createdAt ?? list!.sources.map(s => s.date).sort().pop() } : {}), ...(malware.error ? { error: malware.error } : {}) } } : {}) };
+  return { files, applied: o.apply, ...(malware ? { malwareList: { from: malware.from, ...(malware.createdAt ?? list?.sources.length ? { date: malware.createdAt ?? list!.sources.map(s => s.date).sort().pop() } : {}), ...(malware.error ? { error: malware.error } : {}), ...(malware.missing ? { missing: malware.missing } : {}) } } : {}) };
 }
 
 const WARDEN = '@aimarket/warden';
@@ -379,6 +379,7 @@ export function protectText(r: ProtectReport, o: ProtectOptions, now = Date.now(
     out.push('');
   }
   if (r.malwareList?.error) out.push(`Today's malware list is not in use (${displaySafe(r.malwareList.error, 200)}); the one of ${day(r.malwareList.date ?? '')} was used.`);
+  if (r.malwareList?.missing) out.push(`The malware list in use has no records from ${missingSources(r.malwareList.missing)}.`);
   const lines = (k: number) => `${k} launch line${k === 1 ? '' : 's'}`;
   if (r.applied) out.push(n ? `${lines(n)} changed. Restart the clients to use them. To go back: ${again(o, '--undo')}` : 'Nothing was changed.');
   else out.push(n ? `${lines(n)} would change. Nothing was written. To write: ${again(o, '--apply')}` : 'Nothing to change.');

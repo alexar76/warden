@@ -52,6 +52,8 @@ export const CODE_TEXT: Record<string, string> = {
   MALICIOUS_COPY_CACHED: 'A launcher cache on this machine holds a release listed as malware',
   CACHED_RELEASE_REMOVED: 'A launcher cache on this machine holds a release PyPI no longer has',
   KNOWN_MALICIOUS_PACKAGE: 'The package is listed as malware by OpenSSF',
+  KNOWN_MALICIOUS_VERSIONS: 'Some versions of the package are listed as malware by OpenSSF',
+  REPORTED_MALICIOUS_PACKAGE: 'A source other than OpenSSF reports the package or release as malware',
   GATE_ERROR: 'A WARDEN gate failed to complete',
   SKILL_DRIFT: 'An agent skill changed since it was reviewed',
   SKILL_LOCK_MISSING: 'Agent skill is not in the reviewed lock file',

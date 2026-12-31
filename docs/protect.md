@@ -40,7 +40,7 @@ flowchart TD
 ## One command: `protect`
 
 ```bash
-npx -y @aimarket/warden@0.45.2 protect
+npx -y @aimarket/warden@0.46.0 protect
 ```
 
 It reads the configs of Claude Code, Claude Desktop, Cursor, VS Code and Windsurf and prints what it would write. Nothing changes until you add `--apply`. This is what it wrote for the reference server on 26 December 2026, when release 2.5.1 was 19 hours old:
@@ -80,13 +80,13 @@ Exit code `0`: done, or nothing to do. `1`: a server should not be started, or a
 
 ## Today's list of malicious packages
 
-WARDEN ships with a list, and that list is as old as the release. HISTOR rebuilds it every hour from [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) and OpenSourceMalware.com and publishes it as [one signed file](https://histor.modelmarket.dev/datasets/malware/). WARDEN downloads it at most every six hours (about 2.4 MB) and keeps a copy in its state directory.
+WARDEN ships with a list, and that list is as old as the release. HISTOR rebuilds it every hour from [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) and [Datadog's dataset of malicious packages](https://github.com/DataDog/malicious-software-packages-dataset) and publishes it as [one signed file](https://histor.modelmarket.dev/datasets/malware/). WARDEN downloads it at most every six hours (about 2.4 MB) and keeps a copy in its state directory.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 340}}}%%
 flowchart TD
   A["OpenSSF malicious-packages<br/>a match blocks"] --> H["HISTOR rebuilds the list<br/>and signs it, every hour"]
-  B["OpenSourceMalware.com<br/>a match is only reported"] --> H
+  B["Datadog's dataset<br/>a match is only reported"] --> H
   H --> F["one file, the same bytes for everybody"]
   F -- "at most every 6 hours" --> V["WARDEN checks the signature,<br/>size, SHA-256 and date"]
   V -- "all right" --> U["this list is used"]
@@ -96,6 +96,7 @@ flowchart TD
 - Everybody downloads the same bytes, so the server does not learn which packages you run.
 - The signature (Ed25519, the key of the HISTOR log), the size and the SHA-256 are checked. A file that is unsigned, altered, older than the one at hand, or missing a large part of the known packages is not used.
 - Without it the list in the package is used, and the report says so: `malware list 2026-12-26 (not today's)`. The same goes for a signed list that has not been renewed for three days.
+- Datadog's records are in the list since 31 December 2026. Until 30 December the second source was OpenSourceMalware.com, whose terms ask for a licence to pass its records on. When today's list has no records from a source that the list in the package has, the report names it: `(nothing from Datadog)`.
 
 `--no-malware-update` keeps to the list in the package.
 

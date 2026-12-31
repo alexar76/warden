@@ -6,7 +6,7 @@ Vets what an MCP server *says* its tools do — tool poisoning, rug pulls, reque
 **Check every MCP server on your machine.** No account, no API key, no model. `scan` starts each server in your config the way your client would, reads its `tools/list`, vets it and stops it; before that, it looks at the package the line would run. Network traffic goes to those servers, to npm and PyPI (how old is this release?) and to one signed file with today's list of malicious packages, the same bytes for everyone.
 
 ```bash
-npx -y @aimarket/warden@0.45.2 scan
+npx -y @aimarket/warden@0.46.0 scan
 ```
 
 ```text
@@ -23,9 +23,9 @@ WARDEN scan 0.45.0 · ruleset 26 sha256-OSniQThRrpBt… · malware list 2026-12-
 Details: warden-mcp scan --json, or --markdown FILE. To review a changed server: warden-mcp scan --lock warden.lock.json --update-lock.
 ```
 
-That is the real output of 0.45.0 on [`examples/scan-demo/`](examples/scan-demo/): three tiny stdio servers, one of them poisoned. `cd examples/scan-demo && npx -y @aimarket/warden@0.45.2 scan --project` reproduces it with nothing installed. From the next release the package carries those three servers, and `scan --demo` runs them with no checkout and no client set up; a scan that finds no config says where it looked and offers it. [Scan guide](docs/scan.md).
+That is the real output of 0.45.0 on [`examples/scan-demo/`](examples/scan-demo/): three tiny stdio servers, one of them poisoned. `cd examples/scan-demo && npx -y @aimarket/warden@0.46.0 scan --project` reproduces it with nothing installed. From the next release the package carries those three servers, and `scan --demo` runs them with no checkout and no client set up; a scan that finds no config says where it looked and offers it. [Scan guide](docs/scan.md).
 
-**The package is checked before the server starts.** `npx -y some-mcp` runs whatever was published last, and a hijacked release has done its work before there is a tool description to read. So `scan` and `wrap` first look at the release the line would get: one younger than three days waits, one that is listed as malware, taken down or quarantined does not start. `npx -y @aimarket/warden@0.45.2 protect` writes the checked releases into your client configs, with a date that holds their dependencies; it shows the plan first and can undo it. [How it works](docs/protect.md) · [the same in the browser, nothing installed](https://warden.modelmarket.dev/pin/)
+**The package is checked before the server starts.** `npx -y some-mcp` runs whatever was published last, and a hijacked release has done its work before there is a tool description to read. So `scan` and `wrap` first look at the release the line would get: one younger than three days waits, one that is listed as malware, taken down or quarantined does not start. `npx -y @aimarket/warden@0.46.0 protect` writes the checked releases into your client configs, with a date that holds their dependencies; it shows the plan first and can undo it. [How it works](docs/protect.md) · [the same in the browser, nothing installed](https://warden.modelmarket.dev/pin/)
 
 Against four other open-source scanners on the same servers, each in a gVisor container with no network: on the held-out half of MCPTox (an AAAI 2026 benchmark; WARDEN's rules were written from the other half) WARDEN blocked 171 of 218 poisoned tools with the rules of that comparison (v12) and blocks 210 since ruleset v16, the others 8 to 41. On 986 public servers it blocks 3 and on 14,933 npm and PyPI packages 369; mcp-shield blocks 343 and 5,354. [Method and every number](docs/scanner-comparison.md) · [scan guide](docs/scan.md) · **[for teams: one policy, a lock per repository, weekly checks](docs/teams.md)**.
 <!-- /warden-try -->
@@ -35,7 +35,7 @@ Against four other open-source scanners on the same servers, each in a gVisor co
 
 - **Claude Code:** `/plugin marketplace add alexar76/warden`, then `/plugin install warden@warden`. Every session starts with a scan, and calls to a blocked server are refused. [Plugin](claude-plugin/README.md)
 - **A repository:** commit `warden.lock.json` (`scan --project --lock warden.lock.json --update-lock`), and CI fails when a pull request adds a server, a server starts listing other tools, or a file of an agent skill (`.claude/skills` and the like) changes. [Lock file](#a-lock-file-for-mcp-tools) · [for teams](docs/teams.md)
-- **Exact releases in your configs:** `npx -y @aimarket/warden@0.45.2 protect --apply` once, `--update` when you want newer ones. [Guide](docs/protect.md)
+- **Exact releases in your configs:** `npx -y @aimarket/warden@0.46.0 protect --apply` once, `--update` when you want newer ones. [Guide](docs/protect.md)
 - **Claude Desktop, Cursor and other clients:** start each server through `wrap`; changed tool definitions wait for your approval. [Wrapper](#protect-claude-desktop-or-cursor-with-one-wrapper)
 - **Is a server serving you what it serves everyone?** `scan --histor` asks the public HISTOR log about each remote server and each stdio server started from npm or PyPI. It sends the endpoint or the package name and a digest, never tool text, and reports a tool set HISTOR has never seen. `scan --histor-offline` compares with HISTOR's signed daily file on your machine and names no server to anyone. [HISTOR in the scan guide](docs/scan.md)
 - **What do these tool lists cost in tokens?** `npx mcp-token-cost` reads the same client configs and counts what the tool definitions take from the context window, per server and per tool. It is a separate package: WARDEN has no dependencies and counts no tokens. [mcp-token-cost](https://github.com/alexar76/mcp-token-cost)
@@ -109,7 +109,7 @@ of your own MCP host without adopting an agent.
 ## Scan every server your clients start
 
 ```bash
-npx -y @aimarket/warden@0.45.2 scan
+npx -y @aimarket/warden@0.46.0 scan
 ```
 
 Reads the MCP configs of Claude Code, Claude Desktop, Cursor, VS Code and Windsurf, connects to every server they start, and vets the tool definitions before a model sees them. It prints a table, JSON, SARIF or Markdown, and exits 1 when a server is blocked; `--no-launch` starts nothing. In a repository, `warden.lock.json` turns a change in tool definitions into a reviewable diff, and CI fails on a new or changed server. Also as a GitHub Action (`uses: alexar76/warden@v0.40.0`), pre-commit hooks and a Claude Code plugin (`/plugin marketplace add alexar76/warden`). `--histor` asks the public HISTOR log whether a server serves you what it serves everyone; for a remote server it sends the endpoint and a digest, for a stdio server started from npm or PyPI the package name (`npm:<name>`, `pypi:<name>`, which HISTOR runs in a gVisor sandbox) and a digest — never tool text. An opt-in classifier (`--classifier-url`, `--classifier-model`) adds the reading of a model you choose, local or hosted, for what no rule names. See the [scan guide](docs/scan.md). How it compares with two other scanners, on the same servers: [scanner comparison](docs/scanner-comparison.md).
@@ -119,14 +119,14 @@ Reads the MCP configs of Claude Code, Claude Desktop, Cursor, VS Code and Windsu
 `package-lock.json` records which packages you install. `warden.lock.json` records what your MCP servers tell your model: every tool's name, description and schema, as you reviewed them.
 
 ```bash
-npx -y @aimarket/warden@0.45.2 scan --project --lock warden.lock.json --update-lock   # write it, after reading the definitions
+npx -y @aimarket/warden@0.46.0 scan --project --lock warden.lock.json --update-lock   # write it, after reading the definitions
 git add warden.lock.json
-npx -y @aimarket/warden@0.45.2 scan --project --lock warden.lock.json                 # exit 1: a server is new, starts differently or lists other tools
+npx -y @aimarket/warden@0.46.0 scan --project --lock warden.lock.json                 # exit 1: a server is new, starts differently or lists other tools
 ```
 
 In CI the GitHub Action runs the second command on every pull request and, on a schedule, tells you when a server changed upstream ([the lock file](docs/scan.md#the-lock-file-review-the-definitions-not-just-the-command) · [for teams](docs/teams.md)). Each entry also holds the contract digest of `mcp-tool-set-digest/1`, a digest other tools compute the same way, so what you locked can be compared with a public record such as HISTOR without sending any tool text. The library exports the same digests and the per-tool ones of its section 9 (`toolDigests`, `perToolDigests`): two per tool, one for its description and schemas and one for its annotations such as `readOnlyHint`, so a record of a decision can say which definition, hint included, it relied on. A gateway or client that speaks the MCP interceptor extension can ask the same question on every `tools/list`: [`warden-mcp interceptor`](docs/interceptor.md) (experimental).
 
-**For a server's publisher.** If your server lists different tools where something HISTOR's sandbox lacks is installed — a launcher's runner, one per operating system — `npx -y @aimarket/warden@0.45.2 declare --out mcp-tool-sets.json -- <your server>` writes those sets to a file you publish on your own domain, and the people who get them see the publisher's declaration instead of an unseen tool set. See [declare your server's tool sets](docs/scan.md#for-publishers-declare-your-servers-tool-sets).
+**For a server's publisher.** If your server lists different tools where something HISTOR's sandbox lacks is installed — a launcher's runner, one per operating system — `npx -y @aimarket/warden@0.46.0 declare --out mcp-tool-sets.json -- <your server>` writes those sets to a file you publish on your own domain, and the people who get them see the publisher's declaration instead of an unseen tool set. See [declare your server's tool sets](docs/scan.md#for-publishers-declare-your-servers-tool-sets).
 
 ## Protect Claude Desktop or Cursor with one wrapper
 
@@ -137,7 +137,7 @@ In CI the GitHub Action runs the second command on every pull request and, on a 
   "mcpServers": {
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@aimarket/warden@0.45.2", "wrap", "--id", "filesystem", "--",
+      "args": ["-y", "@aimarket/warden@0.46.0", "wrap", "--id", "filesystem", "--",
                "npx", "-y", "@modelcontextprotocol/server-filesystem", "/Users/me/docs"]
     }
   }
@@ -148,7 +148,7 @@ For explicit first-contact review, add `--require-approval` to `wrap`. It withho
 
 To record who approved, sign approvals with a key (`warden-mcp approver keygen --as NAME --out FILE`) and wrap with `--approvers approvers.json`: only an approval signed by a listed key (`pins approve --id filesystem --approver-key FILE --as NAME`) is admitted, and the verdict log names it. See [signed approvals](docs/security-hardening-language-boundary.md#who-approved-signed-approvals).
 
-Always specify `--id`: without it, changing command arguments creates a new identity and a new first contact. A stable ID turns a command or path change into `SERVER_IDENTITY_DRIFT`. Environment variables are inherited by the child and excluded from identity. To avoid repeated cold `npx` starts, install globally with `npm install -g @aimarket/warden@0.45.2`, then use `warden-mcp`.
+Always specify `--id`: without it, changing command arguments creates a new identity and a new first contact. A stable ID turns a command or path change into `SERVER_IDENTITY_DRIFT`. Environment variables are inherited by the child and excluded from identity. To avoid repeated cold `npx` starts, install globally with `npm install -g @aimarket/warden@0.46.0`, then use `warden-mcp`.
 
 **Sensitive tools.** A policy file's `sensitiveToolPatterns` (`--policy policy.json` with `{"sensitiveToolPatterns": ["*delete*", "*transfer*"]}`, case-insensitive `*` globs) makes every call to a matching tool wait for a person: `wrap` asks through the client's own form (MCP elicitation) with the tool, the server and the arguments, and only a ticked, accepted answer lets that one call through. The box starts unticked, so a client that accepts forms with their defaults approves nothing. A client that offers no elicitation form gets a refusal and the server never receives the call; `--ask refuse` refuses without asking. If the client cancels the call while the person decides, or the definitions change meanwhile, it is not sent. Before 0.20.0 `wrap` accepted these patterns and did not enforce them. With `--flow`, a send the flow guard would ask about is asked the same way.
 
@@ -215,7 +215,7 @@ document…) ended as expected. See [docs/openwebui.md](docs/openwebui.md) and
 
 Since 0.31.0 one command puts an OpenWebUI that already runs behind WARDEN: it moves the tool
 server connections behind the gateway, installs the Filter and proves the result:
-`npx -y @aimarket/warden@0.45.2 openwebui setup --url http://localhost:3000 --email admin@example.com`
+`npx -y @aimarket/warden@0.46.0 openwebui setup --url http://localhost:3000 --email admin@example.com`
 ([details](docs/openwebui.md#set-up-in-one-command)).
 
 ## Run as MCP server (stdio)
@@ -323,7 +323,7 @@ flowchart LR
 |---|---|---|---|
 | **static-scan** | Injection, exfiltration, credential requests and hidden-Unicode/base64 tells in every advertised field — `name`, `description`, `inputSchema`, `title`, `outputSchema`, `annotations` and extension metadata (a base64 image icon excepted) — 36 rules, v14, of which 25 can block and 11 are advisory-only, 24 also cover the name, and 25 carry a context guard. v5 folds the text first (fullwidth, invisible characters, Unicode tags, look-alike letters) to expose common obfuscations; lexical rules still have language limits | none | no |
 | **threat-feed** | Known-bad server identity or tool, from 11 built-in records plus an optional signed feed | only the feed fetch | yes, for a server-scoped `critical` |
-| **malware-list** | Whether the npm or PyPI package a stdio launch line runs is known malware: OpenSSF malicious-packages blocks, OpenSourceMalware.com only reports. Checked before anything starts | none in the chain: the list ships in the package. `scan`, `wrap` and `protect` hand it [today's signed list](docs/protect.md) | yes, for an OpenSSF match |
+| **malware-list** | Whether the npm or PyPI package a stdio launch line runs is known malware: OpenSSF malicious-packages blocks, Datadog's dataset only reports. Checked before anything starts | none in the chain: the list ships in the package. `scan`, `wrap` and `protect` hand it [today's signed list](docs/protect.md) | yes, for an OpenSSF match |
 | **origin** | Whether the operator declared this server or it arrived from a remote catalog | none | yes, under `allowUnknownServers: false` |
 | **pinning** | Whether the tool defs still match what the user approved | none | yes, under `pinToolDefs: true` |
 

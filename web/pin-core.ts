@@ -8,7 +8,7 @@ import { findLaunches, rewriteLaunch } from '../src/config-edit.js';
 import { elsewhere, npmFromEnv, withSettings, type Env } from '../src/launch-env.js';
 import { launchLine, steps, type LaunchSpec } from '../src/launch-package.js';
 import { limitAt, lineCutoff } from '../src/launch-pin.js';
-import { confirmedMalware, type MalwareIndex } from '../src/malware-match.js';
+import { namedRelease, type MalwareIndex } from '../src/malware-match.js';
 import { planLine, type LinePlan } from '../src/protect-plan.js';
 import { checkRelease, isExcluded, registrySpecs, type PackageReleases, type ReleaseCheck } from '../src/release-age.js';
 
@@ -30,7 +30,7 @@ const WARDEN = '@aimarket/warden';
 async function plan(command: string, args: readonly string[], entryEnv: Env, o: PinOptions, cache: Map<string, Promise<PackageReleases>>): Promise<LinePlan & { warden?: boolean }> {
   const line = launchLine(command, args);
   if (line.specs[0]?.name === WARDEN || /(^|[\\/])warden-mcp(\.cmd)?$/.test(command)) return { verdict: 'keep', args: [...args], notes: [], warden: true };
-  const listed = (spec: LaunchSpec, version: string) => confirmedMalware(o.list, spec.ecosystem!, spec.name!, version);
+  const listed = (spec: LaunchSpec, version: string) => namedRelease(o.list, spec.ecosystem!, spec.name!, version);
   // What the entry's own `env` says; the settings of the reader's computer stay unknown here, and the page says so.
   const env = { ...entryEnv, ...line.env }, npm = npmFromEnv(env), now = (o.now ?? (() => new Date()))().getTime();
   const checked = await Promise.all(registrySpecs(line).map(async asked => {

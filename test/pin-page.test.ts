@@ -15,6 +15,12 @@ const CUT = '2026-12-23T12:00:00Z';
 const go = (text: string, over: Partial<PinOptions> = {}, net = registry(npm, pypi)) => checkText(text, { minAgeMs: 72 * 3_600_000, dependencies: true, list, fetchImpl: net.fetchImpl, now: () => NOW, ...over });
 
 describe('the page /pin/: text in, checked text out', () => {
+  it('replaces a release only Datadog names, and leaves a package it marks as a whole to the reader', async () => {
+    const reported = new MalwareIndex('#warden-malware-list/1\nnpm\tbad\tdatadog\t1.1.0\t-\t-\nnpm\tsteady\tdatadog\t*\t-\t-\n');
+    const r = await go('npx -y bad@1.1.0\nnpx -y steady', { list: reported });
+    expect(r.rows.map(x => [x.verdict, x.notes[0]!.code, x.notes[0]!.version, x.notes[0]!.detail])).toEqual([['change', 'replaced-malicious', '1.0.0', 'Datadog'], ['change', 'pinned', '1.1.0', undefined]]);
+  });
+
   it('rewrites a config and leaves the rest of it as it was', async () => {
     const text = '{\n  // mine\n  "mcpServers": {\n    "a": { "command": "npx", "args": ["-y", "hot"], "env": { "TOKEN": "s3cret" } },\n    "b": { "command": "uvx", "args": ["tool", "serve"] },\n    "c": { "command": "node", "args": ["x.js"] },\n    "d": { "command": "npx", "args": ["bad@1.1.0"] }\n  }\n}\n';
     const r = await go(text);

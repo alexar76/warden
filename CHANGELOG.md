@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.46.0 — 2027-01-01 (a second malware source, a first scan that leads somewhere)
+
+0.45.2 was not published to npm; its change, the last two points, comes with this release.
+
+- **The malware list has Datadog's dataset as its second source.** From 00:09 UTC on 31 December 2026 the signed list
+  that `scan`, `wrap` and `protect` download held OpenSSF's records only: the Vulnesis database, through which
+  OpenSourceMalware.com's 1,374 reports came, had been rebuilt without them, and the generator read a missing folder as
+  an empty source. Those reports are not coming back: their owner asks for a licence to pass them on. Datadog's
+  malicious-software-packages-dataset (Apache-2.0) takes the place, for packages OpenSSF does not list and compromised
+  releases its record does not name: 3,793 on npm and 439 on PyPI. A match is reported and blocks nothing. A launch
+  that pins a release Datadog names is reported as `high`, a package marked as a whole as `medium`. `protect`, `wrap`
+  and the pin page do not move a server to a release Datadog names.
+- **A source that breaks no longer empties the list.** `scripts/update-malware-list.mjs` writes nothing when OpenSSF is
+  missing, short or a fifth smaller than last time, per registry. A source that only reports keeps its last published
+  records, under their own commit and date. WARDEN refuses a signed list that has lost a fifth of OpenSSF's packages in
+  either registry, and names a source the list in the package has and today's lacks: `(nothing from Datadog)`.
 - **A first scan on a machine with no MCP client set up is no longer a dead end.** `scan` answered "No MCP client
   config found. Pass a file, or run where .mcp.json lives." and stopped: it did not say where it had looked, and there
   was nothing to try (seen on 30 December 2026 in an empty container, the first command of the profile README). It now
@@ -21,13 +37,15 @@
   change can come from. It marks and never approves. A title that is not the name, a note with a new word, text that
   left the description with the notes, and every constraint (`additionalProperties`, a type, a required name) stay
   unmarked for the reviewer.
-
-## 0.45.2 — 2026-12-31 (Open WebUI test stack)
-
+- **The mark cannot hide new text.** A title counts as the name only in plain ASCII, so words in another script after it are
+  shown to the reviewer; a schema's title may add only a word like "Arguments" or "Input". Under FastMCP's `_meta` key a
+  tag or a note the approved definition did not have is new text. Parameter notes that changed places, and a sentence in
+  any script that left the description with them, are not a move. Found in our own review before the release; on the 39
+  recorded install pairs of the study the marks are the same as before.
 - The Open WebUI test stack, demo servers and check scripts stay in the repository. The npm package
-  still includes the gateway, Python adapters and setup guide. The scanner rules and gateway behavior
-  are unchanged.
-- Run the live checks from the repository. The CLI, gateway and Python adapters come from the published
+  still includes the gateway, Python adapters and setup guide. Scanner rules (ruleset 26) and gateway
+  behavior are those of 0.45.1.
+- Run the Open WebUI live checks from the repository. The CLI, gateway and Python adapters come from the published
   npm archive matching the checkout version. Pass `--warden-version X.Y.Z` to check a different release.
   The checks verify masking on read and refusal of a separate send of the same synthetic key.
 

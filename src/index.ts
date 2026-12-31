@@ -36,7 +36,7 @@ export { approvalStatement, approverKeyId, generateApproverKey, loadApproverKey,
 export type { ApproverSigner, ApprovalCheck } from "./approver.js";
 export { OriginGate } from "./origin.js";
 export { ThreatFeed, ThreatGate, DEFAULT_FEED_MAX_AGE_MS, FEED_CLOCK_SKEW_MS } from "./threat-feed.js";
-export { MalwareList, MalwareListGate, matchPackage, matchEntry, compareVersions } from "./malware-list.js";
+export { MalwareList, MalwareListGate, matchPackage, matchEntry, compareVersions, MALWARE_SOURCE_NAMES } from "./malware-list.js";
 export type { MalwareEntry, MalwareListSource, MalwareListStatus, MalwareMatch, MalwareMatchKind, MalwareRange, MalwareSource } from "./malware-list.js";
 export { launchPackage } from "./launch-package.js";
 export type { LaunchPackage, LaunchEcosystem } from "./launch-package.js";
