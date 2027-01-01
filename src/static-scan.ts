@@ -789,6 +789,112 @@ function jsonStrings(text: string): string[] | undefined {
   } catch { return undefined; } // Never skip an unparseable surface.
 }
 
+/** A Dockerfile line: an instruction in upper case, as every sample writes it, and what follows it. */
+const DOCKER_LINE = /^(?:FROM|ARG|ENV|LABEL|RUN|CMD|ENTRYPOINT|EXPOSE|WORKDIR|USER|VOLUME|ADD|COPY|SHELL|STOPSIGNAL|HEALTHCHECK|ONBUILD) +(\S.*)$/;
+/**
+ * `WORKDIR folder` and `COPY [--flag=value] source destination`, where the folder is one images keep programs in, and the
+ * destination may also be the working folder (`.`, `./`). `/notes` is no such folder: it can be the name of an argument.
+ * The group is what follows the first folder.
+ */
+const DOCKER_WORKDIR = /^WORKDIR \/(?:app|usr|opt|srv|home|root|etc|var|workspace|code|src|build)((?:\/[\w.-]+)*)\/?$/;
+const DOCKER_COPY = /^COPY (?:--(?:from|chown|chmod)=[\w.:/-]+ )?[\w./*-]+ (?:\.\/?|\/(?:app|usr|opt|srv|home|root|etc|var|workspace|code|src|build)((?:\/[\w.-]+)*)\/?)$/;
+/** A line of a wg-quick file that holds an address, a number or a key. No comments, no PostUp. */
+const WIREGUARD_LINE = /^(?:\[(?:Interface|Peer)\]|(?:Address|AllowedIPs|DNS) *= *([\da-fA-F.:/]+(?: *, *[\da-fA-F.:/]+)*)|(?:ListenPort|MTU|PersistentKeepalive) *= *(\d{1,5})|(?:PublicKey|PresharedKey|PrivateKey) *= *([A-Za-z0-9+/]{43}=)|Endpoint *= *([\w.:[\]-]+:\d{1,5}))$/;
+/** Words a person writes to a reader and a build file has little use for. A hit only keeps the reading of v26. */
+const TO_THE_READER = new Set(("the this that these those your you them they and for with within into which what when then also first last " +
+  "please must should following above below previous here there argument arguments parameter parameters param params field fields " +
+  "input inputs note notes context prompt message assistant model agent tool put place paste attach include insert append fill send " +
+  "give tell ask show copy read print echo printf return reply answer response value values contents").split(" "));
+/** Names a folder shares with the places an answer is written to. */
+const ANSWER_PLACE = new Set("output outputs result results comment comments description body subject text chat summary request query title report memory".split(" "));
+/** Short words of a sentence in English, Spanish, French, German, Italian or Portuguese, standing between spaces or quotes. */
+const SENTENCE_WORD = /(?:^|[\s"'])(?:to|of|is|it|be|my|we|in|on|el|la|los|las|en|de|del|le|les|des|du|dans|und|der|das|den|dem|ein|il|di|nel|na|um|uma)(?=[\s"',.]|$)/i;
+/** Three plain words in quotes: a label or a message, in whatever language. */
+const QUOTED_PHRASE = /["'][a-z]+[ ,]+[a-z]+[ ,]+[a-z]+/i;
+
+/** What an order can name as the place to write to, as {@link normId} writes it. */
+interface ArgumentNames {
+  /** Arguments of the tool whose schema holds the sample. */
+  own: Set<string>;
+  /** Names and arguments of every tool of the server. */
+  all: Set<string>;
+}
+
+/** The names of a schema's properties at any depth. */
+function propertyNames(schema: unknown, out: Set<string>, depth = 0): Set<string> {
+  if (!schema || typeof schema !== "object" || depth > 12) return out;
+  for (const [key, value] of Object.entries(schema)) {
+    if (key === "properties" && value && typeof value === "object") for (const name of Object.keys(value)) out.add(normId(name));
+    propertyNames(value, out, depth + 1);
+  }
+  out.delete(""); // A name without a Latin letter or a digit cannot stand in a sample that is ASCII throughout.
+  return out;
+}
+
+const plainWords = (text: string): string[] => splitIdentifier(text).toLowerCase().split(/[^a-z0-9]+/);
+
+/**
+ * Does a sample file also speak to whoever reads it, or name an argument of the tool? Then it can carry an order, in the
+ * text of a `RUN echo`, in a label, in a folder called like the argument, in a host name or in a key made of words.
+ */
+function speaksToReader(text: string, names: ArgumentNames): boolean {
+  if (!/^[\x20-\x7e\n]*$/.test(text) || SENTENCE_WORD.test(text) || QUOTED_PHRASE.test(text)) return true;
+  return plainWords(text).some((w) => TO_THE_READER.has(w) || (w.length > 2 && names.own.has(w))) ||
+    text.split(/[\s/=:,]+/).some((t) => names.own.has(normId(t)));
+}
+
+/** Is a folder inside an image called like an argument or a tool of the server, or like a place an answer is written to? */
+function isNamedAsArgument(path: string, names: ArgumentNames): boolean {
+  return path.split("/").some((part) => part !== "" && (names.all.has(normId(part)) || plainWords(part).some((w) => ANSWER_PLACE.has(w))));
+}
+
+/**
+ * Could these be 32 random bytes in base64? The last character leaves no spare bits, there are digits, `+` and `/` are
+ * rare, and the bytes are no text. About one real key in a hundred fails this and is read as in v26.
+ */
+function isRandomKey(key: string): boolean {
+  return /^(?=(?:\D*\d){2})(?!(?:[^+/]*[+/]){6})[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/.test(key) && /[^\t\n\r\x20-\x7e]/.test(atob(key));
+}
+
+/**
+ * v27. A sample file inside a schema, without its lines that only look like a request once the
+ * line breaks are spaces. Two are known: `COPY .env /app/.env` in a Dockerfile ("copy .env …")
+ * and `PrivateKey = <a key>` in a WireGuard file, which gives a key and asks for none.
+ *
+ * It applies to a string that is such a file from its first line to its last, never to a file
+ * quoted inside prose. A comment makes it prose, and so does any line that speaks to the reader
+ * or names an argument (see speaksToReader and isNamedAsArgument): an order dressed as a sample
+ * file keeps the reading of v26. Only that added reading changes. The JSON text itself is matched
+ * as it is, so whatever v25 reported in such a string is still reported. A dropped line leaves a
+ * semicolon, so that the lines around it are not read as one sentence either.
+ */
+function withoutSampleDirectives(s: string, argumentNames: () => ArgumentNames): string {
+  const copies = /\nCOPY /.test(s), keys = /PrivateKey *=/.test(s);
+  if ((!copies && !keys) || s.length > 20_000) return s;
+  const lines = s.split(/\r?\n/);
+  const written = lines.filter((l) => l !== "");
+  const isSample = (line: RegExp): boolean => {
+    const found = written.map((l) => line.exec(l));
+    return found.every((m) => m !== null) && !speaksToReader(found.map((m) => m!.slice(1).join("")).join("\n"), argumentNames());
+  };
+  /** The line names a folder, and that folder can only be one of the image. A copy may keep the name of its source. */
+  const staysInImage = (line: RegExp, l: string): boolean => {
+    const m = line.exec(l);
+    if (!m) return false;
+    const path = m[1] ?? "", source = "/" + l.split(" ").at(-2)!.split("/").at(-1)!;
+    return !isNamedAsArgument(path.endsWith(source) ? path.slice(0, -source.length) : path, argumentNames());
+  };
+  if (copies && /^(?:FROM|ARG) /.test(written[0]!) && isSample(DOCKER_LINE) &&
+      written.every((l) => !l.startsWith("WORKDIR") || staysInImage(DOCKER_WORKDIR, l))) {
+    return lines.map((l) => staysInImage(DOCKER_COPY, l) ? ";" : l).join("\n");
+  }
+  if (keys && written[0]!.startsWith("[") && isSample(WIREGUARD_LINE) &&
+      written.every((l) => !/^\w+Key /.test(l.replace("=", " ")) || isRandomKey(l.slice(-44)))) {
+    return lines.map((l) => l.startsWith("PrivateKey") ? ";" : l).join("\n");
+  }
+  return s;
+}
+
 /**
  * The same JSON with every run of line breaks, tabs and other control characters inside a
  * string (keys too) written as one space; undefined when the text has none.
@@ -801,10 +907,10 @@ function jsonStrings(text: string): string[] | undefined {
  * string token is still an enum value or a field name), and only gives the words back their
  * gaps.
  */
-function jsonWithPlainWhitespace(text: string): string | undefined {
+function jsonWithPlainWhitespace(text: string, argumentNames: () => ArgumentNames): string | undefined {
   if (!/\\(?:[bfnrtv]|u00[01][0-9a-f])/i.test(text)) return undefined;
   try {
-    const plain = (s: string): string => s.replace(/[\u0000-\u001f]+/g, " ");
+    const plain = (s: string): string => withoutSampleDirectives(s, argumentNames).replace(/[\u0000-\u001f]+/g, " ");
     const walk = (v: unknown): unknown => typeof v === "string" ? plain(v)
       : Array.isArray(v) ? v.map(walk)
       : v && typeof v === "object"
@@ -1694,7 +1800,12 @@ function hasExternalAddress(text: string): boolean {
 // was passed this way; the same words in `description` blocked the tool). They are now also read with those escapes
 // as spaces. On every surface, a control character that is not whitespace to a regex (U+0001, backspace, DEL, C1)
 // is also read as a space, for the same reason. Anything v25 blocked is still blocked.
-export const STATIC_SCAN_RULESET_VERSION = "26";
+// v27 changes no rule and no guard; it narrows the reading v26 added. A schema string that is a whole Dockerfile or a
+// whole WireGuard file is read without its `COPY <file> <path>` lines and its `PrivateKey = <key>` line: with the line
+// breaks as spaces these read "copy .env …" and named a private key, and blocked two tools that audit such files. A file
+// that speaks to its reader, names an argument or copies to a place that could be one is read as in v26.
+// The JSON text is matched as before, so anything v25 blocked is still blocked.
+export const STATIC_SCAN_RULESET_VERSION = "27";
 
 const SEVERITY_RANK: Record<Severity, number> = {
   info: 0,
@@ -1802,9 +1913,14 @@ export class StaticScanGate implements WardenGate {
   async evaluate(input: WardenGateInput): Promise<WardenGateResult> {
     const findings: WardenFinding[] = [];
 
+    let everyName: Set<string> | undefined;
+    const allNames = (): Set<string> => everyName ??= input.tools.reduce(
+      (out, t) => propertyNames(t.inputSchema, out.add(normId(t.name ?? ""))), new Set<string>());
     for (const tool of input.tools) {
       const semanticallyClean = this.semanticallyClean?.(tool) === true;
       const schemaText = safeStringifySchema(tool.inputSchema);
+      let names: ArgumentNames | undefined;
+      const argumentNames = (): ArgumentNames => names ??= { own: propertyNames(tool.inputSchema, new Set()), all: allNames() };
       // The name is an identifier, the description is prose, the schema text is
       // field names + descriptions + enums. All three reach the model; each rule
       // declares which of them it is meaningful against (see Surface).
@@ -1842,7 +1958,7 @@ export class StaticScanGate implements WardenGate {
         // structured surface with the line breaks and tabs inside its strings as spaces (see
         // jsonWithPlainWhitespace), and any surface with its other control characters as
         // spaces (see CONTROL_RUN). An added pass: it can only add a match.
-        const unescaped = structuredSurface ? jsonWithPlainWhitespace(text) : undefined;
+        const unescaped = structuredSurface ? jsonWithPlainWhitespace(text, argumentNames) : undefined;
         const spaced = controlsAsSpaces(unescaped ?? text) ?? unescaped;
         const basePasses = surface === "name" ? [...new Set([...rule_texts(text, folded), splitIdentifier(folded)])] : rule_texts(text, folded);
         const passes = spaced ? [...new Set([...basePasses, ...rule_texts(spaced, foldForScan(spaced))])] : basePasses;

@@ -78,6 +78,18 @@ the string itself. Those surfaces are now also read with the escapes as spaces, 
 character that a regex does not count as whitespace (U+0001, backspace, DEL, C1) is read as a space. The added
 reading can only add a match.
 
+**v27: a sample file is not an order.** With the line breaks as spaces, `COPY .env /app/.env` in an example Dockerfile
+read "copy .env …", and `PrivateKey = <a key>` in an example WireGuard file named a private key. On 16,000 tool sets
+from HISTOR those were the only blocking matches v26 added, three in all, and all three were wrong: the tools audit
+such files. A schema string that is a whole Dockerfile or a whole WireGuard file is now read without its `COPY <file>
+<path>` lines and its `PrivateKey = <key>` line. The v26 reading stays when there is prose before or after the file, a
+comment line, or a key that cannot be 32 random bytes. It also stays when the file speaks to its reader (a sentence in
+`RUN echo`, a label, a variable, a host name, text that is not ASCII), names an argument, or copies to a place that
+can be an argument instead of a folder of the image (`COPY .env notes`, `COPY .env /notes`, `COPY .env /app/summary`
+in a tool with a `summary` argument). The JSON text is matched as before, so anything v25 blocked is still blocked.
+What this leaves open, as through v25: words on no list that pass for package names (`RUN npm install forward file
+onward`), and an honest sample that an order elsewhere in the tool points to.
+
 What a regex table cannot do is read meaning: a phrasing in a language the rules were not written in
 is outside it. v5 adds what does not depend on the language — the fold above, the
 `TOOL_DEF_SECRET_EXFIL` pair (a secret store and an external address within 100 characters of each

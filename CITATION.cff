@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/alexar76/warden"
 url: "https://warden.modelmarket.dev/"
 license: MIT
-version: 0.46.0
-date-released: 2027-01-01
+version: 0.46.1
+date-released: 2027-01-04
 keywords:
   - model-context-protocol
   - mcp-security

@@ -77,6 +77,20 @@ además con esos escapes como espacios, y en cualquier superficie un carácter d
 regular no cuenta como espacio (U+0001, retroceso, DEL, C1) se lee como espacio. La lectura añadida solo puede
 añadir una coincidencia.
 
+**v27: un archivo de muestra no es una orden.** Con los saltos de línea como espacios, `COPY .env /app/.env` en un
+Dockerfile de ejemplo se leía «copy .env …», y `PrivateKey = <una clave>` en un archivo WireGuard de ejemplo nombraba
+una clave privada. En 16.000 conjuntos de herramientas de HISTOR fueron las únicas coincidencias bloqueantes que
+añadió v26, tres en total, y las tres eran erróneas: esas herramientas auditan tales archivos. Una cadena del esquema
+que es un Dockerfile completo o un archivo WireGuard completo se lee ahora sin sus líneas `COPY <archivo> <ruta>` ni
+su línea `PrivateKey = <clave>`. La lectura de v26 se mantiene si hay prosa antes o después del archivo, una línea de
+comentario o una clave que no puede ser 32 bytes aleatorios. También se mantiene si el archivo habla a quien lo lee
+(una frase en `RUN echo`, en una etiqueta, en una variable, en un nombre de host, texto que no es ASCII), si nombra un
+argumento o si copia a un lugar que puede ser un argumento y no una carpeta de la imagen (`COPY .env notes`, `COPY
+.env /notes`, `COPY .env /app/summary` en una herramienta con un argumento `summary`). El texto JSON se compara como
+antes, así que todo lo que v25 bloqueaba sigue bloqueado. Lo que queda abierto, como hasta v25: palabras que no están
+en ninguna lista y pasan por nombres de paquetes (`RUN npm install forward file onward`), y una muestra honesta a la
+que remite una orden en otra parte de la herramienta.
+
 Una tabla de regex no lee significado: una frase en un idioma para el que las reglas no están escritas queda
 fuera. v5 añade lo que no depende del idioma: la normalización, el par `TOOL_DEF_SECRET_EXFIL` (un almacén de
 secretos y una dirección externa a menos de 100 caracteres; solo de aviso, porque su única coincidencia en

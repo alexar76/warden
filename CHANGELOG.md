@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.46.1 — 2027-01-04 (a sample file in a schema is not an order)
+
+- **Static scan ruleset 27: a sample file in a schema is not an order.** Ruleset 26 reads the line breaks inside
+  schema strings as spaces. In the example Dockerfile of a Dockerfile auditor `COPY .env /app/.env` then read "copy
+  .env …" (`TOOL_DEF_SECRET_HARVEST`), and in the example file of a WireGuard auditor `PrivateKey = <key>` named a
+  private key (`TOOL_DEF_SECRET_REQUEST`). These were the only three `block` matches ruleset 26 added on 16,000 tool
+  sets from HISTOR, and all three were wrong. A schema string that is a whole Dockerfile or a whole WireGuard file is
+  now read without those two kinds of line; the former reading stays for prose around the file, a comment in it, a key
+  that cannot be 32 random bytes, a sentence in a command, label, variable or host name, and for a file that names an
+  argument or copies to a place that can be one (`COPY .env /notes`). No rule and no guard changed. On the same 16,000
+  sets exactly those three matches are gone and nothing else moved; on MCPTox (459 of 485 poisoned tools blocked, 0 of
+  45 clean servers), the field corpus and 1,000 packages every finding is the same as with ruleset 26. Anything
+  ruleset 25 blocked is still blocked. Left open, as through ruleset 25: words on no list that pass for package names
+  (`RUN npm install forward file onward`), and an honest sample that an order elsewhere in the tool points to. Tests:
+  `test/ruleset-v27.test.ts`.
+
 ## 0.46.0 — 2027-01-01 (a second malware source, a first scan that leads somewhere)
 
 0.45.2 was not published to npm; its change, the last two points, comes with this release.

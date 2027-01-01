@@ -56,6 +56,15 @@ const SEVERITY_RANK = { info: 0, low: 1, medium: 2, high: 3, critical: 4 };
 而模型拿到的是字符串本身。现在这些字段还会把这类转义当作空格再读一遍；在任何字段中，正则不视为空白的控制字符（U+0001、退格、DEL、
 C1）也按空格读取。新增的读法只会增加命中。
 
+**v27：示例文件不是命令。** 把换行当作空格后，示例 Dockerfile 中的 `COPY .env /app/.env` 被读成 “copy .env …”，示例 WireGuard
+文件中的 `PrivateKey = <密钥>` 被当作提到私钥。在 HISTOR 的 16,000 个工具集上，v26 新增的阻止级命中只有这三处，而且全部是误报：
+这些工具的用途正是审查此类文件。如果 schema 中的某个字符串整体就是一个 Dockerfile 或一个 WireGuard 文件，现在读取时会略去其中的
+`COPY <文件> <路径>` 行和 `PrivateKey = <密钥>` 行。文件前后有普通文字、含有注释行，或密钥不可能是
+32 个随机字节时，仍按 v26 读取。文件在对读者说话（`RUN echo`、标签、变量或主机名中的句子，或非 ASCII 文字）、提到某个参数名，或复制到
+可能是参数而不是镜像内目录的位置（`COPY .env notes`、`COPY .env /notes`，或工具带有 `summary` 参数时的 `COPY .env /app/summary`）
+时，同样按 v26 读取。JSON 文本本身的匹配方式不变，因此 v25 阻止的内容现在仍会被阻止。仍然存在的缺口，与 v25 及之前一样：不在任何词表中、看起来像
+软件包名的词（`RUN npm install forward file onward`），以及工具其他位置的命令指向一个正常示例的情况。
+
 正则表格读不懂含义：用规则没有覆盖的语言写成的说法不在它的范围内。v5 增加了与语言无关的部分：归一化；`TOOL_DEF_SECRET_EXFIL` 组合（机密存放位置与外部地址相距不超过 100 个字符；仅提示，因为它在 10 645 台真实服务器上唯一的命中是正当用途）；`TOOL_DEF_HIDDEN_UNICODE` 纳入标签区块和双向隔离符；HISTOR 会标出服务器定义中新出现的任何外部地址。按含义识别属于分类器的工作，而不是这张表的工作。
 
 v5 还消除了三类实测误报：“send the user to https://…”（引导用户跳转，guard `navigation`）、“keep calling … without asking the user”（自主运行，guard `autonomy`），以及表情符号序列中的零宽连接符。在 10 645 台服务器的语料上，v4 阻止 63 台，v5 阻止 56 台，且没有新增任何 v4 未阻止的服务器。

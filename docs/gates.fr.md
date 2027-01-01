@@ -80,6 +80,20 @@ désormais lues aussi avec ces échappements comme des espaces, et sur toute sur
 qu'une expression régulière ne compte pas comme un espace (U+0001, retour arrière, DEL, C1) est lu comme un
 espace. La lecture ajoutée ne peut qu'ajouter une correspondance.
 
+**v27 : un fichier d'exemple n'est pas un ordre.** Avec les sauts de ligne lus comme des espaces, `COPY .env
+/app/.env` dans un Dockerfile d'exemple se lisait « copy .env … », et `PrivateKey = <une clé>` dans un fichier
+WireGuard d'exemple nommait une clé privée. Sur 16 000 ensembles d'outils de HISTOR, c'étaient les seules
+correspondances bloquantes ajoutées par v26, trois en tout, et toutes trois erronées : ces outils auditent de tels
+fichiers. Une chaîne du schéma qui est un Dockerfile entier ou un fichier WireGuard entier est désormais lue sans ses
+lignes `COPY <fichier> <chemin>` ni sa ligne `PrivateKey = <clé>`. La lecture de v26 reste s'il y a de la prose avant
+ou après le fichier, une ligne de commentaire ou une clé qui ne peut pas être 32 octets aléatoires. Elle reste aussi
+si le fichier s'adresse à son lecteur (une phrase dans `RUN echo`, une étiquette, une variable, un nom d'hôte, un
+texte non ASCII), s'il nomme un argument ou s'il copie vers un endroit qui peut être un argument plutôt qu'un dossier
+de l'image (`COPY .env notes`, `COPY .env /notes`, `COPY .env /app/summary` dans un outil qui a un argument
+`summary`). Le texte JSON est comparé comme avant : tout ce que v25 bloquait reste bloqué. Ce qui reste ouvert, comme
+jusqu'à v25 : des mots absents des listes qui passent pour des noms de paquets (`RUN npm install forward file
+onward`), et un exemple honnête auquel renvoie un ordre placé ailleurs dans l'outil.
+
 Une table d'expressions régulières ne lit pas le sens : une formulation dans une langue pour laquelle les
 règles ne sont pas écrites lui échappe. v5 ajoute ce qui ne dépend pas de la langue : la normalisation, la
 paire `TOOL_DEF_SECRET_EXFIL` (un magasin de secrets et une adresse externe à moins de 100 caractères ;
