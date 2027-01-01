@@ -40,7 +40,7 @@ Sans argument, chaque fichier du tableau qui existe. Passez des fichiers pour n�
 
 Un serveur que la configuration démarre via `warden-mcp wrap` est analysé comme le serveur derrière l’enveloppe, sous l’identifiant de pin qu’utilise `wrap`, si bien que la dérive par rapport à l’instantané approuvé apparaît dans le rapport. Les entrées désactivées, celles qui demandent une valeur `${input:…}` que le client réclame à l’utilisateur, et celles sans `command` ni `url` sont listées comme ignorées, jamais supprimées en silence.
 
-**Rien trouvé.** Si aucun de ces fichiers n'existe, `scan` énumère tous les emplacements consultés et se termine avec 0. Pour voir une analyse avant de configurer un client, `scan --demo` (à partir de la prochaine version) lit les trois serveurs d'exemple fournis dans le paquet : un honnête, un dont la description est empoisonnée et un qui ne démarre pas. Il ne lit rien de vous et n'accepte aucune autre option d'emplacement.
+**Rien trouvé.** Si aucun de ces fichiers n'existe, `scan` énumère tous les emplacements consultés et se termine avec 0. Pour voir une analyse avant de configurer un client, `scan --demo` (0.46.0 et versions suivantes) lit les trois serveurs d'exemple fournis dans le paquet : un honnête, un dont la description est empoisonnée et un qui ne démarre pas. Il ne lit rien de vous et n'accepte aucune autre option d'emplacement.
 
 ## Démarrer les serveurs
 
