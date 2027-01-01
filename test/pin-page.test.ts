@@ -75,6 +75,11 @@ describe('the page /pin/: as committed', () => {
 
   it('is what the sources give', async () => { expect(page === await buildPinPage(), 'run node scripts/build-pin-page.mjs').toBe(true); }, 20_000);
 
+  it('encodes the npm package name in the registry URL', () => {
+    expect(page).toContain('encodeURIComponent');
+    expect(page).not.toMatch(/replace\([`'"]\/[`'"],\s*[`'"]%2f[`'"]\)/);
+  });
+
   it('allows its one script by hash and may only talk to the two registries and the list', () => {
     const [, script] = /<script>([\s\S]*)<\/script>/.exec(page)!, policy = /Content-Security-Policy" content="([^"]+)"/.exec(page)![1]!;
     expect(page.match(/<script/g)).toHaveLength(1);

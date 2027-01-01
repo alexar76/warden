@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The release-age check and the pin page put a package name into the registry URL with `encodeURIComponent`, so every reserved character is encoded. The previous `replace('/', '%2f')` changed only the first slash.
+
 ## 0.46.1 — 2027-01-04 (a sample file in a schema is not an order)
 
 - **Static scan ruleset 27: a sample file in a schema is not an order.** Ruleset 26 reads the line breaks inside

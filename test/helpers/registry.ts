@@ -34,7 +34,7 @@ export function registry(npm: Record<string, FakeNpm> = {}, pypi: Record<string,
       return tag === '"v1"' ? new Response(null, { status: 304 }) : new Response(feed as BodyInit, { headers: { etag: '"v1"' } });
     }
     const n = /^https:\/\/registry\.npmjs\.org\/(.+)$/.exec(url), p = /^https:\/\/pypi\.org\/simple\/([^/]+)\/$/.exec(url);
-    const name = n ? n[1]!.replace('%2f', '/') : p?.[1] ?? '';
+    const name = n ? decodeURIComponent(n[1]!) : p ? decodeURIComponent(p[1]!) : '';
     const doc = n ? npm[name] && npmDoc(name, npm[name]!) : pypi[name] && pypiDoc(name, pypi[name]!);
     return doc ? new Response(JSON.stringify(doc)) : new Response('{}', { status: 404 });
   }) as typeof fetch;

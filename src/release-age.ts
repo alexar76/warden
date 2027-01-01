@@ -80,8 +80,8 @@ async function ask(url: string, accept: string, opts: RegistryOptions): Promise<
 
 /** Every release of a public package, with its publication time. */
 export async function fetchReleases(ecosystem: Ecosystem, name: string, opts: RegistryOptions = {}): Promise<PackageReleases> {
-  return ecosystem === 'npm' ? fromNpm(name, await ask(`https://registry.npmjs.org/${name.replace('/', '%2f')}`, 'application/json', opts))
-    : fromPypi(name, await ask(`https://pypi.org/simple/${name}/`, 'application/vnd.pypi.simple.v1+json', opts));
+  return ecosystem === 'npm' ? fromNpm(name, await ask(`https://registry.npmjs.org/${encodeURIComponent(name)}`, 'application/json', opts))
+    : fromPypi(name, await ask(`https://pypi.org/simple/${encodeURIComponent(name)}/`, 'application/vnd.pypi.simple.v1+json', opts));
 }
 
 export function fromNpm(name: string, doc: any): PackageReleases {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { launchLine } from '../src/launch-package.js';
-import { checkRelease, describeAge, fromPypi, isExcluded, parseAge, HOUR_MS, type ReleaseCheckOptions } from '../src/release-age.js';
+import { checkRelease, describeAge, fetchReleases, fromPypi, isExcluded, parseAge, HOUR_MS, type ReleaseCheckOptions } from '../src/release-age.js';
 import { ago, NOW, registry } from './helpers/registry.js';
 
 const now = () => NOW;
@@ -88,7 +88,19 @@ describe('release age: what a launch line gets today', () => {
   it('sends the package name and nothing else, once per run', async () => {
     const r = registry(npm, pypi), cache = new Map();
     for (const s of [spec('npx', '-y', '@corp/tool'), spec('npx', '-y', '@corp/tool@1.0.0')]) await ask(s, { fetchImpl: r.fetchImpl, cache });
-    expect(r.asked).toEqual(['https://registry.npmjs.org/@corp%2ftool']);
+    expect(r.asked).toEqual(['https://registry.npmjs.org/%40corp%2Ftool']);
+  });
+
+  it('encodes every reserved character in the registry URL, including a second slash', async () => {
+    const r = registry(npm, pypi);
+    await fetchReleases('npm', '@corp/tool', { fetchImpl: r.fetchImpl });
+    await expect(fetchReleases('npm', 'a/b/c', { fetchImpl: r.fetchImpl })).rejects.toThrow(/no such package/);
+    await fetchReleases('pypi', 'steady', { fetchImpl: r.fetchImpl });
+    expect(r.asked).toEqual([
+      'https://registry.npmjs.org/%40corp%2Ftool',
+      'https://registry.npmjs.org/a%2Fb%2Fc',
+      'https://pypi.org/simple/steady/',
+    ]);
   });
 
   it('exclusions and ages as people write them', async () => {
